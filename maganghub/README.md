@@ -38,6 +38,7 @@ Cara kerjanya sama: isi file **HalamanPublik** diambil dari proyek Apps Script *
 - Fungsi yang bisa dipanggil hanya `apiPublik` (daftar nama), `apiRiwayat`, dan `apiKirimPresensi`. Dua yang terakhir tetap memeriksa kode akses peserta. Fungsi seperti `izinkan` ditolak.
 - Deployment: `https://script.google.com/macros/s/AKfycbwkcA-1ovMEhkCY4__UhxQqt-EPgTdYKkWcoiOjo4AOAiTSQboUZOREm2AZ8m6UqUuh0g/exec`
 - Setelah mengubah Publik.gs, Api.gs, Konfigurasi.gs, atau HalamanPublik, buat **Versi baru** pada deployment di atas.
+- Alamat /exec presensi juga menampilkan halaman pengalihan ke alamat GitHub. Tambahkan `?asli=1` untuk membuka versi Apps Script.
 - Lokasi GPS untuk presensi bekerja lebih andal di alamat GitHub, karena halaman tidak lagi berada di dalam bingkai Google.
 
 ## Alamat /exec lama
