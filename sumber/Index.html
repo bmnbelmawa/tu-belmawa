@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:wght@300;400;500;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <?!= include('Styles'); ?>
+  <style id="temaAwal"><?!= temaCss ?></style>
+</head>
+<body data-versi="2026.12.12-1" class="<?= gayaCls ?>">
+  <!-- Bilah atas navy (gaya modern) -->
+  <div class="top-bar only-modern">
+    <div class="tb-kiri"><span class="tb-badge">KEMDIKTISAINTEK</span><span id="tbInstansi"></span></div>
+    <div class="tb-kanan"><span id="tbJam"></span><a href="https://simbelmawa.kemdiktisaintek.go.id/portal/" target="_blank" rel="noopener">Portal SIMBelmawa ↗</a></div>
+  </div>
+  <!-- ============ HEADER + HERO (gaya TU Belmawa) ============ -->
+  <header class="site-header <?= heroCls ?>" id="siteHeader">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="shape s1"></span><span class="shape s2"></span><span class="shape s3"></span>
+      <span class="shape s4"></span><span class="shape s5"></span>
+    </div>
+    <div class="navbar">
+      <a href="#" class="logo" data-route="home">
+        <span class="logo-img" id="logoBox"></span>
+        <span class="logo-teks"><span class="logo-tag only-modern" id="logoTag"></span><span class="logo-text" id="namaSitus">TU Belmawa</span><span class="logo-sub only-dir" id="logoSub"></span></span>
+      </a>
+      <!-- Logo Kementerian, Diktisaintek Berdampak, dan Belmawa (gaya Direktorat; gambar ditanam agar tidak bergantung tautan luar) -->
+      <div class="logo-mitra only-dir" aria-label="Logo Kemdiktisaintek, Diktisaintek Berdampak, dan Belmawa">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF8AAABgCAMAAABMvl6/AAABgFBMVEUoer4AAAD9/f0sg8spfcICBQkRFRgFGCkUR3EbWIrn5+cQNlYoJyfIx8Y5fb6Ih4ZJSEeoqKc4NjUja6d3dnXZ2NdpaGdXVlS3trYMIzaXlpUJKkb81gYhY5koer4pfMENPGMnebwAf/8nebwoer4Af38A//8neb1Vqv/yywYAAP8oeb0nfcIofMEAVar+4wkpfMIcYZspe8VCPTkbUH0eZqIsJAope8EofMGCfXminZmloZ3Dwb4OfLlWRgEAqqohHBAyk+NVVapVqqpnYl3JqAXBvrvh4N43OUNGOgBmVAFjXFeGgX4ADyASToAgX5RaW2N3YgGVewKulATd3+Afb688MgQ1kd1FQT1VVf9/f/+dgwGfoKCihwPh390cjcY/QEEzZpk/f39gTwF3eIB///+FbgK+v8C/wMHfugX/8QkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIZKPMAAAAgHRSTlP+AP/+/P///////////wj////////////////////Nzv8tAk+wAgFuA/8BkixyA/+M/xP/////TK//////Bv8D//8DA///////////////////////EP///wMC/////wn/BQT//wL//////wAAAAAAAAAAAAAAAAAAAAAAAAAAAL/dvNAAAA0XSURBVHjarVqHdtvGEl1gGxqJDpCEKFGUSMnqxZblbseOncROry/l9f7/H/BmdlFJyLGTh3NE0+Dundk7ZWcWIMa7XAdP9uFzeHS8xbaOt/HO8OSdJhrkHcbMFfjdsy1GGYO/rbOjOd5Z/D/wl/tLw3h094xRSom64BuKQMEnvxd/MYSPo7MtgCTtC1dxfAG/7R/8DvwFEDM8RlrI+gUir+8CRcPlb8Rf7qPqrKIFhQD9oLpSX4tQi3jbGm7GB2a2zxQQUk+ZPQVwOaV2Af/ahGmBlJ3BwP33xgfLDRU6qmu70qXChW98+szijLrcoswCgRQlHA+N5fy98A+eGH85RmRQ02Zj7lrcdseI79pjSWMuC0q4pLAOUAFYupEkcoPyd7dQd5g75fFMAJhtCeBDiDEf07FrC/iBM1iLFUNQ0OsjNevd8IfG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" alt="Tut Wuri Handayani" class="lm-tutwuri" width="48" height="48">
+        <img src="data:image/png;base64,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" alt="Diktisaintek Berdampak" class="lm-diktisaintek" width="162" height="48">
+        <img src="data:image/png;base64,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" alt="Belmawa Sigap Bersinergi" class="lm-belmawa" width="91" height="48">
+      </div>
+      <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <nav class="menu" id="menu" aria-label="Menu utama"></nav>
+      <div class="nav-aksi only-modern">
+        <a class="btn-piket" id="btnPiket" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.3 1z"/></svg><span id="piketTeks"></span></a>
+        <a href="#" class="btn-lacak only-kemdikti" data-route="saya"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Cek Kode</a>
+        <a href="#" class="btn-masuk" data-route="masuk" id="navMasuk">Masuk Admin</a>
+      </div>
+    </div>
+    <div class="hero-title">
+      <svg class="hero-art only-dir" viewBox="0 0 400 400" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-linecap="round">
+          <circle cx="200" cy="200" r="190" stroke-width="2" stroke-dasharray="520 80 200 60" opacity=".35"/>
+          <circle cx="200" cy="200" r="160" stroke-width="10" stroke-dasharray="300 70 180 90" opacity=".9"/>
+          <circle cx="200" cy="200" r="128" stroke-width="10" stroke-dasharray="90 40 260 60 120 40" opacity=".9"/>
+          <circle cx="200" cy="200" r="96" stroke-width="10" stroke-dasharray="200 50 110 40" opacity=".9"/>
+          <circle cx="200" cy="200" r="64" stroke-width="10" stroke-dasharray="150 40 60 30" opacity=".9"/>
+          <circle cx="200" cy="200" r="32" stroke-width="10" stroke-dasharray="70 30 60 40" opacity=".9"/>
+        </g>
+        <circle cx="200" cy="200" r="7" fill="currentColor"/>
+      </svg>
+      <div class="hero-inner">
+        <div class="hero-url only-dir" id="heroUrl"></div>
+        <h1 id="heroTitle">Subbagian Tata Usaha</h1>
+        <div class="hero-sub" id="heroSub"></div>
+        <div class="hero-cta only-modern">
+          <a href="#" class="btn-hero utama" data-route="ruang">Ajukan Peminjaman Ruang</a>
+          <a href="#" class="btn-hero kedua" data-route="pantau">Cek Jadwal &amp; Ketersediaan</a>
+        </div>
+        <div class="km-lacak only-kemdikti">Sudah mengajukan? <a href="#" data-route="saya">Cek kode registrasi →</a></div>
+      </div>
+      <!-- Ringkasan status saat ini (gaya modern, hanya di Home) -->
+      <aside class="hero-status only-modern" aria-label="Status ketersediaan saat ini">
+        <div class="hsc-head"><span class="hsc-judul"><span class="live-dot"></span>Status Ketersediaan Saat Ini</span><span class="hsc-waktu" id="hscWaktu">Memuat…</span></div>
+        <div class="hsc-grid">
+          <a href="#" class="hsc-box" data-route="pantau"><b id="hscRuang">–</b><span>Ruang rapat tersedia</span></a>
+          <a href="#" class="hsc-box" data-route="pantau"><b id="hscKend">–</b><span>Kendaraan siaga</span></a>
+        </div>
+        <a href="#" class="hsc-ikm" data-route="survei"><span>Indeks Kepuasan Layanan <span id="hscIkmTahun"></span></span><b id="hscIkm">–</b></a>
+      </aside>
+      <!-- Ilustrasi + gelombang (gaya Kemdiktisaintek, hanya di Beranda) -->
+      <div class="km-hero-ilus only-kemdikti"><svg viewBox="0 0 520 440" class="km-ilus" aria-hidden="true">
+        <defs>
+          <linearGradient id="gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E7EDFA"/></linearGradient>
+        </defs>
+        <ellipse cx="270" cy="400" rx="220" ry="22" fill="#00162F" opacity=".25"/>
+        <!-- gedung -->
+        <rect x="150" y="70" width="230" height="320" rx="14" fill="url(#gk)"/>
+        <rect x="150" y="70" width="230" height="46" rx="14" fill="#23277B"/>
+        <rect x="150" y="100" width="230" height="16" fill="#23277B"/>
+        <text x="265" y="100" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">TU BELMAWA</text>
+        <g fill="#0050AD" opacity=".9">
+          <rect x="176" y="140" width="40" height="34" rx="6"/><rect x="245" y="140" width="40" height="34" rx="6"/><rect x="314" y="140" width="40" height="34" rx="6"/>
+          <rect x="176" y="196" width="40" height="34" rx="6"/><rect x="245" y="196" width="40" height="34" rx="6" fill="#FBBD61"/><rect x="314" y="196" width="40" height="34" rx="6"/>
+          <rect x="176" y="252" width="40" height="34" rx="6" fill="#00A8BF"/><rect x="245" y="252" width="40" height="34" rx="6"/><rect x="314" y="252" width="40" height="34" rx="6"/>
+        </g>
+        <rect x="236" y="318" width="58" height="72" rx="8" fill="#23277B"/>
+        <!-- kartu kalender -->
+        <g transform="translate(18 120) rotate(-6)">
+          <rect width="150" height="140" rx="16" fill="#fff" stroke="#E5E7EB"/>
+          <rect width="150" height="38" rx="16" fill="#1F86FF"/><rect y="22" width="150" height="16" fill="#1F86FF"/>
+          <text x="75" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">NOVEMBER</text>
+          <g fill="#CBD5E1"><circle cx="28" cy="62" r="7"/><circle cx="58" cy="62" r="7"/><circle cx="88" cy="62" r="7"/><circle cx="118" cy="62" r="7"/>
+          <circle cx="28" cy="90" r="7"/><circle cx="58" cy="90" r="7"/><circle cx="118" cy="90" r="7"/><circle cx="28" cy="118" r="7"/><circle cx="88" cy="118" r="7"/><circle cx="118" cy="118" r="7"/></g>
+          <circle cx="88" cy="90" r="11" fill="#FBBD61"/><circle cx="58" cy="118" r="11" fill="#00A8BF"/>
+        </g>
+        <!-- kartu status -->
+        <g transform="translate(350 40) rotate(5)">
+          <rect width="150" height="86" rx="16" fill="#fff"/>
+          <circle cx="30" cy="30" r="12" fill="#D1FAE5"/><path d="M24 30l4 4 8-8" stroke="#059669" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="50" y="22" width="80" height="8" rx="4" fill="#23277B"/><rect x="50" y="36" width="56" height="6" rx="3" fill="#CBD5E1"/>
+          <rect x="18" y="56" width="114" height="14" rx="7" fill="#E7EDFA"/><rect x="18" y="56" width="80" height="14" rx="7" fill="#1F86FF"/>
+        </g>
+        <!-- mobil -->
+        <g transform="translate(330 300)">
+          <path d="M10 50 L26 18 Q30 10 40 10 L120 10 Q130 10 134 18 L150 50 Z" fill="#1F86FF"/>
+          <rect x="0" y="46" width="170" height="40" rx="12" fill="#0050AD"/>
+          <rect x="38" y="18" width="40" height="26" rx="4" fill="#E7EDFA"/><rect x="84" y="18" width="40" height="26" rx="4" fill="#E7EDFA"/>
+          <circle cx="40" cy="88" r="16" fill="#00162F"/><circle cx="40" cy="88" r="6" fill="#CBD5E1"/>
+          <circle cx="132" cy="88" r="16" fill="#00162F"/><circle cx="132" cy="88" r="6" fill="#CBD5E1"/>
+          <rect x="150" y="56" width="16" height="8" rx="3" fill="#FBBD61"/>
+        </g>
+        <!-- pin -->
+        <g transform="translate(96 300)"><circle r="26" fill="#FBBD61"/><path d="M-8 0l6 6 11-12" stroke="#00162F" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+      </svg></div>
+      <span class="km-bulat kb1 only-kemdikti" aria-hidden="true"></span><span class="km-bulat kb2 only-kemdikti" aria-hidden="true"></span><span class="km-titik only-kemdikti" aria-hidden="true"></span>
+      <svg class="km-gelombang only-kemdikti" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 C 240 10 480 10 720 45 S 1200 90 1440 30 L1440 90 L0 90 Z"/></svg>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- ============ HOME ============ -->
+    <section class="tab" id="tab-home" hidden>
+      <!-- Strip "Hari ini" (gaya Kemdiktisaintek) -->
+      <div class="km-kini only-kemdikti" id="kmKini">
+        <div class="km-k-kepala"><span class="live-dot"></span><b id="kmTgl">Hari ini</b><span id="kmWaktu">Memuat…</span></div>
+        <div class="km-k-angka">
+          <a href="#" data-route="pantau"><b id="kmRuang">–</b><span>Ruang tersedia</span></a>
+          <a href="#" data-route="pantau"><b id="kmKend">–</b><span>Kendaraan siaga</span></a>
+        </div>
+        <ul class="km-k-jadwal" id="kmJadwal"><li class="km-kosong">Memuat jadwal…</li></ul>
+        <a href="#" class="km-pil garis" data-route="pantau">Lihat pemantauan</a>
+      </div>
+
+      <div class="km-fungsi">
+      <div class="sec-head only-dir">
+        <span class="sec-tag">Tata Usaha</span>
+        <h2>Bidang Kerja Kami</h2>
+        <p>Fungsi Subbagian Tata Usaha dalam mendukung kinerja Direktorat</p>
+      </div>
+      <div class="tiles" id="tilesFungsi"></div>
+      </div>
+
+      <div class="block home-layanan">
+        <div class="sec-head only-dir">
+          <span class="sec-tag">Layanan Kami</span>
+          <h2>Layanan Umum</h2>
+          <p>Peminjaman ruang rapat dan kendaraan dinas, serta pemantauan jadwalnya, dalam satu portal</p>
+        </div>
+        <h2 class="block-title only-klasik">Layanan</h2>
+        <div class="svc-grid" id="svcHome"></div>
+      </div>
+
+      <!-- Status ruang & kendaraan saat ini (data yang sama dengan halaman Pemantauan, tanpa login) -->
+      <div class="block home-status">
+        <div class="sec-head only-dir">
+          <span class="sec-tag">Pemantauan</span>
+          <h2>Status Ruang &amp; Kendaraan</h2>
+          <p>Cek ketersediaan ruang rapat dan kendaraan dinas saat ini</p>
+        </div>
+        <div class="hs-head">
+          <div class="hs-judul">
+            <h2 class="block-title only-klasik">Status ruang &amp; kendaraan saat ini</h2>
+            <span class="small muted"><span id="hsWaktu">Memuat…</span> · diperbarui otomatis setiap menit</span>
+          </div>
+          <!-- Jam digital (hiasan; selalu waktu Jakarta/WIB) -->
+          <div class="jam-digital" aria-hidden="true">
+            <div class="jd-waktu"><span id="jdJam">--:--</span><span class="jd-detik" id="jdDetik">:--</span><span class="jd-zona">WIB</span></div>
+            <div class="jd-tgl" id="jdTgl"></div>
+          </div>
+        </div>
+        <div class="hs-body">
+          <div class="status-grid" id="hsStatus"><div class="empty">Memuat status…</div></div>
+          <!-- Nilai akhir IKM tahun berjalan (survei kepuasan, PermenPANRB 14/2017) -->
+          <aside class="hs-ikm" aria-labelledby="hsIkmJudul">
+            <div class="hs-ikm-judul" id="hsIkmJudul">Indeks Kepuasan Layanan <span id="hsIkmTahun"></span></div>
+            <div id="hsIkm"><div class="empty">Memuat…</div></div>
+            <a href="#" class="btn ghost small" data-route="survei">Beri penilaian</a>
+          </aside>
+        </div>
+        <div class="actions hs-aksi">
+          <a href="#" class="btn ghost small" data-route="jadwal">Jadwal pemakaian</a>
+          <a href="#" class="btn primary small" data-route="pantau">Pemantauan lengkap</a>
+        </div>
+      </div>
+
+      <!-- Cara meminjam + angka ringkas (gaya Kemdiktisaintek) -->
+      <div class="km-miring only-kemdikti">
+        <div class="sec-head terang"><span class="sec-tag">Cara Meminjam</span><h2>Tiga langkah, tanpa antre</h2></div>
+        <div class="km-langkah">
+          <div><span class="km-no">1</span><b>Cek jadwal</b><p>Pastikan ruang atau kendaraan masih kosong pada waktu yang Anda butuhkan.</p></div>
+          <div><span class="km-no">2</span><b>Isi formulir, simpan kode</b><p>Tanpa akun Google. Kode registrasi langsung terbit setelah formulir dikirim.</p></div>
+          <div><span class="km-no">3</span><b>Cek status dengan kode</b><p>Buka Pemantauan → Cek Kode Registrasi untuk melihat persetujuan Admin TU.</p></div>
+        </div>
+        <div class="km-statistik">
+          <div><b id="kmJmlRuang">–</b><span>Ruang rapat</span></div>
+          <div><b id="kmJmlKend">–</b><span>Kendaraan dinas</span></div>
+          <div><b id="kmJmlPakai">–</b><span>Pemakaian bulan ini</span></div>
+          <div><b id="kmIkm">–</b><span>Indeks kepuasan</span></div>
+        </div>
+      </div>
+
+      <!-- Aplikasi Belmawa (gaya Kemdiktisaintek) -->
+      <div class="km-apl only-kemdikti">
+        <div class="sec-head"><span class="sec-tag">Aplikasi Belmawa</span><h2>Semua aplikasi dalam satu pintu</h2><p>Dibuka di tab baru. Akses diatur oleh masing-masing aplikasi.</p></div>
+        <div class="km-ubin-grid" id="kmAplikasi"></div>
+      </div>
+
+      <!-- Ajakan survei (gaya Kemdiktisaintek) -->
+      <div class="km-ajakan only-kemdikti">
+        <span class="km-bulat kb3" aria-hidden="true"></span><span class="km-bulat kb4" aria-hidden="true"></span>
+        <div><h3>Bagaimana layanan kami hari ini?</h3><p id="kmIkmTeks">Penilaian Anda membantu kami memperbaiki layanan.</p></div>
+        <div class="km-aj-cta"><a href="#" class="km-pil kuning" data-route="survei">Isi survei</a><a href="#" class="km-pil kaca" data-route="jadwal">Lihat jadwal</a></div>
+      </div>
+    </section>
+
+    <!-- ============ HALAMAN KONTEN (Profil, Laporan, Fungsi) ============ -->
+    <section class="tab" id="tab-hal" hidden>
+      <article class="block content" id="halIsi"></article>
+      <div class="block" id="halLayanan" hidden>
+        <h2 class="block-title">Layanan</h2>
+        <div class="svc-grid" id="svcHal"></div>
+      </div>
+    </section>
+
+    <!-- ============ LAYANAN (ringkasan ruang & kendaraan) ============ -->
+    <section class="tab" id="tab-layanan" hidden>
+      <div class="block">
+        <p class="lead">Ajukan peminjaman ruang rapat atau kendaraan dinas operasional, dan cek jadwal yang sudah terisi dalam satu tempat.</p>
+        <div class="svc-grid" id="svcLayanan"></div>
+      </div>
+
+      <div class="block">
+        <h2 class="block-title">Pemantauan</h2>
+        <div class="svc-grid" id="svcPemantauan"></div>
+      </div>
+
+      <!-- Tautan ke aplikasi magang (Pengaturan: MAGANG_PANTAU_URL, MAGANG_PRESENSI_URL) -->
+      <div class="block" id="blokMagang" hidden>
+        <h2 class="block-title">Magang</h2>
+        <p class="small muted">Dibuka di tab baru pada aplikasi magang Belmawa.</p>
+        <div class="mg-grid" id="svcMagang"></div>
+      </div>
+
+      <div class="block">
+        <h2 class="block-title">Ruang Rapat</h2>
+        <div class="cards" id="cardsRuang"></div>
+      </div>
+
+      <div class="block">
+        <h2 class="block-title">Kendaraan Dinas Operasional</h2>
+        <p class="muted">Kendaraan dinas operasional digunakan untuk menunjang mobilitas pegawai dalam melaksanakan tugas dan fungsi Direktorat.</p>
+        <div class="cards" id="cardsKendaraan"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="block">
+          <h3>Tata Tertib Penggunaan Ruang Rapat</h3>
+          <ol>
+            <li>Pengguna ruangan wajib menjaga kebersihan dan fasilitas yang tersedia di dalam ruangan.</li>
+            <li>Tidak diperkenankan memindahkan, merusak, atau menukar fasilitas maupun peralatan di dalam ruangan.</li>
+            <li>Setelah menggunakan ruangan, pengguna wajib merapikan kembali kursi dan peralatan yang digunakan.</li>
+            <li>Wajib menghidupkan/mematikan layar monitor/infokus sesuai prosedur.</li>
+          </ol>
+        </div>
+        <div class="block">
+          <h3>Prosedur Peminjaman Ruang Rapat</h3>
+          <ol>
+            <li>Pemohon mengisi formulir peminjaman sesuai kapasitas ruang yang tersedia.</li>
+            <li>Penggunaan ruang sesuai jadwal yang ditetapkan. Jika melebihi waktu, pengguna wajib mengonfirmasi kepada bagian kerumahtanggaan Direktorat.</li>
+            <li>Jika ada pengajuan pada waktu yang sama, diutamakan pemohon yang lebih dulu mengajukan. Sistem otomatis menolak jadwal yang bentrok.</li>
+            <li>Pembatalan dapat dilakukan sendiri melalui menu <b>Pengajuan Saya</b> atau dengan menghubungi bagian kerumahtanggaan.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PINJAM RUANG ============ -->
+    <section class="tab" id="tab-ruang" hidden>
+      <div class="grid-form">
+        <form id="formRuang" class="block form" autocomplete="on" novalidate>
+          <div class="info-kode">Tanpa akun Google. Setelah formulir dikirim, Anda menerima <b>kode registrasi</b> untuk mengecek status di menu <a href="#" data-route="saya">Pemantauan → Cek Kode Registrasi</a>.</div>
+          <fieldset>
+            <legend>Data Pemohon</legend>
+            <div class="field email-field">
+              <label for="r_email">Email <span class="opt">(opsional, untuk pemberitahuan)</span></label>
+              <input type="email" id="r_email" name="email" placeholder="nama@kemdiktisaintek.go.id">
+            </div>
+            <div class="row2">
+              <div class="field"><label for="r_nama">Nama Pemohon <span class="req">*</span></label><input id="r_nama" name="nama" required maxlength="100"></div>
+              <div class="field"><label for="r_nip">NIP</label><input id="r_nip" name="nip" inputmode="numeric" maxlength="30"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="r_unit">Unit / Tim Kerja <span class="req">*</span></label><input id="r_unit" name="unit" required maxlength="120"></div>
+              <div class="field"><label for="r_hp">No. HP / WhatsApp <span class="req">*</span></label><input id="r_hp" name="hp" type="tel" required maxlength="30"></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Detail Peminjaman</legend>
+            <div class="row2">
+              <div class="field"><label for="r_ruang">Ruang <span class="req">*</span></label><select id="r_ruang" name="ruangId" required></select></div>
+              <div class="field"><label for="r_tanggal">Tanggal <span class="req">*</span></label><input type="date" id="r_tanggal" name="tanggal" required></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="r_mulai">Jam Mulai <span class="req">*</span></label><input type="time" id="r_mulai" name="jamMulai" step="900" required></div>
+              <div class="field"><label for="r_selesai">Jam Selesai <span class="req">*</span></label><input type="time" id="r_selesai" name="jamSelesai" step="900" required></div>
+            </div>
+            <div class="field"><label for="r_agenda">Agenda Rapat <span class="req">*</span></label><input id="r_agenda" name="agenda" required maxlength="300"></div>
+            <div class="row2">
+              <div class="field"><label for="r_peserta">Jumlah Peserta <span class="req">*</span></label><input type="number" id="r_peserta" name="peserta" min="1" required></div>
+              <div class="field"><label>&nbsp;</label><div class="hint" id="r_kapasitas"></div></div>
+            </div>
+            <div class="field"><label for="r_kebutuhan">Kebutuhan Tambahan</label><textarea id="r_kebutuhan" name="kebutuhan" rows="2" maxlength="500" placeholder="Mis. kabel HDMI tambahan, rapat hybrid"></textarea></div>
+          </fieldset>
+          <div class="hp-field" aria-hidden="true"><label>Jangan diisi<input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <button type="submit" class="btn primary block-btn">Kirim Pengajuan</button>
+          <div class="result" id="hasilRuang" hidden></div>
+        </form>
+        <aside class="block side">
+          <h3>Ketersediaan</h3>
+          <p class="muted small">Pilih ruang dan tanggal untuk melihat jam yang sudah terisi.</p>
+          <div id="availRuang" class="avail"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ PINJAM KENDARAAN ============ -->
+    <section class="tab" id="tab-kendaraan" hidden>
+      <div class="grid-form">
+        <form id="formKendaraan" class="block form" autocomplete="on" novalidate>
+          <div class="info-kode">Tanpa akun Google. Setelah formulir dikirim, Anda menerima <b>kode registrasi</b> untuk mengecek status di menu <a href="#" data-route="saya">Pemantauan → Cek Kode Registrasi</a>.</div>
+          <fieldset>
+            <legend>Data Pemohon</legend>
+            <div class="field email-field">
+              <label for="k_email">Email <span class="opt">(opsional, untuk pemberitahuan)</span></label>
+              <input type="email" id="k_email" name="email" placeholder="nama@kemdiktisaintek.go.id">
+            </div>
+            <div class="row2">
+              <div class="field"><label for="k_nama">Nama Pemohon <span class="req">*</span></label><input id="k_nama" name="nama" required maxlength="100"></div>
+              <div class="field"><label for="k_nip">NIP</label><input id="k_nip" name="nip" inputmode="numeric" maxlength="30"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="k_unit">Unit / Tim Kerja <span class="req">*</span></label><input id="k_unit" name="unit" required maxlength="120"></div>
+              <div class="field"><label for="k_hp">No. HP / WhatsApp <span class="req">*</span></label><input id="k_hp" name="hp" type="tel" required maxlength="30"></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Detail Perjalanan</legend>
+            <div class="row2">
+              <div class="field"><label for="k_kend">Kendaraan <span class="req">*</span></label><select id="k_kend" name="kendaraanId" required></select></div>
+              <div class="field"><label for="k_penumpang">Jumlah Penumpang <span class="req">*</span></label><input type="number" id="k_penumpang" name="penumpang" min="1" required></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="k_tb">Tanggal Berangkat <span class="req">*</span></label><input type="date" id="k_tb" name="tglBerangkat" required></div>
+              <div class="field"><label for="k_jb">Jam Berangkat <span class="req">*</span></label><input type="time" id="k_jb" name="jamBerangkat" step="900" required></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="k_tk">Tanggal Kembali <span class="req">*</span></label><input type="date" id="k_tk" name="tglKembali" required></div>
+              <div class="field"><label for="k_jk">Jam Kembali <span class="req">*</span></label><input type="time" id="k_jk" name="jamKembali" step="900" required></div>
+            </div>
+            <div class="field"><label for="k_tujuan">Tujuan <span class="req">*</span></label><input id="k_tujuan" name="tujuan" required maxlength="200" placeholder="Nama tempat dan kota"></div>
+            <div class="field"><label for="k_keperluan">Keperluan <span class="req">*</span></label><textarea id="k_keperluan" name="keperluan" rows="2" required maxlength="500"></textarea></div>
+            <div class="field">
+              <label>Perlu Pengemudi?</label>
+              <div class="radio">
+                <label><input type="radio" name="perluPengemudi" value="Ya" checked> Ya</label>
+                <label><input type="radio" name="perluPengemudi" value="Tidak"> Tidak, dikemudikan sendiri</label>
+              </div>
+            </div>
+          </fieldset>
+          <div class="hp-field" aria-hidden="true"><label>Jangan diisi<input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <button type="submit" class="btn primary block-btn">Kirim Pengajuan</button>
+          <div class="result" id="hasilKendaraan" hidden></div>
+        </form>
+        <aside class="block side">
+          <h3>Ketersediaan</h3>
+          <p class="muted small">Pilih kendaraan dan tanggal untuk melihat jadwal yang sudah terisi.</p>
+          <div id="availKendaraan" class="avail"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ JADWAL ============ -->
+    <section class="tab" id="tab-jadwal" hidden>
+      <div class="block">
+        <div class="toolbar">
+          <button class="btn icon" id="jPrev" aria-label="Hari sebelumnya">‹</button>
+          <input type="date" id="jTanggal">
+          <button class="btn icon" id="jNext" aria-label="Hari berikutnya">›</button>
+          <button class="btn ghost" id="jToday">Hari ini</button>
+          <span class="toolbar-label" id="jLabel"></span>
+        </div>
+        <h2 class="block-title">Ruang Rapat</h2>
+        <div class="sched" id="jRuang"></div>
+        <h2 class="block-title">Kendaraan Dinas</h2>
+        <div class="sched" id="jKendaraan"></div>
+        <h2 class="block-title">Daftar pemakaian</h2>
+        <div id="jDaftar"></div>
+        <p class="muted small">Jadwal berstatus <span class="badge diajukan">Diajukan</span> sudah mengunci slot sambil menunggu persetujuan.</p>
+      </div>
+    </section>
+
+    <!-- ============ PEMANTAUAN (publik) ============ -->
+    <section class="tab" id="tab-pantau" hidden>
+      <form class="block kode-mini" id="formKodeMini" novalidate>
+        <span><b>Punya kode registrasi?</b> Cek status pengajuan Anda.</span>
+        <input name="kode" placeholder="mis. R-7K4P-9QX2" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Kode registrasi">
+        <button class="btn primary small" type="submit">Cek</button>
+      </form>
+      <div class="pantau-head">
+        <div><b id="pnWaktu"></b><span class="muted small" id="pnInfo"> · diperbarui otomatis setiap menit</span></div>
+        <div class="pantau-aksi">
+          <a class="btn ghost small" id="pnLayar" target="_blank" rel="noopener" hidden>Mode layar TV ↗</a>
+          <button class="btn ghost small" type="button" id="pnSegar">Segarkan</button>
+        </div>
+      </div>
+      <div class="block">
+        <h2 class="block-title">Kondisi saat ini</h2>
+        <div class="status-grid" id="pnStatus"></div>
+      </div>
+      <div class="block">
+        <h2 class="block-title">Linimasa ruang rapat hari ini</h2>
+        <div id="pnGantt"></div>
+      </div>
+      <div class="block">
+        <h2 class="block-title">7 hari ke depan</h2>
+        <div id="pnMinggu"></div>
+      </div>
+      <div class="block">
+        <h2 class="block-title">Daftar pemakaian hari ini s.d. 7 hari ke depan</h2>
+        <div class="toolbar daftar-filter">
+          <div class="seg" id="pnDaftarJenis" role="group" aria-label="Saring jenis">
+            <button type="button" data-j="" class="active">Semua</button><button type="button" data-j="ruang">Ruang rapat</button><button type="button" data-j="kendaraan">Kendaraan</button>
+          </div>
+          <input type="search" id="pnDaftarCari" class="search" placeholder="Cari ruang, kegiatan, pemohon, atau unit…" aria-label="Cari di daftar pemakaian">
+        </div>
+        <div id="pnDaftar"></div>
+      </div>
+      <div class="block">
+        <h2 class="block-title" id="pnBulanJudul">Bulan ini</h2>
+        <div class="stats" id="pnBulanStat"></div>
+        <div class="grid2 flat">
+          <div><h3>Jam pemakaian per ruang</h3><div id="pnBulanRuang"></div></div>
+          <div><h3>Hari pakai per kendaraan</h3><div id="pnBulanKend"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SURVEI KEPUASAN INTERNAL (pegawai) ============ -->
+    <section class="tab" id="tab-survei" hidden>
+      <div class="block survei-wrap">
+        <form id="formSurvei" class="form" novalidate>
+          <h2 class="block-title" id="sviJudul">Survei Kepuasan Layanan Tata Usaha</h2>
+          <p class="muted" id="sviPengantar"></p>
+          <div id="sviIsi"><div class="empty">Memuat survei…</div></div>
+          <div class="hp-field" aria-hidden="true"><label>Jangan diisi<input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <button type="submit" class="btn primary block-btn" id="sviKirim">Kirim penilaian</button>
+        </form>
+        <div class="survei-ok" id="sviOk" hidden>
+          <h2 class="block-title">Terima kasih atas penilaian Anda!</h2>
+          <p class="muted">Masukan Anda menjadi bahan perbaikan layanan Subbagian Tata Usaha.</p>
+          <div class="actions"><button type="button" class="btn ghost" id="sviLagi">Isi survei lagi</button><a href="#" class="btn primary" data-route="home">Kembali ke Home</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CCTV ============ -->
+    <section class="tab" id="tab-cctv" hidden>
+      <div class="block" id="cctvIsi"></div>
+    </section>
+
+    <!-- ============ PENGAJUAN SAYA ============ -->
+    <section class="tab" id="tab-saya" hidden>
+      <div class="block kode-cek">
+        <h2 class="block-title">Cek status dengan kode registrasi</h2>
+        <p class="muted">Masukkan kode registrasi yang Anda terima setelah mengajukan peminjaman ruang rapat atau kendaraan dinas. Tidak perlu akun atau login.</p>
+        <form id="formKode" class="kode-form" novalidate>
+          <input id="kodeInput" name="kode" placeholder="mis. R-7K4P-9QX2" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="Kode registrasi">
+          <input id="kodeHp" name="hp" placeholder="No. HP saat mengajukan" inputmode="tel" maxlength="30" aria-label="No. HP saat mengajukan" hidden>
+          <button class="btn primary" type="submit">Cek status</button>
+        </form>
+        <p class="small muted" id="kodeHpInfo" hidden>Nomor pengajuan lama (sebelum ada kode registrasi) perlu dicocokkan dengan nomor HP yang dipakai saat mengajukan.</p>
+        <div class="kode-riwayat" id="kodeRiwayat"></div>
+      </div>
+      <div id="kodeHasil"></div>
+    </section>
+
+    <!-- ============ MASUK ADMIN ============ -->
+    <section class="tab" id="tab-masuk" hidden>
+      <form id="formMasuk" class="block form login" autocomplete="on" novalidate>
+        <h3>Masuk sebagai Admin</h3>
+        <p class="muted small">Gunakan nama pengguna dan kata sandi yang diberikan Super Admin.</p>
+        <div class="field"><label for="m_user">Nama pengguna</label><input id="m_user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+        <div class="field"><label for="m_pass">Kata sandi</label><input id="m_pass" name="sandi" type="password" autocomplete="current-password" required></div>
+        <button type="submit" class="btn primary block-btn">Masuk</button>
+      </form>
+    </section>
+
+    <!-- ============ ADMIN ============ -->
+    <section class="tab" id="tab-admin" hidden>
+      <div class="block">
+        <div class="admin-who" id="adminWho"></div>
+        <div class="subtabs" id="adminSub">
+          <button data-sub="pending" class="active">Menunggu <span class="count" id="cntPending">0</span></button>
+          <button data-sub="riwayat">Riwayat</button>
+          <button data-sub="tamu">Buku Tamu</button>
+          <button data-sub="rekap">Laporan</button>
+          <button data-sub="pantau">Pemantauan</button>
+          <button data-sub="halaman">Halaman</button>
+          <button data-sub="fasilitas">Ruang &amp; Kendaraan</button>
+          <button data-sub="tampilan">Tampilan</button>
+          <button data-sub="akun">Akun Admin</button>
+          <button data-sub="saya">Akun Saya</button>
+          <button class="btn ghost small right" id="adminRefresh">Muat ulang</button>
+        </div>
+        <div id="adm-pending" class="adm"></div>
+        <div id="adm-riwayat" class="adm" hidden></div>
+        <div id="adm-tamu" class="adm" hidden>
+          <div class="tautan-tamu" id="ttPanel">
+            <div class="tt-info">
+              <h3>Tautan khusus tamu</h3>
+              <p class="muted small">Bagikan tautan atau QR ini kepada tamu dari luar. Halaman tamu hanya berisi formulir dan konfirmasi kunjungan, tanpa menu portal.</p>
+              <div class="field"><label for="ttUrl">Tautan formulir tamu</label>
+                <div class="copy-row"><input id="ttUrl" readonly><button class="btn small" type="button" data-salin="ttUrl">Salin</button><a class="btn small" id="ttBuka" target="_blank" rel="noopener">Buka</a></div></div>
+              <div class="field"><label for="ttKiosk">Tautan mode kiosk <span class="muted small">(tablet di meja penerima tamu; layar kembali otomatis ke formulir)</span></label>
+                <div class="copy-row"><input id="ttKiosk" readonly><button class="btn small" type="button" data-salin="ttKiosk">Salin</button></div></div>
+              <div class="field"><label for="ttSurvei">Tautan survei kepuasan tamu <span class="muted small">(dibagikan setelah kunjungan atau dipasang di tablet pintu keluar)</span></label>
+                <div class="copy-row"><input id="ttSurvei" readonly><button class="btn small" type="button" data-salin="ttSurvei">Salin</button><a class="btn small" id="ttSurveiBuka" target="_blank" rel="noopener">Buka</a></div></div>
+              <div class="field"><label for="ttSurveiKiosk">Survei tamu mode kiosk</label>
+                <div class="copy-row"><input id="ttSurveiKiosk" readonly><button class="btn small" type="button" data-salin="ttSurveiKiosk">Salin</button></div></div>
+              <div class="field"><label for="ttSurveiInternal">Tautan survei pegawai (internal) <span class="muted small">(terbuka di portal; juga dikirim otomatis di email persetujuan)</span></label>
+                <div class="copy-row"><input id="ttSurveiInternal" readonly><button class="btn small" type="button" data-salin="ttSurveiInternal">Salin</button></div></div>
+              <div class="ed-actions">
+                <div class="seg" id="ttJenisPoster" role="group" aria-label="Isi poster QR"><button type="button" data-poster="tamu" class="active">Poster Buku Tamu</button><button type="button" data-poster="survei">Poster Survei</button></div>
+                <button class="btn small" type="button" id="ttCetak">Cetak poster QR</button>
+                <button class="btn danger small" type="button" id="ttBaru">Buat kode baru</button>
+              </div>
+              <p class="muted small" id="ttMode"></p>
+              <details class="data"><summary>Proyek Buku Tamu terpisah (pengamanan penuh)</summary>
+                <p class="small">Bila Buku Tamu dipasang sebagai proyek Apps Script tersendiri (lihat panduan, bagian <i>Buku Tamu terpisah</i>), tempel alamat <b>/exec</b>-nya di sini agar tautan & QR memakai alamat itu. Kosongkan untuk memakai alamat portal.</p>
+                <div class="copy-row"><input id="ttUrlTerpisah" placeholder="https://script.google.com/macros/s/…/exec"><button class="btn small" type="button" id="ttSimpanUrl">Simpan</button></div>
+              </details>
+            </div>
+            <div class="tt-qr">
+              <div class="poster" id="ttPoster">
+                <div class="poster-judul" id="ttPosterJudul">Buku Tamu</div>
+                <div class="poster-sub" id="ttPosterInstansi"></div>
+                <div class="qr" id="ttQr"></div>
+                <div class="poster-langkah" id="ttPosterLangkah">Pindai kode QR dengan kamera ponsel,<br>lalu isi data kunjungan Anda.</div>
+              </div>
+            </div>
+          </div>
+          <h3 class="tt-daftar">Daftar kunjungan</h3>
+          <input type="search" id="cariTamu" class="search" placeholder="Cari nama, instansi, atau tujuan…">
+          <div id="tamuList"></div>
+        </div>
+        <div id="adm-rekap" class="adm" hidden>
+          <div class="toolbar lap-toolbar">
+            <div class="seg" id="lapMode" role="group" aria-label="Periode laporan">
+              <button type="button" data-mode="harian">Harian</button>
+              <button type="button" data-mode="bulanan" class="active">Bulanan</button>
+              <button type="button" data-mode="tahunan">Tahunan</button>
+            </div>
+            <input type="date" id="lapHari" hidden aria-label="Tanggal">
+            <input type="month" id="lapBulan" aria-label="Bulan">
+            <select id="lapTahun" hidden aria-label="Tahun"></select>
+            <button class="btn primary" type="button" id="lapLihat">Tampilkan</button>
+            <span class="spacer"></span>
+            <button class="btn ghost small" type="button" id="lapCsv">Unduh CSV</button>
+            <button class="btn ghost small" type="button" id="lapCetak">Cetak</button>
+            <button class="btn ghost small" type="button" id="lapSheet">Simpan ke Spreadsheet</button>
+          </div>
+          <div class="seg seg-sec" id="lapBagian" role="tablist">
+            <button type="button" data-bag="ruang" class="active">Ruang Rapat</button>
+            <button type="button" data-bag="kendaraan">Kendaraan Dinas</button>
+            <button type="button" data-bag="tamu">Kunjungan Tamu</button>
+            <button type="button" data-bag="survei">Survei Kepuasan</button>
+          </div>
+          <div id="lapIsi"></div>
+        </div>
+
+        <!-- Editor halaman -->
+        <div id="adm-halaman" class="adm" hidden>
+          <div class="editor">
+            <aside class="ed-list">
+              <button class="btn primary small" type="button" id="edBaru">＋ Halaman baru</button>
+              <div id="edDaftar"></div>
+            </aside>
+            <div class="ed-main">
+              <form id="edForm" class="form" novalidate>
+                <div class="row2">
+                  <div class="field"><label for="ed_judul">Judul <span class="req">*</span></label><input id="ed_judul" name="judul" maxlength="120" required></div>
+                  <div class="field"><label for="ed_slug">Slug (alamat) <span class="req">*</span></label><input id="ed_slug" name="slug" maxlength="60" placeholder="mis. laporan-kinerja-2026" required></div>
+                </div>
+                <div class="row2">
+                  <div class="field"><label for="ed_grup">Letak</label>
+                    <select id="ed_grup" name="grup">
+                      <option value="Profil">Menu Profil</option>
+                      <option value="Laporan">Menu Laporan</option>
+                      <option value="Fungsi">Ubin fungsi di Home</option>
+                    </select>
+                  </div>
+                  <div class="field"><label for="ed_urutan">Urutan</label><input id="ed_urutan" name="urutan" type="number" min="1" max="999" value="1"></div>
+                </div>
+                <div class="field"><label>Ikon</label><div class="ikon-pick" id="edIkon"></div></div>
+                <div class="field">
+                  <label for="ed_isi">Isi</label>
+                  <div class="toolbar-ed" id="edToolbar">
+                    <button type="button" data-fmt="h">Subjudul</button>
+                    <button type="button" data-fmt="b"><b>Tebal</b></button>
+                    <button type="button" data-fmt="ul">• Poin</button>
+                    <button type="button" data-fmt="ol">1. Nomor</button>
+                    <button type="button" data-fmt="link">Tautan</button>
+                    <button type="button" data-fmt="angka" title="Deretan angka ringkas">Angka</button>
+                    <button type="button" data-fmt="jenjang" title="Bagan berjenjang dari atas ke bawah">Bagan jenjang</button>
+                    <button type="button" data-fmt="kartu" title="Kartu berikon dalam kisi">Kartu</button>
+                  </div>
+                  <textarea id="ed_isi" name="isi" class="isi" maxlength="20000" placeholder="Tulis isi halaman di sini…"></textarea>
+                  <p class="hint small">Blok dasbor: satu baris satu butir, kolom dipisah tanda <code>|</code>, diakhiri <code>:::</code>. Awali baris dengan <code>*</code> untuk menyorot. Kolom kartu: ikon atau huruf | judul | uraian | catatan | slug halaman tujuan.</p>
+                </div>
+                <div class="field"><label for="ed_gambar">Gambar (tautan https / Google Drive)</label><input id="ed_gambar" name="gambar" placeholder="https://drive.google.com/file/d/…"></div>
+                <div class="field"><label for="ed_sematan">Dokumen tersemat (PDF/Docs/Slides di Google Drive)</label><input id="ed_sematan" name="sematan" placeholder="https://drive.google.com/file/d/…"></div>
+                <div class="field"><label class="check"><input type="checkbox" id="ed_layanan" name="layanan"> Tampilkan kartu layanan di bawah isi</label></div>
+                <div class="field"><label class="check"><input type="checkbox" id="ed_tampil" name="tampil" checked> Tampilkan halaman di portal</label></div>
+                <div class="ed-actions">
+                  <button type="submit" class="btn primary">Simpan halaman</button>
+                  <button type="button" class="btn" id="edLihat">Lihat di portal</button>
+                  <button type="button" class="btn danger right" id="edHapus">Hapus</button>
+                </div>
+              </form>
+              <div class="ed-preview">
+                <div class="pv-label">Pratinjau</div>
+                <h1 id="edPvJudul"></h1>
+                <div class="content" id="edPvIsi"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ruang rapat & kendaraan -->
+        <div id="adm-fasilitas" class="adm" hidden>
+          <div class="seg seg-sec" id="fsJenis" role="tablist">
+            <button type="button" data-jenis="ruang" class="active">Ruang Rapat</button>
+            <button type="button" data-jenis="kendaraan">Kendaraan Dinas</button>
+          </div>
+          <div class="grid-form">
+            <div>
+              <div class="toolbar"><button class="btn primary small" type="button" id="fsBaru">＋ Tambah ruang</button></div>
+              <div id="fsDaftar"></div>
+              <p class="muted small" style="margin-bottom:18px">Klik <b>Ubah</b> untuk mengedit nama, kapasitas, fasilitas, atau keterangan. Status bisa diganti langsung dari kolom <b>Status</b>; perubahan tersimpan seketika dan langsung berlaku di formulir peminjaman.
+                <b>Aktif</b> = bisa dipinjam lewat portal · <b>Koordinasi</b> = tampil tetapi dipinjam melalui pihak lain · <b>Nonaktif</b> = tidak dapat dipinjam.</p>
+            </div>
+            <form id="fsForm" class="block form side" novalidate>
+              <h3 id="fsJudul">Tambah ruang</h3>
+              <div class="fs-grid">
+              <div>
+              <div class="field"><label for="fs_nama">Nama <span class="req">*</span></label><input id="fs_nama" name="nama" maxlength="80" required></div>
+              <div class="row2">
+                <div class="field"><label for="fs_kap">Kapasitas (orang) <span class="req">*</span></label><input id="fs_kap" name="kapasitas" type="number" min="1" max="500" required></div>
+                <div class="field"><label for="fs_status">Status</label>
+                  <select id="fs_status" name="status"><option>Aktif</option><option>Koordinasi</option><option>Nonaktif</option></select></div>
+              </div>
+              <div class="field fs-ruang"><label for="fs_fas">Fasilitas</label><textarea id="fs_fas" name="fasilitas" rows="2" maxlength="300" placeholder="mis. Layar monitor (HDMI); soundsystem"></textarea></div>
+              <div class="row2 fs-kend" hidden>
+                <div class="field"><label for="fs_bbm">Bahan bakar</label><input id="fs_bbm" name="bbm" maxlength="100" placeholder="mis. Pertamax"></div>
+                <div class="field"><label for="fs_nopol">No. polisi</label><input id="fs_nopol" name="nopol" maxlength="20" placeholder="mis. B 1234 XYZ"></div>
+              </div>
+              </div>
+              <div>
+              <div class="field"><label for="fs_ket">Keterangan</label><textarea id="fs_ket" name="keterangan" rows="2" maxlength="300" placeholder="Tampil di portal, mis. alasan nonaktif atau kontak koordinasi"></textarea></div>
+              <details class="data"><summary>Pengaturan lanjutan</summary>
+                <div class="field" style="margin-top:8px"><label for="fs_cal">Calendar ID (sinkron Google Calendar)</label><input id="fs_cal" name="calendarId" maxlength="200" placeholder="…@group.calendar.google.com"></div>
+              </details>
+              </div>
+              </div>
+              <div class="ed-actions">
+                <button type="submit" class="btn primary" id="fsSimpan">Tambah ruang</button>
+                <button type="button" class="btn ghost" id="fsBatal" hidden>Batal</button>
+                <button type="button" class="btn danger right" id="fsHapus" hidden>Hapus</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Kelola akun admin (Super Admin) -->
+        <div id="adm-akun" class="adm" hidden>
+          <div class="grid-form">
+            <div>
+              <div class="toolbar"><button class="btn primary small" type="button" id="akBaru">＋ Tambah admin</button></div>
+              <div id="akDaftar"></div>
+            </div>
+            <form id="akForm" class="block form side" novalidate>
+              <h3 id="akJudul">Tambah admin</h3>
+              <div class="field"><label for="ak_nama">Nama <span class="req">*</span></label><input id="ak_nama" name="nama" maxlength="80" required></div>
+              <div class="field"><label for="ak_user">Nama pengguna</label><input id="ak_user" name="username" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="mis. budi.tu"></div>
+              <div class="field"><label for="ak_sandi" id="akSandiLabel">Kata sandi awal</label><input id="ak_sandi" name="sandi" type="password" autocomplete="new-password" placeholder="Min. 8 karakter, huruf dan angka">
+                <div class="hint" id="akSandiHint"></div></div>
+              <div class="field"><label for="ak_email">Email (untuk notifikasi)</label><input id="ak_email" name="email" type="email" maxlength="120"></div>
+              <div class="field"><label for="ak_peran">Peran</label>
+                <select id="ak_peran" name="peran">
+                  <option value="Admin">Admin</option>
+                  <option value="Super Admin">Super Admin</option>
+                  <option value="Pimpinan">Pimpinan</option>
+                </select>
+                <div class="hint"><b>Pimpinan</b>: hanya melihat laporan dan pemantauan ruang &amp; kendaraan. <b>Admin</b>: memproses pengajuan, buku tamu, laporan, serta data ruang &amp; kendaraan. <b>Super Admin</b>: semua itu ditambah tampilan, halaman, kode QR buku tamu, dan akun.</div>
+              </div>
+              <div class="field"><label class="check"><input type="checkbox" id="ak_aktif" name="aktif" checked> Akun aktif</label></div>
+              <div class="ed-actions">
+                <button type="submit" class="btn primary">Simpan akun</button>
+                <button type="button" class="btn danger right" id="akHapus" hidden>Hapus</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Akun saya -->
+        <div id="adm-saya" class="adm" hidden>
+          <form id="formSandi" class="form narrow" novalidate>
+            <h3>Ganti kata sandi</h3>
+            <div id="sandiGoogle" class="muted" hidden>Anda masuk dengan akun Google, sehingga tidak memakai kata sandi.</div>
+            <div id="sandiFields">
+              <div class="field"><label for="gs_lama">Kata sandi lama</label><input id="gs_lama" name="lama" type="password" autocomplete="current-password"></div>
+              <div class="row2">
+                <div class="field"><label for="gs_baru">Kata sandi baru</label><input id="gs_baru" name="baru" type="password" autocomplete="new-password"></div>
+                <div class="field"><label for="gs_ulang">Ulangi kata sandi baru</label><input id="gs_ulang" name="ulang" type="password" autocomplete="new-password"></div>
+              </div>
+              <button type="submit" class="btn primary">Simpan kata sandi</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Editor tampilan -->
+        <div id="adm-tampilan" class="adm" hidden>
+          <form id="tmForm" class="form" novalidate>
+            <fieldset>
+              <legend>Gaya tata letak</legend>
+              <div class="gaya-pick" id="tmGaya">
+                <button type="button" data-gaya="klasik"><span class="gp-mini klasik"><i></i><i></i><i></i></span><b>Klasik</b><small>Header gelap bergeometri, ubin bergaya Google Sites</small></button>
+                <button type="button" data-gaya="direktorat"><span class="gp-mini direktorat"><i></i><i></i><i></i><i></i></span><b>Direktorat</b><small>Logo di bilah putih, pita menu, banner, footer berkolom (ala SIMBelmawa)</small></button>
+                <button type="button" data-gaya="kemdikti"><span class="gp-mini kemdikti"><i></i><i></i><i></i><i></i></span><b>Kemdiktisaintek</b><small>Warna dan huruf portal Kemdiktisaintek, banner bergelombang dengan ilustrasi, kartu membulat (dipakai juga di buku tamu, survei, dan layar TV)</small></button>
+                <button type="button" data-gaya="modern"><span class="gp-mini modern"><i></i><i></i><i></i><i></i></span><b>Modern</b><small>Bilah navy, header putih dengan menu, banner biru dengan ringkasan status, footer navy</small></button>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Tema warna</legend>
+              <div class="swatches" id="tmSwatches"></div>
+              <div class="colors four">
+                <div class="field"><label for="tm_utama">Warna utama (header, tombol)</label><div class="color-field"><input type="color" id="tm_utama_c"><input id="tm_utama" name="utama" maxlength="7"></div></div>
+                <div class="field"><label for="tm_aksen">Warna aksen (garis, sorotan)</label><div class="color-field"><input type="color" id="tm_aksen_c"><input id="tm_aksen" name="aksen" maxlength="7"></div></div>
+                <div class="field"><label for="tm_latar">Warna latar halaman</label><div class="color-field"><input type="color" id="tm_latar_c"><input id="tm_latar" name="latar" maxlength="7"></div></div>
+                <div class="field"><label for="tm_banner">Warna banner/header</label><div class="color-field"><input type="color" id="tm_banner_c"><input id="tm_banner" name="banner" maxlength="7"></div></div>
+              </div>
+              <p class="muted small">Mengubah warna otomatis memilih tema <b>Kustom</b>. Perubahan langsung terlihat di seluruh portal sebagai pratinjau sampai disimpan.</p>
+            </fieldset>
+            <fieldset>
+              <legend>Header</legend>
+              <div class="field"><label for="tm_hero">Foto latar header (opsional)</label><input id="tm_hero" name="gambarHero" placeholder="https://drive.google.com/file/d/… — kosongkan untuk pola geometris"></div>
+              <div class="row2">
+                <div class="field"><label for="tm_nama">Nama portal</label><input id="tm_nama" name="namaSitus" maxlength="60"></div>
+                <div class="field"><label for="tm_judul">Judul besar di Home</label><input id="tm_judul" name="judulBeranda" maxlength="120"></div>
+              </div>
+              <div class="field"><label for="tm_tagline">Kalimat di bawah judul Home (opsional)</label><input id="tm_tagline" name="tagline" maxlength="200" placeholder="mis. Layanan perkantoran Direktorat Pembelajaran dan Kemahasiswaan"></div>
+              <div class="field"><label for="tm_logo">Logo (tautan gambar)</label><input id="tm_logo" name="logoUrl" placeholder="https://drive.google.com/file/d/… — kosongkan untuk logo teks"></div>
+              <div class="field"><label for="tm_hak">Teks footer</label><input id="tm_hak" name="hakCipta" maxlength="200" placeholder="Kosongkan untuk teks otomatis"></div>
+            </fieldset>
+            <div class="ed-actions">
+              <button type="submit" class="btn primary">Simpan tampilan</button>
+              <button type="button" class="btn" id="tmLihat">Lihat Home</button>
+              <button type="button" class="btn ghost" id="tmBatal">Batalkan perubahan</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="foot-kolom only-dir">
+      <div class="fk-brand">
+        <div class="fk-mitra only-modern" id="footMitra"></div>
+        <div class="fk-logo"><span class="logo-img" id="footLogo"></span><b id="footNama"></b></div>
+        <div id="footInstansi"></div>
+        <div class="fk-alamat" id="footAlamatDir"></div>
+      </div>
+      <div><h4>Kontak</h4><div id="footKontak"></div></div>
+      <div><h4>Tautan</h4>
+        <a href="#" data-route="home">Beranda</a><a href="#" data-route="saya">Cek Kode Registrasi</a><a href="#" data-route="pantau">Pemantauan</a>
+        <a href="#" data-route="jadwal">Jadwal Pemakaian</a><a href="#" data-route="layanan">Semua Layanan</a>
+      </div>
+      <div class="only-modern"><h4>Portal Resmi</h4>
+        <a href="https://kemdiktisaintek.go.id" target="_blank" rel="noopener">Kemdiktisaintek ↗</a>
+        <a href="https://simbelmawa.kemdiktisaintek.go.id/portal/" target="_blank" rel="noopener">Portal SIMBelmawa ↗</a>
+        <a href="#" target="_blank" rel="noopener" id="footIg" hidden>Instagram Belmawa ↗</a>
+        <a href="#" target="_blank" rel="noopener" id="footYt" hidden>YouTube Kemdiktisaintek ↗</a>
+      </div>
+      <div id="footMagang" hidden></div>
+      <div><h4>Jam Layanan</h4><div id="footJam"></div></div>
+    </div>
+    <div class="foot-bawah">
+      <div id="hakCipta"></div>
+      <div class="muted small only-klasik" id="footAlamat"></div>
+      <div class="small foot-versi" id="footVersi"></div>
+      <div class="small foot-login"><a href="#" data-route="masuk" id="linkMasuk">Masuk admin</a></div>
+      <div class="foot-sosmed" id="footSosmed"></div>
+    </div>
+  </footer>
+
+  <!-- Dialog ubah jadwal (admin) -->
+  <dialog id="dlgUbah" class="dlg" aria-labelledby="ubJudul">
+    <form id="formUbah" class="form" method="dialog" novalidate>
+      <h2 class="block-title" id="ubJudul">Ubah jadwal</h2>
+      <p class="muted small" id="ubInfo"></p>
+      <div id="ubRuang">
+        <div class="field"><label for="ub_ruang">Ruang</label><select id="ub_ruang" name="ruangId"></select></div>
+        <div class="row3">
+          <div class="field"><label for="ub_tgl">Tanggal</label><input type="date" id="ub_tgl" name="tanggal"></div>
+          <div class="field"><label for="ub_mulai">Jam mulai</label><input type="time" id="ub_mulai" name="mulai"></div>
+          <div class="field"><label for="ub_selesai">Jam selesai</label><input type="time" id="ub_selesai" name="selesai"></div>
+        </div>
+      </div>
+      <div id="ubKend">
+        <div class="field"><label for="ub_kend">Kendaraan</label><select id="ub_kend" name="kendaraanId"></select></div>
+        <div class="row2">
+          <div class="field"><label for="ub_tb">Tanggal berangkat</label><input type="date" id="ub_tb" name="tglBerangkat"></div>
+          <div class="field"><label for="ub_jb">Jam berangkat</label><input type="time" id="ub_jb" name="jamBerangkat"></div>
+          <div class="field"><label for="ub_tk">Tanggal kembali</label><input type="date" id="ub_tk" name="tglKembali"></div>
+          <div class="field"><label for="ub_jk">Jam kembali</label><input type="time" id="ub_jk" name="jamKembali"></div>
+        </div>
+      </div>
+      <div class="field"><label for="ub_alasan">Alasan perubahan <span class="muted small">(dikirim ke pemohon)</span></label><input id="ub_alasan" name="alasan" maxlength="200" placeholder="mis. rapat diperpanjang"></div>
+      <p class="muted small">Pemohon menerima email pemberitahuan. Jadwal yang bentrok dengan pemakaian lain akan ditolak.</p>
+      <div class="actions">
+        <button type="submit" class="btn primary" id="ubSimpan" value="simpan">Simpan perubahan</button>
+        <button type="button" class="btn ghost" id="ubBatal">Batal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Navigasi cepat di ponsel -->
+  <nav class="nav-hp" id="navHp" aria-label="Menu cepat"></nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="loading" class="loading" hidden><div class="spinner"></div></div>
+  <div id="previewBar" class="preview-bar" hidden>
+    <span>Pratinjau tampilan belum disimpan</span>
+    <button class="btn primary" type="button" id="pbSimpan">Simpan</button>
+    <button class="btn" type="button" id="pbBatal">Batalkan</button>
+    <button class="btn ghost" type="button" id="pbEdit" style="color:#fff">Kembali ke editor</button>
+  </div>
+
+  <script>var INITIAL_PAGE = <?!= JSON.stringify(initialPage) ?>; var KODE_AWAL = <?!= JSON.stringify(kodeAwal) ?>; var KODE_SURVEI = <?!= JSON.stringify(kodeSurvei) ?>;</script>
+  <?!= include('QR'); ?>
+  <?!= include('Script'); ?>
+</body>
+</html>
