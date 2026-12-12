@@ -40,6 +40,11 @@ Cara kerjanya sama: isi file **HalamanPublik** diambil dari proyek Apps Script *
 - Setelah mengubah Publik.gs, Api.gs, Konfigurasi.gs, atau HalamanPublik, buat **Versi baru** pada deployment di atas.
 - Lokasi GPS untuk presensi bekerja lebih andal di alamat GitHub, karena halaman tidak lagi berada di dalam bingkai Google.
 
+## Alamat /exec lama
+
+Alamat /exec dashboard kini menampilkan halaman singkat yang mengarahkan ke alamat GitHub (fungsi `halamanPindah_` di Api.gs, dipanggil dari `doGet`).
+Untuk tetap membuka versi Apps Script, tambahkan `?asli=1` di belakang alamat /exec. Alamat tujuan bisa diganti lewat Properti skrip `URL_FRONTEND`.
+
 ## Bila halaman tidak terbuka
 
-Halaman menampilkan tombol **Coba lagi** dan **Buka versi Apps Script**. Versi Apps Script (/exec) tetap bisa dipakai kapan saja.
+Halaman menampilkan tombol **Coba lagi** dan **Buka versi Apps Script** (alamat /exec dengan `?asli=1`). Versi Apps Script tetap bisa dipakai kapan saja.
