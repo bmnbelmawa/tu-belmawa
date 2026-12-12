@@ -51,3 +51,5 @@ Perubahan yang hanya menyangkut data atau pengaturan (ruang, halaman profil, tem
   Backend: proyek Apps Script "KAK Generator" (`doPost`). Lihat `kak/README.md`.
 - **MagangHub Belmawa (monitoring & evaluasi magang)** — folder `maganghub/`, alamat `https://bmnbelmawa.github.io/tu-belmawa/maganghub/`.
   Backend: proyek Apps Script "MagangApps" (`doPost` di Api.gs). Lihat `maganghub/README.md`.
+- **Presensi MagangHub (halaman peserta)** — folder `maganghub/presensi/`, alamat `https://bmnbelmawa.github.io/tu-belmawa/maganghub/presensi/`.
+  Backend: proyek Apps Script "MagangHub Publik" (`doPost` di Api.gs).

@@ -29,6 +29,17 @@ Deployment yang dipakai halaman ini:
 - Setelah mengubah code.gs, Api.gs, atau Index, pilih **Terapkan → Kelola deployment → Edit → Versi baru → Terapkan** pada deployment di atas. Alamat /exec tidak berubah.
 - Bila suatu saat memakai *deployment baru* (alamat /exec berganti), ubah `var API` di `maganghub/index.html`, lalu commit.
 
+## Halaman presensi peserta (`presensi/`)
+
+Alamat: **https://bmnbelmawa.github.io/tu-belmawa/maganghub/presensi/**
+
+Cara kerjanya sama: isi file **HalamanPublik** diambil dari proyek Apps Script **MagangHub Publik** lewat `doPost` di **Api.gs**.
+
+- Fungsi yang bisa dipanggil hanya `apiPublik` (daftar nama), `apiRiwayat`, dan `apiKirimPresensi`. Dua yang terakhir tetap memeriksa kode akses peserta. Fungsi seperti `izinkan` ditolak.
+- Deployment: `https://script.google.com/macros/s/AKfycbwkcA-1ovMEhkCY4__UhxQqt-EPgTdYKkWcoiOjo4AOAiTSQboUZOREm2AZ8m6UqUuh0g/exec`
+- Setelah mengubah Publik.gs, Api.gs, Konfigurasi.gs, atau HalamanPublik, buat **Versi baru** pada deployment di atas.
+- Lokasi GPS untuk presensi bekerja lebih andal di alamat GitHub, karena halaman tidak lagi berada di dalam bingkai Google.
+
 ## Bila halaman tidak terbuka
 
 Halaman menampilkan tombol **Coba lagi** dan **Buka versi Apps Script**. Versi Apps Script (/exec) tetap bisa dipakai kapan saja.
