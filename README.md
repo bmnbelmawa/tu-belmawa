@@ -44,3 +44,8 @@ Perubahan yang hanya menyangkut data atau pengaturan (ruang, halaman profil, tem
 - Hanya fungsi yang ada di daftar `API_FUNGSI` (Code.gs) yang bisa dipanggil dari luar. Fungsi admin tetap memeriksa token sesi.
   Fungsi pemeliharaan (setup, hapus sheet, kunci CCTV) tidak bisa dipanggil.
 - Repositori ini hanya berisi tampilan. Code.gs, isi spreadsheet, token Telegram, dan kata sandi admin tidak ikut diunggah.
+
+## Aplikasi lain di repositori ini
+
+- **Proposal & Surat Kegiatan (KAK Generator)** — folder `kak/`, alamat `https://bmnbelmawa.github.io/tu-belmawa/kak/`.
+  Backend: proyek Apps Script "KAK Generator" (`doPost`). Lihat `kak/README.md`.
