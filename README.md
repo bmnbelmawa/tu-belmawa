@@ -49,3 +49,5 @@ Perubahan yang hanya menyangkut data atau pengaturan (ruang, halaman profil, tem
 
 - **Proposal & Surat Kegiatan (KAK Generator)** — folder `kak/`, alamat `https://bmnbelmawa.github.io/tu-belmawa/kak/`.
   Backend: proyek Apps Script "KAK Generator" (`doPost`). Lihat `kak/README.md`.
+- **MagangHub Belmawa (monitoring & evaluasi magang)** — folder `maganghub/`, alamat `https://bmnbelmawa.github.io/tu-belmawa/maganghub/`.
+  Backend: proyek Apps Script "MagangApps" (`doPost` di Api.gs). Lihat `maganghub/README.md`.

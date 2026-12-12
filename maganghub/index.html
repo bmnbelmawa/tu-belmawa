@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MagangHub Belmawa</title>
+<meta name="description" content="Monitoring dan evaluasi peserta MagangHub Direktorat Pembelajaran dan Kemahasiswaan.">
+<meta name="theme-color" content="#091F53">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<style>
+  :root{--hero:linear-gradient(135deg,#091F53 0%,#07409C 100%);--gold:#F4A825}
+  html,body{margin:0;height:100%}
+  body{background:var(--hero);color:#fff;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;display:grid;place-items:center;-webkit-font-smoothing:antialiased}
+  .box{display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px;text-align:center;max-width:420px}
+  .mark{width:56px;height:56px;border-radius:14px;background:linear-gradient(150deg,#2F80FF,#0B60EA 55%,#07409C);display:grid;place-items:center;font-weight:800;font-size:18px;letter-spacing:.04em;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+  h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
+  p{margin:0;color:#A9BCDD;font-size:14px;line-height:1.5}
+  .spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:var(--gold);animation:s .9s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .err{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 16px;font-size:13.5px;color:#fff}
+  .btn{display:inline-block;margin-top:4px;background:#fff;color:#0B60EA;font-weight:600;border-radius:12px;padding:10px 16px;text-decoration:none;border:0;font:inherit;cursor:pointer}
+  .btn.alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="box" id="muat">
+  <div class="mark" aria-hidden="true">MH</div>
+  <h1>MagangHub Belmawa</h1>
+  <div class="spin" id="spin" role="status" aria-label="Memuat"></div>
+  <p id="pesan">Memuat aplikasi…</p>
+  <div id="gagal" hidden>
+    <div class="err" id="gagalTeks"></div>
+    <p style="margin-top:14px"><button class="btn" id="ulang" type="button">Coba lagi</button> <a class="btn alt" id="cadangan" href="#">Buka versi Apps Script</a></p>
+  </div>
+</div>
+<script>
+/*
+ * MagangHub Belmawa — frontend GitHub Pages.
+ * Tampilan (file Index) diambil dari Apps Script lewat doPost {fn:'__halaman'}, disimpan di perangkat,
+ * lalu dijalankan di sini. Panggilan google.script.run diteruskan ke doPost (Api.gs) sebagai POST JSON.
+ * Akibatnya: tidak ada bilah "dibuat oleh pengguna Google Apps Script", kunjungan berikutnya langsung tampil
+ * dari salinan di perangkat, dan setiap perubahan Index di Apps Script ikut terbawa tanpa mengubah repositori ini.
+ */
+var API = 'https://script.google.com/macros/s/AKfycbwaEGanyghdSpKyQ53W2-2a93kNMhnFlGwyK5pW2UtcbEKHInXxuJ6t0JNjbxt7SeCZ/exec';
+var KUNCI = 'mh_fe_halaman';
+
+/* Kode ini disisipkan ke halaman aplikasi sebelum skrip aplikasi berjalan. */
+function jembatan(API, KUNCI, VERSI) {
+  function kirim(fn, args) {
+    return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow', credentials: 'omit' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('Server Apps Script tidak merespons (' + r.status + '). Coba lagi sebentar.');
+        return r.json();
+      }, function () {
+        throw new Error('Tidak dapat terhubung ke server Apps Script. Periksa koneksi internet lalu coba lagi.');
+      })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error((j && j.error) || 'Terjadi kesalahan di server.');
+        return j.data;
+      });
+  }
+  var alamatIni = location.origin + location.pathname;
+  function jalankan(fn, args) {
+    return kirim(fn, args).then(function (d) {
+      // Tautan "Salin pesan" untuk mentor/peserta diarahkan ke alamat GitHub ini.
+      if (fn === 'api' && args[1] === 'apiLoad' && typeof d === 'string') {
+        try { var o = JSON.parse(d); o.appUrl = alamatIni; d = JSON.stringify(o); } catch (e) { /* biarkan */ }
+      }
+      return d;
+    });
+  }
+  function runner(ok, gagal) {
+    return new Proxy({}, {
+      get: function (_, nama) {
+        if (nama === 'withSuccessHandler') return function (f) { return runner(f, gagal); };
+        if (nama === 'withFailureHandler') return function (f) { return runner(ok, f); };
+        if (nama === 'withUserObject') return function () { return runner(ok, gagal); };
+        return function () {
+          jalankan(String(nama), Array.prototype.slice.call(arguments)).then(
+            function (d) { if (ok) ok(d); },
+            function (e) { if (gagal) gagal(e); else if (window.console) console.error(e); });
+        };
+      }
+    });
+  }
+  window.google = window.google || {};
+  window.google.script = {
+    run: runner(null, null),
+    host: { close: function () {}, setHeight: function () {}, setWidth: function () {}, editor: {} },
+    url: { getLocation: function (cb) { var q = {}; new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); cb({ parameter: q, hash: location.hash.slice(1) }); } },
+    history: { push: function () {}, replace: function () {}, setChangeHandler: function () {} }
+  };
+  // Periksa versi tampilan di latar belakang; versi baru dipakai pada kunjungan berikutnya.
+  setTimeout(function () {
+    kirim('__halaman', [VERSI]).then(function (d) {
+      if (d && d.html && d.versi !== VERSI) {
+        try { localStorage.setItem(KUNCI, JSON.stringify({ versi: d.versi, html: d.html })); } catch (e) { /* abaikan */ }
+      }
+    }).catch(function () { /* abaikan */ });
+  }, VERSI ? 4000 : 60000);
+}
+
+function tampilkan(halaman) {
+  var sisip = '<script>(' + jembatan.toString() + ')(' + JSON.stringify(API) + ',' + JSON.stringify(KUNCI) + ',' + JSON.stringify(halaman.versi || '') + ');<\/script>';
+  var html = String(halaman.html).replace('<base target="_top">', '');
+  var i = html.search(/<head[^>]*>/i);
+  html = i < 0 ? sisip + html : html.replace(/<head[^>]*>/i, function (m) { return m + '\n' + sisip; });
+  document.open();
+  document.write(html);
+  document.close();
+}
+
+function gagal(pesan) {
+  document.getElementById('spin').hidden = true;
+  document.getElementById('pesan').hidden = true;
+  document.getElementById('gagalTeks').textContent = pesan;
+  document.getElementById('gagal').hidden = false;
+}
+
+function ambil() {
+  document.getElementById('gagal').hidden = true;
+  document.getElementById('spin').hidden = false;
+  document.getElementById('pesan').hidden = false;
+  return fetch(API, { method: 'POST', body: JSON.stringify({ fn: '__halaman', args: [''] }), redirect: 'follow', credentials: 'omit' })
+    .then(function (r) { if (!r.ok) throw new Error('Server Apps Script tidak merespons (' + r.status + ').'); return r.json(); })
+    .then(function (j) {
+      if (!j || !j.ok || !j.data || !j.data.html) throw new Error((j && j.error) || 'Tampilan aplikasi tidak diterima.');
+      try { localStorage.setItem(KUNCI, JSON.stringify(j.data)); } catch (e) { /* penyimpanan penuh: tetap jalan */ }
+      tampilkan(j.data);
+    })
+    .catch(function (e) {
+      gagal((e && e.message && !/fetch/i.test(e.message) ? e.message : 'Tidak dapat terhubung ke server Apps Script.') + ' Periksa koneksi internet, lalu coba lagi.');
+    });
+}
+
+document.getElementById('cadangan').href = API;
+document.getElementById('ulang').onclick = ambil;
+
+(function () {
+  var simpan = null;
+  try { simpan = JSON.parse(localStorage.getItem(KUNCI) || 'null'); } catch (e) { simpan = null; }
+  if (simpan && simpan.html) tampilkan(simpan); else ambil();
+})();
+</script>
+</body>
+</html>
