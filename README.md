@@ -53,3 +53,7 @@ Perubahan yang hanya menyangkut data atau pengaturan (ruang, halaman profil, tem
   Backend: proyek Apps Script "MagangApps" (`doPost` di Api.gs). Lihat `maganghub/README.md`.
 - **Presensi MagangHub (halaman peserta)** — folder `maganghub/presensi/`, alamat `https://bmnbelmawa.github.io/tu-belmawa/maganghub/presensi/`.
   Backend: proyek Apps Script "MagangHub Publik" (`doPost` di Api.gs).
+
+## Aplikasi lain di repositori ini
+
+- **Kuesioner Penilaian 360° Subbag TU**: `kuesioner-360/` → https://bmnbelmawa.github.io/tu-belmawa/kuesioner-360/ (lihat `kuesioner-360/README.md`)
