@@ -14,6 +14,14 @@ Staf / admin ──► bmnbelmawa.github.io/tu-belmawa/kuesioner-360/   (tampila
 - **Keamanan tetap di server.** Hanya `apiInfo`, `apiMasuk`, `apiKirim`, `apiAdmin`, dan `apiAdminAksi` yang dapat dipanggil. Token dan sandi admin diperiksa di Apps Script. Fungsi seperti `setupAwal` ditolak.
 - **Tidak ada data di repositori ini.** Nama pegawai, token, jawaban, dan sandi hanya ada di Google Sheet/Apps Script. Code.gs sengaja tidak disimpan di sini karena repositori ini publik.
 
+## Deployment yang dipakai
+
+Proyek Apps Script **Penilaian 360 Pegawai**:
+
+`https://script.google.com/macros/s/AKfycbwKrbtLg5Fjlmt1U0UQC0NH1mG5o2jyqql7rywIR53drZdWu8TbyephXWCfa9DmXrtmug/exec`
+
+Bila suatu saat memakai *deployment baru* (alamat /exec berganti), ubah `window.KUESIONER_API` di `kuesioner-360/config.js`, lalu commit.
+
 ## Pemasangan
 
 1. Di proyek Apps Script kuesioner, ganti **Code.gs** dengan versi yang berisi `doPost` dan `URL_FRONTEND`.
