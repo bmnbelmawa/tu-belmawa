@@ -112,6 +112,11 @@ function tampilkan(halaman) {
   document.close();
 }
 
+function setelahSiap(fn) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(fn, 0); });
+  else setTimeout(fn, 0);
+}
+
 function gagal(pesan) {
   document.getElementById('spin').hidden = true;
   document.getElementById('pesan').hidden = true;
@@ -141,7 +146,9 @@ document.getElementById('ulang').onclick = ambil;
 (function () {
   var simpan = null;
   try { simpan = JSON.parse(localStorage.getItem(KUNCI) || 'null'); } catch (e) { simpan = null; }
-  if (simpan && simpan.html) tampilkan(simpan); else ambil();
+  // document.open() hanya mengganti halaman setelah halaman pembuka selesai diurai.
+  // Bila dipanggil selagi diurai, isi baru malah disisipkan dan tampilan bertumpuk.
+  if (simpan && simpan.html) setelahSiap(function () { tampilkan(simpan); }); else ambil();
 })();
 </script>
 </body>
