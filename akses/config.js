@@ -1,0 +1,75 @@
+/*
+ * DAFTAR LAYANAN — satu-satunya file yang perlu diubah untuk menambah,
+ * menghapus, atau mengganti alamat layanan. Simpan, commit, selesai.
+ *
+ * File ini HANYA berisi alamat. Jangan pernah menulis sandi, token,
+ * atau API key di sini: repositori ini publik.
+ *
+ * Kolom:
+ *   id        : kode unik singkat (huruf kecil, tanpa spasi)
+ *   nama      : judul kartu
+ *   ket       : penjelasan singkat
+ *   kategori  : pengelompokan (Keuangan, Kepegawaian, Layanan TU, Dokumen, ...)
+ *   ikon      : salah satu dari: anggaran, pegawai, dompet, gedung, dokumen, kamera, grafik, kunci
+ *   url       : alamat tampilan utama (GitHub Pages)
+ *   cadangan  : (opsional) alamat /exec Apps Script, dipakai bila tampilan GitHub bermasalah
+ *   login     : petunjuk akun yang dipakai untuk masuk (tanpa sandi!)
+ *   tingkat   : 'rahasia' | 'internal' | 'publik'
+ */
+window.AKSES_LAYANAN = [
+  {
+    id: 'anggaran',
+    nama: 'Pemantauan Realisasi Anggaran',
+    ket: 'Capaian dan sisa anggaran per program, RO, komponen, dan akun dari Laporan FA Detail SAKTI. Data dipisah per Tahun Anggaran.',
+    kategori: 'Keuangan',
+    ikon: 'anggaran',
+    url: 'https://bmnbelmawa.github.io/tu-belmawa/realisasi-anggaran/',
+    cadangan: 'https://script.google.com/macros/s/AKfycbytp6myaR5uFoIYZJXrw7NoIiJ5q1Cos1emCKQXXNbuC9XeEVMnA8UQmRrsEybm_Gpm/exec',
+    login: 'Akun aplikasi Realisasi Anggaran',
+    tingkat: 'rahasia'
+  },
+  {
+    id: 'kepegawaian',
+    nama: 'Dashboard Kepegawaian',
+    ket: 'Masa kerja, golongan, pendidikan, dan demografi pegawai dari Database Pegawai Dit. Belmawa.',
+    kategori: 'Kepegawaian',
+    ikon: 'pegawai',
+    url: 'https://bmnbelmawa.github.io/dashboard-kepegawaian/',
+    cadangan: 'https://script.google.com/macros/s/AKfycby2i1puTKXaWh4_hLib239ncCn-rzAYsuaC12vKH9vo8OyvDmZDYeSLHQeMBKGYYQgM3Q/exec',
+    login: 'Akun aplikasi Dashboard Kepegawaian',
+    tingkat: 'rahasia'
+  },
+  {
+    id: 'bapomi',
+    nama: 'SIKEU BAPOMI',
+    ket: 'Keuangan BAPOMI: iuran anggota dan pengurus, pengeluaran, laporan periode, dan rekonsiliasi bank.',
+    kategori: 'Keuangan',
+    ikon: 'dompet',
+    url: 'https://bmnbelmawa.github.io/sikeu-bapomi/',
+    cadangan: 'https://script.google.com/macros/s/AKfycbwHUQJfafXj7LBVGEq6OYe_Xa-77GpNq18DOz0-9vkLtVYBqi1xnn2gmXIwbAX_h-TP/exec',
+    login: 'Akun pengurus / admin SIKEU BAPOMI',
+    tingkat: 'rahasia'
+  },
+  {
+    id: 'tu',
+    nama: 'Layanan TU Belmawa',
+    ket: 'Portal TU: ruang rapat, kendaraan dinas, buku tamu, pemantauan, CCTV, survei, dan panel admin.',
+    kategori: 'Layanan TU',
+    ikon: 'gedung',
+    url: 'https://bmnbelmawa.github.io/tu-belmawa/',
+    cadangan: 'https://script.google.com/macros/s/AKfycbzkvtq2_su3-6YIY3JrB0gjPazLU1F7nbEqGGRq_l1FoEgYSKWcdVbbYZzkENRm28T_/exec',
+    login: 'Publik; panel admin memakai nama pengguna & sandi admin',
+    tingkat: 'internal'
+  },
+  {
+    id: 'kak',
+    nama: 'Generator Proposal (KAK)',
+    ket: 'Draf Proposal Kegiatan, Surat Tugas, dan Undangan dalam format Word, dibantu AI.',
+    kategori: 'Dokumen',
+    ikon: 'dokumen',
+    url: 'https://bmnbelmawa.github.io/tu-belmawa/kak/',
+    cadangan: 'https://script.google.com/macros/s/AKfycbw8ZiNLHvArW2GKUqkVvonCaL7nH8M68wAGKN9rGe6imdZLnT-2DvDNmihWy6OQ3lULAw/exec',
+    login: 'Akun aplikasi KAK Generator',
+    tingkat: 'internal'
+  }
+];

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#3a3a3a">
+<title>Akses Layanan Internal · TU Belmawa</title>
+<link rel="icon" href="../kak/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --utama:#3a3a3a; --on-utama:#fff; --gold:#f6c33b; --on-gold:#1b1b1b;
+    --bg:#f3f0eb; --card:#fff; --text:#212121; --muted:#616161; --line:#e2ded7;
+    --grey-bg:#efede9; --err:#a42a2a; --err-bg:#fdeaea; --warn:#8a5a00; --warn-bg:#fff4dc;
+    --ok:#1e7a4a; --ok-bg:#e6f4ec; --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Plus Jakarta Sans",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);
+       -webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+  a{color:inherit}
+  button,input{font:inherit}
+
+  /* Header */
+  header{background:var(--utama);color:var(--on-utama);border-bottom:4px solid var(--gold)}
+  .bar{max-width:1120px;margin:0 auto;padding:18px 20px;display:flex;align-items:center;gap:14px}
+  .bar img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:10px;padding:4px}
+  .bar .t1{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;font-weight:600}
+  .bar .t2{font-size:19px;font-weight:800;line-height:1.2}
+  .bar .sp{flex:1}
+  .bar .jam{font-size:13px;opacity:.8;text-align:right;white-space:nowrap}
+  .hero{max-width:1120px;margin:0 auto;padding:6px 20px 26px}
+  .hero h1{margin:8px 0 6px;font-size:26px;font-weight:800}
+  .hero p{margin:0;opacity:.8;font-size:14.5px;max-width:720px;line-height:1.55}
+
+  main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:22px 20px 40px}
+
+  /* Toolbar */
+  .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  .cari{flex:1 1 280px;position:relative}
+  .cari input{width:100%;padding:12px 44px 12px 42px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15px;outline:none}
+  .cari input:focus{border-color:var(--utama);box-shadow:0 0 0 3px rgba(246,195,59,.45)}
+  .cari svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+  .cari kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+  kbd{font-family:inherit;font-size:11.5px;font-weight:700;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--grey-bg);color:var(--muted)}
+  .toggle{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer;user-select:none}
+  .toggle input{width:18px;height:18px;accent-color:var(--utama)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--text)}
+  .chip[aria-pressed="true"]{background:var(--utama);border-color:var(--utama);color:#fff}
+
+  /* Recent */
+  .recent{margin:-6px 0 22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+  .recent a{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-decoration:none;color:var(--text);font-weight:600}
+  .recent a:hover{border-color:var(--utama)}
+  .recent[hidden]{display:none}
+
+  /* Cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;
+        transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;position:relative}
+  .card:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(0,0,0,.35);border-color:#cfc9bf}
+  .card .top{display:flex;gap:14px;align-items:flex-start}
+  .ico{flex:none;width:48px;height:48px;border-radius:12px;background:var(--gold);color:var(--on-gold);display:grid;place-items:center}
+  .ico svg{width:24px;height:24px}
+  .card .top>div:last-child{padding-right:22px}
+  .card h2{margin:2px 0 4px;font-size:16.5px;font-weight:800;line-height:1.3}
+  .card .ket{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+  .no{position:absolute;top:14px;right:14px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--grey-bg);color:var(--muted)}
+  .tag.rahasia{background:var(--err-bg);color:var(--err)}
+  .tag.internal{background:var(--warn-bg);color:var(--warn)}
+  .tag.publik{background:var(--ok-bg);color:var(--ok)}
+  .login{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);background:var(--bg);border-radius:10px;padding:8px 10px;line-height:1.45}
+  .login svg{flex:none;width:15px;height:15px;margin-top:1px}
+  .act{display:flex;align-items:center;gap:12px;margin-top:auto}
+  .buka{display:inline-flex;align-items:center;gap:8px;background:var(--utama);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px}
+  .buka:hover{background:#222}
+  .buka:focus-visible,.chip:focus-visible,.cad:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .buka svg{width:16px;height:16px}
+  .cad{font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+  .kosong{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px;background:#fff;border:1px dashed var(--line);border-radius:var(--r)}
+
+  /* Notice */
+  .notice{margin-top:28px;display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+  .notice svg{flex:none;width:20px;height:20px;color:var(--utama);margin-top:1px}
+  .notice b{color:var(--text)}
+  footer{text-align:center;font-size:12.5px;color:var(--muted);padding:18px 20px 26px}
+
+  @media (max-width:560px){
+    .bar .jam{display:none}
+    .hero h1{font-size:22px}
+    .grid{grid-template-columns:1fr}
+    .cari kbd,.no{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <img src="../kak/logo.png" alt="" onerror="this.style.display='none'">
+    <div>
+      <div class="t1">Subbagian Tata Usaha</div>
+      <div class="t2">Direktorat Pembelajaran dan Kemahasiswaan</div>
+    </div>
+    <div class="sp"></div>
+    <div class="jam" id="jam"></div>
+  </div>
+  <div class="hero">
+    <h1>Akses Layanan Internal</h1>
+    <p>Satu pintu menuju aplikasi yang memerlukan login. Setiap aplikasi tetap memeriksa akun dan sandinya sendiri.</p>
+  </div>
+</header>
+
+<main>
+  <div class="tools">
+    <label class="cari">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Cari layanan…" autocomplete="off" aria-label="Cari layanan">
+      <kbd>/</kbd>
+    </label>
+    <label class="toggle"><input type="checkbox" id="tabBaru"> Buka di tab baru</label>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Kategori"></div>
+  <div class="recent" id="recent" hidden></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="notice">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg>
+    <div><b>Halaman ini hanya berisi tautan.</b> Tidak ada sandi, token, atau data yang disimpan di sini, dan login dilakukan di masing-masing aplikasi. Jangan simpan sandi di browser komputer bersama, dan selalu <b>Keluar</b> setelah selesai. Tautan <i>Cadangan</i> membuka versi Apps Script bila tampilan utama bermasalah.</div>
+  </div>
+</main>
+<footer>TU Belmawa · Kemendiktisaintek</footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  'use strict';
+  var DATA = Array.isArray(window.AKSES_LAYANAN) ? window.AKSES_LAYANAN : [];
+  var ICON = {
+    anggaran:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+    grafik:'<rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="14" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/>',
+    pegawai:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.8-.3 5 1.8 5.5 5.3"/>',
+    dompet:'<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1V7z"/><path d="M4 7V6a2 2 0 0 1 2-2h10v3"/><circle cx="16" cy="13.5" r="1.2" fill="currentColor"/>',
+    gedung:'<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-5h6v5"/><path d="M9 11h.01M15 11h.01"/>',
+    dokumen:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+    kamera:'<rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3"/>',
+    kunci:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+  };
+  var TINGKAT = {rahasia:'Rahasia', internal:'Internal', publik:'Publik'};
+  var KEY_RECENT = 'aksesTU.recent', KEY_TAB = 'aksesTU.tabBaru';
+
+  function store(k, v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||'null'); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function svg(name, cls){ return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICON[name]||ICON.kunci)+'</svg>'; }
+  function safeUrl(u){ return /^https:\/\//i.test(u||'') ? u : '#'; }
+
+  var q = document.getElementById('q'), grid = document.getElementById('grid'),
+      chips = document.getElementById('chips'), recentEl = document.getElementById('recent'),
+      tabBaru = document.getElementById('tabBaru');
+  var aktif = 'Semua', tampil = [];
+
+  tabBaru.checked = store(KEY_TAB) !== false;
+  tabBaru.addEventListener('change', function(){ store(KEY_TAB, tabBaru.checked); render(); renderRecent(); });
+
+  var kategori = ['Semua'].concat(DATA.map(function(d){return d.kategori||'Lainnya';}).filter(function(v,i,a){return a.indexOf(v)===i;}));
+  chips.innerHTML = kategori.map(function(k){ return '<button class="chip" type="button" data-k="'+esc(k)+'" aria-pressed="'+(k===aktif)+'">'+esc(k)+'</button>'; }).join('');
+  chips.addEventListener('click', function(e){
+    var b = e.target.closest('.chip'); if(!b) return;
+    aktif = b.getAttribute('data-k');
+    chips.querySelectorAll('.chip').forEach(function(x){ x.setAttribute('aria-pressed', String(x===b)); });
+    render();
+  });
+
+  function target(){ return tabBaru.checked ? ' target="_blank" rel="noopener noreferrer"' : ' rel="noreferrer"'; }
+
+  function render(){
+    var s = q.value.trim().toLowerCase();
+    tampil = DATA.filter(function(d){
+      if(aktif!=='Semua' && (d.kategori||'Lainnya')!==aktif) return false;
+      if(!s) return true;
+      return [d.nama,d.ket,d.kategori,d.login].join(' ').toLowerCase().indexOf(s) > -1;
+    });
+    if(!tampil.length){ grid.innerHTML = '<div class="kosong">Tidak ada layanan yang cocok dengan pencarian.</div>'; return; }
+    grid.innerHTML = tampil.map(function(d,i){
+      var t = d.tingkat||'internal';
+      return '<article class="card">'+
+        (i<9?'<kbd class="no" title="Tekan '+(i+1)+' untuk membuka">'+(i+1)+'</kbd>':'')+
+        '<div class="top"><div class="ico">'+svg(d.ikon)+'</div><div>'+
+          '<h2>'+esc(d.nama)+'</h2><p class="ket">'+esc(d.ket)+'</p></div></div>'+
+        '<div class="tags"><span class="tag">'+esc(d.kategori||'Lainnya')+'</span><span class="tag '+esc(t)+'">'+esc(TINGKAT[t]||t)+'</span></div>'+
+        (d.login?'<div class="login">'+svg('kunci')+'<span>'+esc(d.login)+'</span></div>':'')+
+        '<div class="act"><a class="buka" data-id="'+esc(d.id)+'" href="'+esc(safeUrl(d.url))+'"'+target()+'>Buka '+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>'+
+        (d.cadangan?'<a class="cad" data-id="'+esc(d.id)+'" href="'+esc(safeUrl(d.cadangan))+'"'+target()+' title="Versi Apps Script">Cadangan</a>':'')+
+        '</div></article>';
+    }).join('');
+  }
+
+  function catat(id){
+    var r = (store(KEY_RECENT)||[]).filter(function(x){return x!==id;});
+    r.unshift(id); store(KEY_RECENT, r.slice(0,4)); renderRecent();
+  }
+  function renderRecent(){
+    var r = (store(KEY_RECENT)||[]).map(function(id){ return DATA.find(function(d){return d.id===id;}); }).filter(Boolean);
+    if(!r.length){ recentEl.hidden = true; return; }
+    recentEl.hidden = false;
+    recentEl.innerHTML = '<span>Terakhir dibuka:</span>' + r.map(function(d){
+      return '<a data-id="'+esc(d.id)+'" href="'+esc(safeUrl(d.url))+'"'+target()+'>'+svg(d.ikon).replace('<svg ','<svg width="15" height="15" ')+esc(d.nama)+'</a>';
+    }).join('');
+  }
+
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[data-id]'); if(a) catat(a.getAttribute('data-id'));
+  });
+  q.addEventListener('input', render);
+  document.addEventListener('keydown', function(e){
+    var mengetik = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if(e.key==='/' && !mengetik){ e.preventDefault(); q.focus(); return; }
+    if(e.key==='Escape' && document.activeElement===q){ q.value=''; render(); q.blur(); return; }
+    if(e.key==='Enter' && document.activeElement===q && tampil.length){ e.preventDefault(); grid.querySelector('.buka').click(); return; }
+    if(!mengetik && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9]$/.test(e.key)){
+      var el = grid.querySelectorAll('.buka')[Number(e.key)-1]; if(el) el.click();
+    }
+  });
+
+  function jam(){
+    var el = document.getElementById('jam');
+    try{ el.textContent = new Date().toLocaleString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB'; }catch(e){}
+  }
+  jam(); setInterval(jam, 30000);
+  render(); renderRecent();
+})();
+</script>
+</body>
+</html>
