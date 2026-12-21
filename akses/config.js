@@ -10,7 +10,9 @@
  *   nama      : judul kartu
  *   ket       : penjelasan singkat
  *   kategori  : pengelompokan (Keuangan, Kepegawaian, Layanan TU, Dokumen, ...)
- *   ikon      : salah satu dari: anggaran, pegawai, dompet, gedung, dokumen, kamera, grafik, kunci
+ *   ikon      : salah satu dari: anggaran, pegawai, dompet, gedung, dokumen, kamera, grafik, kunci,
+ *               kotak, kalender, toga
+ *   (url kosong = kartu tampil dengan tanda "Alamat belum diisi")
  *   url       : alamat tampilan utama (GitHub Pages)
  *   cadangan  : (opsional) alamat /exec Apps Script, dipakai bila tampilan GitHub bermasalah
  *   login     : petunjuk akun yang dipakai untuk masuk (tanpa sandi!)
@@ -71,5 +73,49 @@ window.AKSES_LAYANAN = [
     cadangan: 'https://script.google.com/macros/s/AKfycbw8ZiNLHvArW2GKUqkVvonCaL7nH8M68wAGKN9rGe6imdZLnT-2DvDNmihWy6OQ3lULAw/exec',
     login: 'Akun aplikasi KAK Generator',
     tingkat: 'internal'
+  },
+  {
+    id: 'persediaan',
+    nama: 'Pengelolaan Persediaan',
+    ket: 'Stok ATK, permintaan barang, barang masuk/keluar, stok opname, dan laporan sesuai SAKTI Modul Persediaan.',
+    kategori: 'BMN & Persediaan',
+    ikon: 'kotak',
+    url: '',          // isi dengan alamat /exec atau GitHub Pages aplikasi Persediaan
+    cadangan: '',
+    login: 'Dashboard stok publik; admin, operator, dan validator persediaan login',
+    tingkat: 'internal'
+  },
+  {
+    id: 'bmn',
+    nama: 'BMN Belmawa - Pemantauan',
+    ket: 'Pemantauan kondisi Barang Milik Negara dari impor berkala data SAKTI.',
+    kategori: 'BMN & Persediaan',
+    ikon: 'grafik',
+    url: '',          // isi dengan alamat /exec atau GitHub Pages aplikasi BMN
+    cadangan: '',
+    login: 'Dashboard publik; impor dan ubah data memerlukan login admin',
+    tingkat: 'internal'
+  },
+  {
+    id: 'magang',
+    nama: 'Pemantauan Magang (MagangHub)',
+    ket: 'Dashboard Monev MagangHub: data peserta, presensi, log harian, dan penilaian peserta magang.',
+    kategori: 'Kepegawaian',
+    ikon: 'toga',
+    url: 'https://bmnbelmawa.github.io/tu-belmawa/maganghub/',
+    cadangan: 'https://script.google.com/macros/s/AKfycbwaEGanyghdSpKyQ53W2-2a93kNMhnFlGwyK5pW2UtcbEKHInXxuJ6t0JNjbxt7SeCZ/exec',
+    login: 'Email terdaftar + kode masuk',
+    tingkat: 'rahasia'
+  },
+  {
+    id: 'agenda',
+    nama: 'Agenda Pimpinan',
+    ket: 'Agenda Direktur (Google Calendar), buku agenda surat masuk, disposisi, dan pemantauan tindak lanjut.',
+    kategori: 'Persuratan',
+    ikon: 'kalender',
+    url: '',          // isi dengan alamat /exec atau GitHub Pages aplikasi Agenda Pimpinan
+    cadangan: '',
+    login: 'Akun sekretaris / pejabat penerima disposisi',
+    tingkat: 'rahasia'
   }
 ];

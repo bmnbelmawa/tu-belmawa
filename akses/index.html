@@ -81,6 +81,8 @@
   .act{display:flex;align-items:center;gap:12px;margin-top:auto}
   .buka{display:inline-flex;align-items:center;gap:8px;background:var(--utama);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px}
   .buka:hover{background:#222}
+  .buka.off{background:var(--grey-bg);color:var(--muted);font-weight:600;cursor:not-allowed}
+  .buka.off:hover{background:var(--grey-bg)}
   .buka:focus-visible,.chip:focus-visible,.cad:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .buka svg{width:16px;height:16px}
   .cad{font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
@@ -151,6 +153,9 @@
     gedung:'<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-5h6v5"/><path d="M9 11h.01M15 11h.01"/>',
     dokumen:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
     kamera:'<rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3"/>',
+    kotak:'<path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+    kalender:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/>',
+    toga:'<path d="m2 9 10-5 10 5-10 5L2 9z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',
     kunci:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
   };
   var TINGKAT = {rahasia:'Rahasia', internal:'Internal', publik:'Publik'};
@@ -159,6 +164,7 @@
   function store(k, v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||'null'); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function svg(name, cls){ return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICON[name]||ICON.kunci)+'</svg>'; }
+  function ada(u){ return /^https:\/\//i.test(u||''); }
   function safeUrl(u){ return /^https:\/\//i.test(u||'') ? u : '#'; }
 
   var q = document.getElementById('q'), grid = document.getElementById('grid'),
@@ -191,14 +197,15 @@
     grid.innerHTML = tampil.map(function(d,i){
       var t = d.tingkat||'internal';
       return '<article class="card">'+
-        (i<9?'<kbd class="no" title="Tekan '+(i+1)+' untuk membuka">'+(i+1)+'</kbd>':'')+
+        (i<9&&ada(d.url)?'<kbd class="no" title="Tekan '+(i+1)+' untuk membuka">'+(i+1)+'</kbd>':'')+
         '<div class="top"><div class="ico">'+svg(d.ikon)+'</div><div>'+
           '<h2>'+esc(d.nama)+'</h2><p class="ket">'+esc(d.ket)+'</p></div></div>'+
         '<div class="tags"><span class="tag">'+esc(d.kategori||'Lainnya')+'</span><span class="tag '+esc(t)+'">'+esc(TINGKAT[t]||t)+'</span></div>'+
         (d.login?'<div class="login">'+svg('kunci')+'<span>'+esc(d.login)+'</span></div>':'')+
-        '<div class="act"><a class="buka" data-id="'+esc(d.id)+'" href="'+esc(safeUrl(d.url))+'"'+target()+'>Buka '+
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>'+
-        (d.cadangan?'<a class="cad" data-id="'+esc(d.id)+'" href="'+esc(safeUrl(d.cadangan))+'"'+target()+' title="Versi Apps Script">Cadangan</a>':'')+
+        '<div class="act">'+(ada(d.url)?'<a class="buka" data-id="'+esc(d.id)+'" href="'+esc(d.url)+'"'+target()+'>Buka '+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>'
+          :'<span class="buka off" title="Isi url di akses/config.js">Alamat belum diisi</span>')+
+        (ada(d.cadangan)?'<a class="cad" data-id="'+esc(d.id)+'" href="'+esc(safeUrl(d.cadangan))+'"'+target()+' title="Versi Apps Script">Cadangan</a>':'')+
         '</div></article>';
     }).join('');
   }
@@ -208,7 +215,7 @@
     r.unshift(id); store(KEY_RECENT, r.slice(0,4)); renderRecent();
   }
   function renderRecent(){
-    var r = (store(KEY_RECENT)||[]).map(function(id){ return DATA.find(function(d){return d.id===id;}); }).filter(Boolean);
+    var r = (store(KEY_RECENT)||[]).map(function(id){ return DATA.find(function(d){return d.id===id;}); }).filter(function(d){ return d && ada(d.url); });
     if(!r.length){ recentEl.hidden = true; return; }
     recentEl.hidden = false;
     recentEl.innerHTML = '<span>Terakhir dibuka:</span>' + r.map(function(d){
@@ -224,9 +231,9 @@
     var mengetik = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if(e.key==='/' && !mengetik){ e.preventDefault(); q.focus(); return; }
     if(e.key==='Escape' && document.activeElement===q){ q.value=''; render(); q.blur(); return; }
-    if(e.key==='Enter' && document.activeElement===q && tampil.length){ e.preventDefault(); grid.querySelector('.buka').click(); return; }
+    if(e.key==='Enter' && document.activeElement===q && tampil.length){ e.preventDefault(); var f = grid.querySelector('a.buka'); if(f) f.click(); return; }
     if(!mengetik && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9]$/.test(e.key)){
-      var el = grid.querySelectorAll('.buka')[Number(e.key)-1]; if(el) el.click();
+      var c = grid.querySelectorAll('.card')[Number(e.key)-1], el = c && c.querySelector('a.buka'); if(el) el.click();
     }
   });
 

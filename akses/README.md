@@ -11,6 +11,10 @@ Satu halaman berisi tautan ke aplikasi yang memerlukan login:
 | SIKEU BAPOMI | Keuangan | `/sikeu-bapomi/` |
 | Layanan TU Belmawa | Layanan TU | `/tu-belmawa/` |
 | Generator Proposal (KAK) | Dokumen | `/tu-belmawa/kak/` |
+| Pengelolaan Persediaan | BMN & Persediaan | *(alamat belum diisi)* |
+| BMN Belmawa - Pemantauan | BMN & Persediaan | *(alamat belum diisi)* |
+| Pemantauan Magang (MagangHub) | Kepegawaian | `/tu-belmawa/maganghub/` |
+| Agenda Pimpinan | Persuratan | *(alamat belum diisi)* |
 
 ## Cara kerja dan keamanan
 
@@ -37,7 +41,9 @@ Pengguna ──► /tu-belmawa/akses/  (daftar tautan, statis)
 
 Sunting `akses/config.js` saja: tambahkan satu blok `{ ... }` dengan kolom `id`, `nama`, `ket`, `kategori`, `ikon`, `url`, `cadangan` (opsional), `login`, `tingkat`. Commit, dan halaman langsung terbarui.
 
-Ikon yang tersedia: `anggaran`, `grafik`, `pegawai`, `dompet`, `gedung`, `dokumen`, `kamera`, `kunci`.
+Ikon yang tersedia: `anggaran`, `grafik`, `pegawai`, `dompet`, `gedung`, `dokumen`, `kamera`, `kunci`, `kotak`, `kalender`, `toga`.
+
+Bila `url` dikosongkan, kartu tetap tampil dengan tanda **Alamat belum diisi**.
 
 ## Pintasan papan ketik
 
