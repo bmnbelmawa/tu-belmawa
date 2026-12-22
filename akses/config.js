@@ -80,7 +80,7 @@ window.AKSES_LAYANAN = [
     ket: 'Stok ATK, permintaan barang, barang masuk/keluar, stok opname, dan laporan sesuai SAKTI Modul Persediaan.',
     kategori: 'BMN & Persediaan',
     ikon: 'kotak',
-    url: '',          // isi dengan alamat /exec atau GitHub Pages aplikasi Persediaan
+    url: 'https://script.google.com/macros/s/AKfycbydqwHfHtI20uHJ6-4l6tk7ivzZ3pFpy06tWlFfkQmyQ_T1MlXhKZcTUR7RxopIzc1j9Q/exec',  // Apps Script; ganti ke GitHub Pages bila sudah ada
     cadangan: '',
     login: 'Dashboard stok publik; admin, operator, dan validator persediaan login',
     tingkat: 'internal'
@@ -109,11 +109,11 @@ window.AKSES_LAYANAN = [
   },
   {
     id: 'agenda',
-    nama: 'Agenda Pimpinan',
+    nama: 'Agenda Pimpinan (SIAP-DIR)',
     ket: 'Agenda Direktur (Google Calendar), buku agenda surat masuk, disposisi, dan pemantauan tindak lanjut.',
     kategori: 'Persuratan',
     ikon: 'kalender',
-    url: '',          // isi dengan alamat /exec atau GitHub Pages aplikasi Agenda Pimpinan
+    url: 'https://script.google.com/macros/s/AKfycbw_gzKQfv9h9j9lFue9F3xKF1F8yVeorH_UxI2eHBFT8QyQl6kgFFiTO82KzTt_P_hh/exec',  // Apps Script; ganti ke GitHub Pages bila sudah ada
     cadangan: '',
     login: 'Akun sekretaris / pejabat penerima disposisi',
     tingkat: 'rahasia'
