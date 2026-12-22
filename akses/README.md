@@ -11,7 +11,7 @@ Satu halaman berisi tautan ke aplikasi yang memerlukan login:
 | SIKEU BAPOMI | Keuangan | `/sikeu-bapomi/` |
 | Layanan TU Belmawa | Layanan TU | `/tu-belmawa/` |
 | Generator Proposal (KAK) | Dokumen | `/tu-belmawa/kak/` |
-| Pengelolaan Persediaan | BMN & Persediaan | Apps Script `/exec` |
+| Pengelolaan Persediaan | BMN & Persediaan | `/tu-belmawa/persediaan/` |
 | BMN Belmawa - Pemantauan | BMN & Persediaan | `/tu-belmawa/bmn/` |
 | Pemantauan Magang (MagangHub) | Kepegawaian | `/tu-belmawa/maganghub/` |
 | Agenda Pimpinan (SIAP-DIR) | Persuratan | Apps Script `/exec` |

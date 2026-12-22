@@ -51,6 +51,9 @@ Perubahan yang hanya menyangkut data atau pengaturan (ruang, halaman profil, tem
   Backend: proyek Apps Script "KAK Generator" (`doPost`). Lihat `kak/README.md`.
 - **MagangHub Belmawa (monitoring & evaluasi magang)** — folder `maganghub/`, alamat `https://bmnbelmawa.github.io/tu-belmawa/maganghub/`.
   Backend: proyek Apps Script "MagangApps" (`doPost` di Api.gs). Lihat `maganghub/README.md`.
+- **Aplikasi Pengelolaan Persediaan - Belmawa** — folder `persediaan/`, alamat `https://bmnbelmawa.github.io/tu-belmawa/persediaan/`.
+  Backend: proyek Apps Script Persediaan (`doPost` di Code.gs). Lihat `persediaan/README.md`.
+  Agar muncul di portal TU, isi kunci **PERSEDIAAN_URL** di sheet Pengaturan portal TU dengan alamat tersebut.
 - **BMN Belmawa - Pemantauan (kondisi Barang Milik Negara)** — folder `bmn/`, alamat `https://bmnbelmawa.github.io/tu-belmawa/bmn/`.
   Backend: proyek Apps Script "BMN Belmawa - Pemantauan" (`doPost` di Code.gs). Lihat `bmn/README.md`.
 - **Presensi MagangHub (halaman peserta)** — folder `maganghub/presensi/`, alamat `https://bmnbelmawa.github.io/tu-belmawa/maganghub/presensi/`.
