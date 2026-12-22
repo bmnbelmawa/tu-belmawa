@@ -113,9 +113,9 @@ window.AKSES_LAYANAN = [
     ket: 'Agenda Direktur (Google Calendar), buku agenda surat masuk, disposisi, dan pemantauan tindak lanjut.',
     kategori: 'Persuratan',
     ikon: 'kalender',
-    url: 'https://script.google.com/macros/s/AKfycbw_gzKQfv9h9j9lFue9F3xKF1F8yVeorH_UxI2eHBFT8QyQl6kgFFiTO82KzTt_P_hh/exec',  // Apps Script; ganti ke GitHub Pages bila sudah ada
-    cadangan: '',
-    login: 'Akun sekretaris / pejabat penerima disposisi',
+    url: 'https://bmnbelmawa.github.io/tu-belmawa/agenda-pimpinan/',
+    cadangan: 'https://script.google.com/macros/s/AKfycbw_gzKQfv9h9j9lFue9F3xKF1F8yVeorH_UxI2eHBFT8QyQl6kgFFiTO82KzTt_P_hh/exec?asli=1',
+    login: 'Akun SIAP-DIR (super admin, sekretaris, pimpinan); penerima disposisi cukup lewat tautan email/WA',
     tingkat: 'rahasia'
   }
 ];

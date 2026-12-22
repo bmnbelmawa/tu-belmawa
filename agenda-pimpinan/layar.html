@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Layar Agenda Pimpinan · SIAP-DIR</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06173a;--panel:#0c2550;--panel2:#10305f;--garis:rgba(255,255,255,.10);
+  --teks:#f4f7fc;--redup:#9fb3d6;--emas:#f2b705;--emas2:#ffd75e;
+  --biru:#6ea8ff;--ungu:#c58cf0;--hijau:#4cd18a;--merah:#ff6b6b;--oranye:#ffab4a;--abu:#8a99b5;
+  --r:1.4vh;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--teks);font-family:'Poppins',system-ui,sans-serif;overflow:hidden}
+body.idle{cursor:none}
+.layar{display:grid;grid-template-columns:3fr 2fr;gap:1.6vh;height:100vh;padding:1.8vh}
+.kiri{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:1.5vh;min-height:0;min-width:0}
+
+/* header */
+.atas{display:flex;align-items:center;gap:1.6vh}
+.logo{width:6.4vh;height:6.4vh;border-radius:1.4vh;background:var(--emas);display:grid;place-items:center;flex:none}
+.logo svg{width:3.4vh;height:3.4vh}
+.judul small{display:block;color:var(--emas2);font-size:1.45vh;font-weight:700;letter-spacing:.25vh;text-transform:uppercase}
+.judul b{display:block;font-size:2.9vh;line-height:1.15;letter-spacing:-.02vh}
+.jam{margin-left:auto;text-align:right;line-height:1}
+.jam b{font-size:6.2vh;font-weight:800;letter-spacing:-.1vh;font-variant-numeric:tabular-nums}
+.jam b span{font-size:3vh;color:var(--redup);font-weight:600;margin-left:.4vh}
+.jam small{display:block;font-size:1.8vh;color:var(--redup);margin-top:.6vh;font-weight:600}
+
+/* KPI */
+.kpi{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1.2vh}
+.kp{background:var(--panel);border:1px solid var(--garis);border-radius:var(--r);padding:1.3vh 1.6vh;position:relative;overflow:hidden}
+.kp::before{content:"";position:absolute;left:0;top:0;bottom:0;width:.55vh;background:var(--c,var(--biru))}
+.kp b{display:block;font-size:4.4vh;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.kp span{display:block;font-size:1.45vh;color:var(--redup);margin-top:.6vh;font-weight:600}
+.kp.alarm{background:linear-gradient(135deg,#4a1220,#2a0f2a)}.kp.alarm b{color:var(--merah)}
+
+/* sorotan sedang/berikutnya */
+.sorot{border-radius:calc(var(--r) * 1.3);padding:2vh 2.4vh;background:linear-gradient(120deg,#123a78,#0f2c5c 60%,#14336a);border:1px solid rgba(242,183,5,.35);
+  display:grid;grid-template-columns:auto 1fr auto;gap:2.2vh;align-items:center;position:relative;overflow:hidden;min-height:15vh}
+.sorot::after{content:"";position:absolute;right:-8vh;top:-8vh;width:26vh;height:26vh;border-radius:50%;background:rgba(242,183,5,.07)}
+.sorot .lbl{display:inline-flex;align-items:center;gap:.8vh;font-size:1.5vh;font-weight:800;letter-spacing:.2vh;text-transform:uppercase;padding:.6vh 1.3vh;border-radius:99vh;background:var(--emas);color:#071a3d;margin-bottom:1vh}
+.sorot .lbl.next{background:rgba(255,255,255,.12);color:var(--emas2)}
+.sorot .lbl i{width:1vh;height:1vh;border-radius:50%;background:#c62828;display:inline-block;animation:kedip 1.4s infinite}
+@keyframes kedip{50%{opacity:.25}}
+.sorot .wkt{font-size:4.6vh;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sorot .wkt small{display:block;font-size:1.6vh;color:var(--redup);font-weight:600;margin-top:.8vh;text-align:center}
+.sorot h2{margin:0;font-size:3.3vh;line-height:1.2;letter-spacing:-.02vh;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sorot .meta{font-size:1.75vh;color:var(--redup);margin-top:.8vh;display:flex;flex-wrap:wrap;gap:.4vh 1.6vh}
+.sorot .kanan-s{text-align:right;position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:.9vh}
+.hitung{font-size:1.6vh;color:var(--redup);font-weight:600}
+.hitung b{display:block;font-size:3.4vh;color:var(--emas2);font-variant-numeric:tabular-nums}
+.prog{grid-column:1/-1;height:.8vh;border-radius:99vh;background:rgba(255,255,255,.1);overflow:hidden;margin-top:-.4vh}
+.prog span{display:block;height:100%;background:linear-gradient(90deg,var(--emas),var(--emas2));border-radius:99vh;transition:width 1s linear}
+.sorot.kosong{grid-template-columns:1fr;text-align:center;border-color:var(--garis)}
+.sorot.kosong h2{font-size:2.6vh;color:var(--redup);-webkit-line-clamp:3}
+
+/* badge */
+.bd{display:inline-flex;align-items:center;gap:.5vh;font-size:1.35vh;font-weight:800;padding:.45vh 1.1vh;border-radius:99vh;white-space:nowrap;letter-spacing:.03vh}
+.kh-Hadir,.kh-Hadirdidampingi{background:rgba(110,168,255,.18);color:#a9c9ff}
+.kh-Belumditentukan{background:rgba(242,183,5,.18);color:var(--emas2)}
+.kh-Diwakilkan{background:rgba(197,140,240,.2);color:#ddb7fa}
+.kh-Tidakhadir{background:rgba(255,255,255,.08);color:var(--abu)}
+.st-Batal{background:rgba(255,107,107,.18);color:#ff9d9d}
+.st-Tentatif,.st-Ditunda{background:rgba(255,171,74,.18);color:#ffc98a}
+.ch{display:inline-flex;align-items:center;gap:.5vh;font-size:1.3vh;font-weight:700;padding:.35vh .9vh;border-radius:.7vh;background:rgba(255,255,255,.07);color:var(--teks);white-space:nowrap}
+.ch.ok{color:#8ff0b8}.ch.no{color:#ff9d9d;text-decoration:line-through}
+
+/* tengah: hari ini & 6 hari */
+.tengah{display:grid;grid-template-columns:1.3fr 1fr;gap:1.5vh;min-height:0}
+.kolom{background:var(--panel);border:1px solid var(--garis);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.kolom h3{margin:0;padding:1.5vh 1.8vh 1.2vh;font-size:1.75vh;letter-spacing:.2vh;text-transform:uppercase;color:var(--emas2);display:flex;align-items:center;gap:1vh;border-bottom:1px solid var(--garis)}
+.kolom h3 span{margin-left:auto;color:var(--redup);font-size:1.5vh;letter-spacing:0;text-transform:none;font-weight:600}
+.gulir{flex:1;min-height:0;overflow:hidden;position:relative}
+.gulir .isi{padding:1vh 1.4vh 1.4vh;will-change:transform}
+.it{display:grid;grid-template-columns:11.5vh 1fr;gap:1.4vh;padding:1.15vh 1.2vh;border-radius:1.1vh;border-left:.5vh solid var(--c,var(--biru));background:rgba(255,255,255,.035);margin-bottom:.9vh}
+.it .w{font-size:2.1vh;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.it .w small{display:block;font-size:1.4vh;color:var(--redup);font-weight:600;margin-top:.3vh}
+.it .t{font-size:2vh;font-weight:700;line-height:1.25}
+.it .m{font-size:1.5vh;color:var(--redup);margin-top:.35vh}
+.it .b{display:flex;flex-wrap:wrap;gap:.6vh;margin-top:.7vh}
+.it.lalu{opacity:.42}
+.it.kini{background:rgba(242,183,5,.13);border-left-color:var(--emas);box-shadow:inset 0 0 0 1px rgba(242,183,5,.35)}
+.it.batal .t{text-decoration:line-through;color:var(--abu)}
+.hari-h{font-size:1.5vh;font-weight:800;color:var(--emas2);letter-spacing:.15vh;text-transform:uppercase;margin:1.1vh .4vh .7vh;display:flex;gap:1vh;align-items:center}
+.hari-h::after{content:"";flex:1;height:1px;background:var(--garis)}
+.hari-h:first-child{margin-top:.3vh}
+.it2{display:grid;grid-template-columns:8.6vh 1fr auto;gap:1.1vh;align-items:start;padding:.85vh 1vh;border-radius:.9vh;background:rgba(255,255,255,.03);margin-bottom:.6vh;border-left:.4vh solid var(--c,var(--biru))}
+.it2 .w{font-size:1.65vh;font-weight:800;font-variant-numeric:tabular-nums}
+.it2 .t{font-size:1.65vh;font-weight:600;line-height:1.3}
+.it2 .m{font-size:1.3vh;color:var(--redup);margin-top:.2vh}
+.it2.batal .t{text-decoration:line-through;color:var(--abu)}
+.kosong-l{color:var(--redup);text-align:center;padding:4vh 2vh;font-size:1.9vh}
+
+/* ticker */
+.bawah{display:flex;align-items:center;gap:1.4vh;background:var(--panel);border:1px solid var(--garis);border-radius:var(--r);padding:0 0 0 1.4vh;height:5.4vh;overflow:hidden}
+.bawah .tag{flex:none;font-size:1.4vh;font-weight:800;letter-spacing:.2vh;text-transform:uppercase;background:var(--emas);color:#071a3d;padding:.7vh 1.2vh;border-radius:.8vh}
+.bawah .tag.ok{background:var(--hijau)}
+.jalan{flex:1;overflow:hidden;white-space:nowrap;position:relative;height:100%;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.jalan .ln{display:inline-block;padding-left:100%;animation:jalan var(--dur,40s) linear infinite;font-size:1.9vh;font-weight:600}
+.jalan .ln span{margin-right:5vh}
+.jalan .ln span b{color:var(--emas2)}
+.jalan .ln span.telat b,.jalan .ln span.halangan b{color:#ff9d9d}
+@keyframes jalan{to{transform:translateX(-100%)}}
+.upd{flex:none;font-size:1.3vh;color:var(--redup);padding:0 1.6vh;border-left:1px solid var(--garis);height:100%;display:flex;align-items:center;gap:.8vh}
+.upd i{width:1vh;height:1vh;border-radius:50%;background:var(--hijau);display:inline-block}
+.upd.off i{background:var(--merah)}
+
+/* kanan: google calendar */
+.kal{display:flex;flex-direction:column;background:#fff;border-radius:calc(var(--r) * 1.3);overflow:hidden;min-height:0;min-width:0;box-shadow:0 2vh 5vh rgba(0,0,0,.35)}
+.kal .hd{display:flex;align-items:center;gap:1.2vh;padding:1.5vh 2vh;background:#f3f6fb;border-bottom:1px solid #e2e8f0;color:#0b2a5b}
+.kal .hd b{font-size:1.9vh}.kal .hd span{margin-left:auto;font-size:1.4vh;color:#64748b;font-weight:600}
+.kal .hd svg{width:2.6vh;height:2.6vh;flex:none}
+.kal iframe{flex:1;border:0;width:100%;min-height:0;background:#fff}
+.kal .ganti{flex:1;display:grid;place-items:center;color:#475569;text-align:center;padding:4vh;font-size:1.8vh;line-height:1.6}
+.galat{position:fixed;inset:0;display:none;place-items:center;background:var(--bg);text-align:center;padding:6vh;font-size:2.4vh;line-height:1.6;z-index:9}
+.galat.on{display:grid}
+
+/* ===== TEMA TERANG ===== */
+:root{--bg:#f2f8fe;--panel:#fff;--panel2:#eaf3fd;--garis:#e3edf7;--teks:#0f172a;--redup:#64748b;
+  --emas:#2563eb;--emas2:#1d4ed8;--biru:#2563eb;--ungu:#7c3aed;--hijau:#16a34a;--merah:#dc2626;--oranye:#ea580c;--abu:#94a3b8}
+.logo{background:#2563eb}
+.logo svg{stroke:#fff}
+.logo svg *{stroke:#fff}
+.judul small{color:#2563eb}
+.kp{box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.kp.alarm{background:#fef2f2;border-color:#fecaca}
+.sorot{background:linear-gradient(120deg,#1d4ed8,#2563eb 60%,#3b82f6);border-color:transparent;color:#fff;box-shadow:0 1vh 3vh rgba(37,99,235,.25)}
+.sorot::after{background:rgba(255,255,255,.08)}
+.sorot .meta,.sorot .wkt small,.hitung{color:rgba(255,255,255,.82)}
+.sorot .lbl{background:#fff;color:#1d4ed8}
+.sorot .lbl.next{background:rgba(255,255,255,.18);color:#fff}
+.hitung b{color:#fff}
+.prog{background:rgba(255,255,255,.25)}
+.prog span{background:#fff}
+.sorot.kosong{background:#fff;color:var(--teks);border:1px solid var(--garis);box-shadow:none}
+.sorot.kosong h2{color:var(--redup)}
+.sorot .bd,.sorot .ch{background:rgba(255,255,255,.2);color:#fff}
+.kh-Hadir,.kh-Hadirdidampingi{background:#dbeafe;color:#1d4ed8}
+.kh-Belumditentukan{background:#fef3c7;color:#92400e}
+.kh-Diwakilkan{background:#ede9fe;color:#6d28d9}
+.kh-Tidakhadir{background:#f1f5f9;color:#64748b}
+.st-Batal{background:#fee2e2;color:#b91c1c}
+.st-Tentatif,.st-Ditunda{background:#ffedd5;color:#c2410c}
+.ch{background:#f1f5f9}
+.ch.ok{color:#15803d}.ch.no{color:#b91c1c}
+.kolom{box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.kolom h3{color:#0f172a;background:#eaf3fd}
+.it{background:#f8fbff}
+.it2{background:#f8fbff}
+.it.kini{background:#eff6ff;border-left-color:#2563eb;box-shadow:inset 0 0 0 1px #bfdbfe}
+.hari-h{color:#1d4ed8}
+.bawah .tag{background:#2563eb;color:#fff}
+.jalan .ln span b{color:#1d4ed8}
+.jalan .ln span.telat b,.jalan .ln span.halangan b{color:#dc2626}
+.kal{box-shadow:0 1vh 3vh rgba(15,23,42,.08);border:1px solid var(--garis)}
+.kal .hd{background:#eaf3fd;color:#0f172a}
+</style>
+<script src="config.js"></script>
+<script>
+/* Jembatan GitHub Pages ↔ Apps Script untuk Agenda Pimpinan (SIAP-DIR).
+ * Meniru google.script.run sehingga Index/Tindaklanjut/Layar berjalan tanpa diubah: setiap panggilan
+ * dikirim sebagai POST JSON ke /exec (doPost di Api.gs). Alamat /exec diambil dari config.js. */
+(function () {
+  var API = String(window.AGENDA_API || '').trim();
+  // Hanya panggilan baca yang dicoba ulang otomatis bila jaringan putus.
+  var BOLEH_ULANG = /^(get[A-Z]\w*|cekBentrok|infoReset)$/;
+  // Panggilan yang membawa lampiran atau mengirim email/kalender diberi waktu lebih lama.
+  var LAMA = /^(simpanSurat|simpanAgenda|simpanDisposisi|disposisiAgenda|kirimTL|aksiSistem|kirimPengingat|kirimInfoPenerima)$/;
+
+  function kirim(fn, args) {
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API))
+      return Promise.reject(new Error('Alamat server belum diatur. Isi AGENDA_API di agenda-pimpinan/config.js.'));
+    var ctl = window.AbortController ? new AbortController() : null;
+    var batas = ctl ? setTimeout(function () { ctl.abort(); }, LAMA.test(fn) ? 300000 : 90000) : null;
+    return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow',
+        credentials: 'omit', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) throw new Error('Server tidak merespons (' + r.status + '). Coba lagi sebentar.');
+        return r.text();
+      }, function (e) {
+        throw new Error(e && e.name === 'AbortError' ? 'Server terlalu lama merespons. Coba lagi sebentar.'
+          : 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.');
+      })
+      .then(function (teks) {
+        var j;
+        try { j = JSON.parse(teks); } catch (e) {
+          throw new Error('Respons server tidak valid. Pastikan deployment Apps Script diatur "Siapa saja" dan Api.gs sudah ditambahkan.');
+        }
+        if (!j || !j.ok) throw new Error((j && j.error) || 'Terjadi kesalahan.');
+        return j.data;
+      })
+      .finally(function () { if (batas) clearTimeout(batas); });
+  }
+  function panggil(fn, args) {
+    var p = kirim(fn, args);
+    return BOLEH_ULANG.test(fn) ? p.catch(function (e) {
+      if (!/terhubung|merespons|lama/.test(e.message)) throw e;
+      return new Promise(function (ok) { setTimeout(ok, 800); }).then(function () { return kirim(fn, args); });
+    }) : p;
+  }
+  function runner(ok, gagal, obj) {
+    return new Proxy({}, {
+      get: function (_, nama) {
+        if (nama === 'withSuccessHandler') return function (f) { return runner(f, gagal, obj); };
+        if (nama === 'withFailureHandler') return function (f) { return runner(ok, f, obj); };
+        if (nama === 'withUserObject') return function (o) { return runner(ok, gagal, o); };
+        return function () {
+          panggil(String(nama), Array.prototype.slice.call(arguments)).then(
+            function (d) { if (ok) ok(d, obj); },
+            function (e) { if (gagal) gagal(e, obj); else if (window.console) console.error(e); });
+        };
+      },
+    });
+  }
+  window.google = window.google || {};
+  window.google.script = { get run() { return runner(null, null); } };
+})();
+</script>
+</head>
+<body>
+<div class="layar">
+  <section class="kiri">
+    <div class="atas">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/></svg></div>
+      <div class="judul"><small>Agenda Pimpinan</small><b id="pim">Direktur Pembelajaran dan Kemahasiswaan</b></div>
+      <div class="jam"><b id="jam">--:--<span>--</span></b><small id="tgl">—</small></div>
+    </div>
+    <div class="kpi" id="kpi"></div>
+    <div class="sorot kosong" id="sorot"><h2>Memuat agenda…</h2></div>
+    <div class="tengah">
+      <div class="kolom"><h3>📅 Agenda hari ini <span id="ket-hari"></span></h3><div class="gulir" id="g-hari"><div class="isi" id="l-hari"></div></div></div>
+      <div class="kolom"><h3>🗓 6 hari ke depan <span id="ket-depan"></span></h3><div class="gulir" id="g-depan"><div class="isi" id="l-depan"></div></div></div>
+    </div>
+    <div class="bawah">
+      <div class="tag" id="tag">Perlu perhatian</div>
+      <div class="jalan"><div class="ln" id="ticker"></div></div>
+      <div class="upd" id="upd"><i></i><span id="upd-t">memuat…</span></div>
+    </div>
+  </section>
+
+  <section class="kal">
+    <div class="hd">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1f5fbf" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <b>Google Calendar</b><span id="kal-ket"></span>
+    </div>
+    <div class="ganti" id="kal-ganti">Memuat kalender…</div>
+    <iframe id="kal" title="Google Calendar" style="display:none" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </section>
+</div>
+<div class="galat" id="galat"></div>
+
+<script>
+const TV = (new URLSearchParams(location.search).get('tv') || '').replace(/[^a-zA-Z0-9]/g, '');
+const $ = s => document.querySelector(s);
+const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const WARNA = { 'Hadir': '#6ea8ff', 'Hadir didampingi': '#6ea8ff', 'Belum ditentukan': '#f2b705', 'Diwakilkan': '#c58cf0', 'Tidak hadir': '#5b6b88' };
+const LBL_KH = { 'Hadir': 'Direktur hadir', 'Hadir didampingi': 'Hadir didampingi', 'Belum ditentukan': 'Belum pasti', 'Diwakilkan': 'Diwakilkan', 'Tidak hadir': 'Tidak hadir' };
+const MODE = { AGENDA: 'tampilan agenda', WEEK: 'tampilan pekanan', MONTH: 'tampilan bulanan' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kls = s => String(s || '').replace(/\s+/g, '');
+const pad = n => String(n).padStart(2, '0');
+const run = (fn, ...a) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+let D = null, OFFSET = 0, KAL_SRC = '';
+
+/* ---- waktu WIB ---- */
+const now = () => Date.now() + OFFSET;
+const wib = (tgl, jam) => new Date(tgl + 'T' + (jam || '00:00') + ':00+07:00').getTime();
+const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+function bagian(ms) { const o = {}; fmt.formatToParts(new Date(ms)).forEach(p => o[p.type] = p.value); return o; }
+const tglHari = ms => { const p = bagian(ms); return p.year + '-' + p.month + '-' + p.day; };
+const geser = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const namaHari = s => HARI[new Date(s + 'T00:00:00Z').getUTCDay()];
+const tglIndo = (s, th) => { const [y, m, d] = s.split('-').map(Number); return d + ' ' + BULAN[m - 1] + (th ? ' ' + y : ''); };
+const mulai = a => a.SepanjangHari === 'Ya' ? wib(a.TglMulai) : wib(a.TglMulai, a.JamMulai);
+const selesai = a => a.SepanjangHari === 'Ya' ? wib(geser(a.TglSelesai, 1)) : wib(a.TglSelesai, a.JamSelesai);
+const kena = (a, d) => a.TglMulai <= d && a.TglSelesai >= d;
+const jam = a => a.SepanjangHari === 'Ya' ? 'Seharian' : a.JamMulai + '–' + a.JamSelesai;
+const durasi = ms => { const m = Math.max(0, Math.round(ms / 6e4)); if (m < 60) return m + ' menit'; const j = Math.floor(m / 60), r = m % 60; if (j >= 24) return Math.round(j / 24) + ' hari'; return j + ' jam' + (r ? ' ' + r + ' mnt' : ''); };
+
+function detak() {
+  const p = bagian(now());
+  $('#jam').innerHTML = p.hour + ':' + p.minute + '<span>' + p.second + '</span>';
+  const t = tglHari(now());
+  $('#tgl').textContent = namaHari(t) + ', ' + tglIndo(t, true) + ' · WIB';
+}
+
+/* ---- tampilan ---- */
+function badgeKh(a) {
+  if (a.Status === 'Batal') return '<span class="bd st-Batal">Batal</span>';
+  let h = `<span class="bd kh-${kls(a.Kehadiran)}">${esc(LBL_KH[a.Kehadiran] || a.Kehadiran)}</span>`;
+  if (a.Status === 'Tentatif' || a.Status === 'Ditunda') h += ` <span class="bd st-${a.Status}">${a.Status}</span>`;
+  return h;
+}
+function chipTugas(a) {
+  return (a.Tugas || []).map(t => {
+    const no = t.Status === 'Berhalangan', ok = t.Status === 'Selesai' || t.Konfirmasi === 'Akan hadir' || t.Konfirmasi === 'Hadir';
+    return `<span class="ch ${no ? 'no' : ok ? 'ok' : ''}" title="${esc(t.Unit)}">${t.Peran === 'Mendampingi' ? '👥' : '↪'} ${esc(t.Kode)}${ok ? ' ✓' : no ? ' ✕' : ''}</span>`;
+  }).join('');
+}
+function meta(a) {
+  return [a.Lokasi && '📍 ' + a.Lokasi, a.Mode && a.Mode !== 'Luring' && '💻 ' + a.Mode, a.Penyelenggara && '🏛 ' + a.Penyelenggara].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ');
+}
+
+function render() {
+  if (!D) return;
+  const n = now(), hi = tglHari(n);
+  const aktif = D.agenda.filter(a => a.Status !== 'Batal');
+  const berlangsung = aktif.filter(a => mulai(a) <= n && n < selesai(a) && a.SepanjangHari !== 'Ya').sort((x, y) => mulai(x) - mulai(y));
+  const berikut = aktif.filter(a => mulai(a) > n && a.SepanjangHari !== 'Ya').sort((x, y) => mulai(x) - mulai(y));
+  const fokus = berlangsung[0] || berikut[0];
+
+  // sorotan
+  const so = $('#sorot');
+  if (!fokus) {
+    so.className = 'sorot kosong';
+    so.innerHTML = `<h2>Tidak ada agenda Direktur dalam 7 hari ke depan.</h2>`;
+  } else {
+    const kini = !!berlangsung[0];
+    const hariF = tglHari(mulai(fokus));
+    const hariLbl = hariF === hi ? 'Hari ini' : hariF === geser(hi, 1) ? 'Besok' : namaHari(hariF) + ', ' + tglIndo(hariF);
+    const total = selesai(fokus) - mulai(fokus), jalan = n - mulai(fokus);
+    so.className = 'sorot';
+    so.innerHTML = `
+      <div class="wkt">${esc(fokus.JamMulai)}<small>s.d. ${esc(fokus.JamSelesai)}</small></div>
+      <div style="min-width:0;position:relative;z-index:1">
+        <div class="lbl ${kini ? '' : 'next'}">${kini ? '<i></i> Sedang berlangsung' : 'Berikutnya · ' + esc(hariLbl)}</div>
+        <h2>${esc(fokus.NamaKegiatan)}</h2>
+        <div class="meta">${meta(fokus) || '&nbsp;'}</div>
+      </div>
+      <div class="kanan-s">
+        <div class="hitung">${kini ? 'selesai dalam' : 'dimulai dalam'}<b>${durasi(kini ? selesai(fokus) - n : mulai(fokus) - n)}</b></div>
+        <div>${badgeKh(fokus)}</div>
+        <div style="display:flex;gap:.6vh;flex-wrap:wrap;justify-content:flex-end">${chipTugas(fokus)}</div>
+        ${fokus.Pendamping ? `<div class="hitung" style="font-size:1.4vh">Pendamping: ${esc(fokus.Pendamping)}</div>` : ''}
+      </div>
+      ${kini ? `<div class="prog"><span style="width:${Math.min(100, Math.max(0, jalan / total * 100)).toFixed(1)}%"></span></div>` : ''}
+      ${berlangsung.length > 1 ? `<div class="hitung" style="grid-column:1/-1;margin-top:-.6vh">+${berlangsung.length - 1} kegiatan lain juga sedang berlangsung</div>` : ''}`;
+  }
+
+  // hari ini
+  const hariIni = D.agenda.filter(a => kena(a, hi)).sort((x, y) => (x.SepanjangHari === 'Ya' ? -1 : 0) - (y.SepanjangHari === 'Ya' ? -1 : 0) || mulai(x) - mulai(y));
+  $('#ket-hari').textContent = namaHari(hi) + ', ' + tglIndo(hi) + ' · ' + hariIni.filter(a => a.Status !== 'Batal').length + ' kegiatan';
+  setIsi('l-hari', hariIni.map(a => {
+    const lalu = a.SepanjangHari !== 'Ya' && selesai(a) <= n, kini = a.SepanjangHari !== 'Ya' && mulai(a) <= n && n < selesai(a);
+    const c = a.Status === 'Batal' ? '#5b6b88' : WARNA[a.Kehadiran] || '#6ea8ff';
+    return `<div class="it${lalu ? ' lalu' : ''}${kini ? ' kini' : ''}${a.Status === 'Batal' ? ' batal' : ''}" style="--c:${c}">
+      <div class="w">${a.SepanjangHari === 'Ya' ? 'Seharian' : esc(a.JamMulai)}${a.SepanjangHari === 'Ya' ? '' : `<small>s.d. ${esc(a.JamSelesai)}</small>`}</div>
+      <div style="min-width:0"><div class="t">${esc(a.NamaKegiatan)}</div>${meta(a) ? `<div class="m">${meta(a)}</div>` : ''}
+        <div class="b">${badgeKh(a)}${chipTugas(a)}</div></div></div>`;
+  }).join('') || '<div class="kosong-l">Tidak ada agenda Direktur hari ini.</div>');
+
+  // 6 hari ke depan
+  let h = '', jml = 0;
+  for (let i = 1; i <= 6; i++) {
+    const d = geser(hi, i), l = D.agenda.filter(a => kena(a, d) && (a.TglMulai >= d || i === 1)).sort((x, y) => mulai(x) - mulai(y));
+    if (!l.length) continue;
+    jml += l.filter(a => a.Status !== 'Batal').length;
+    h += `<div class="hari-h">${i === 1 ? 'Besok' : namaHari(d)} · ${tglIndo(d)}</div>` + l.map(a => {
+      const c = a.Status === 'Batal' ? '#5b6b88' : WARNA[a.Kehadiran] || '#6ea8ff';
+      return `<div class="it2${a.Status === 'Batal' ? ' batal' : ''}" style="--c:${c}"><div class="w">${a.SepanjangHari === 'Ya' ? 'Seharian' : esc(a.JamMulai)}</div>
+        <div style="min-width:0"><div class="t">${esc(a.NamaKegiatan)}</div>${a.Lokasi ? `<div class="m">📍 ${esc(a.Lokasi)}</div>` : ''}</div>
+        <div style="text-align:right">${badgeKh(a)}</div></div>`;
+    }).join('');
+  }
+  $('#ket-depan').textContent = jml + ' kegiatan';
+  setIsi('l-depan', h || '<div class="kosong-l">Belum ada agenda terjadwal.</div>');
+}
+
+/* KPI & ticker hanya berubah saat data dimuat ulang */
+function renderData() {
+  $('#pim').textContent = D.pimpinan;
+  const k = D.kpi;
+  const t = [[k.hariIni, 'Agenda hari ini', '#6ea8ff'], [k.pekanIni, 'Agenda pekan ini', '#4cd18a'], [k.belumPasti, 'Kehadiran belum pasti', '#f2b705'], [k.diwakilkan, 'Diwakilkan (7 hari)', '#c58cf0']];
+  if (D.tampilDisposisi) t.push([k.dispBerjalan, 'Disposisi berjalan', '#6ea8ff'], [k.telat, 'Lewat batas waktu', '#ff6b6b', k.telat > 0]);
+  $('#kpi').innerHTML = t.map(x => `<div class="kp${x[3] ? ' alarm' : ''}" style="--c:${x[2]}"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+
+  const p = D.perhatian;
+  $('#tag').textContent = p.length ? 'Perlu perhatian' : 'Terkendali';
+  $('#tag').className = 'tag' + (p.length ? '' : ' ok');
+  const ikon = { pasti: '❓', telat: '⏰', halangan: '✕' };
+  const teks = p.length ? p.map(x => { const i = x.teks.indexOf(' — '); return `<span class="${x.jenis}">${ikon[x.jenis] || '•'} <b>${esc(x.teks.slice(0, i))}</b> — ${esc(x.teks.slice(i + 3))}</span>`; }).join('')
+    : '<span>✓ Semua agenda pekan ini sudah memiliki kepastian kehadiran' + (D.tampilDisposisi ? ' dan tidak ada disposisi yang melewati batas waktu' : '') + '.</span>';
+  const tk = $('#ticker');
+  if (tk.dataset.h !== teks) {
+    tk.dataset.h = teks; tk.innerHTML = teks;
+    tk.style.setProperty('--dur', Math.max(25, Math.round(tk.textContent.length / 7)) + 's');
+  }
+
+  // Google Calendar
+  const kal = D.kalender;
+  $('#kal-ket').textContent = (MODE[kal.mode] || '') + (kal.ids.length > 1 ? ' · termasuk libur nasional' : '');
+  if (!kal.ids.length || !kal.ids[0]) {
+    $('#kal-ganti').style.display = ''; $('#kal').style.display = 'none';
+    $('#kal-ganti').textContent = 'Kalender pimpinan belum tersedia. Jalankan Setup awal di Spreadsheet.';
+    return;
+  }
+  const src = 'https://calendar.google.com/calendar/embed?' + [
+    'ctz=Asia%2FJakarta', 'wkst=2', 'hl=id', 'mode=' + encodeURIComponent(kal.mode || 'AGENDA'),
+    'showTitle=0', 'showPrint=0', 'showTabs=0', 'showCalendars=0', 'showTz=0', 'showDate=1', 'showNav=1', 'bgcolor=%23ffffff'
+  ].concat(kal.ids.map((id, i) => 'src=' + encodeURIComponent(id) + '&color=' + encodeURIComponent(kal.warna[i] || '#3F51B5'))).join('&');
+  if (src !== KAL_SRC) { KAL_SRC = src; $('#kal').src = src; }
+  $('#kal').style.display = ''; $('#kal-ganti').style.display = 'none';
+}
+
+/* ---- gulir otomatis untuk daftar yang panjang ---- */
+const GULIR = {};
+function setIsi(id, html) {
+  const el = $('#' + id);
+  if (el.dataset.h === html) return;
+  el.dataset.h = html; el.innerHTML = html;
+  GULIR[id] = { y: 0, jeda: 6000 };
+}
+function gulir() {
+  ['l-hari', 'l-depan'].forEach(id => {
+    const el = $('#' + id), box = el.parentElement, g = GULIR[id] || (GULIR[id] = { y: 0, jeda: 6000 });
+    const maks = el.scrollHeight - box.clientHeight;
+    if (maks <= 4) { el.style.transform = ''; g.y = 0; return; }
+    if (g.jeda > 0) { g.jeda -= 50; return; }
+    g.y += 0.6;
+    if (g.y >= maks) { g.y = maks; g.jeda = 6000; setTimeout(() => { g.y = 0; el.style.transform = ''; }, 5000); }
+    el.style.transform = `translateY(${-g.y}px)`;
+  });
+}
+
+/* ---- muat data ---- */
+async function muat() {
+  try {
+    const t0 = Date.now();
+    const d = await run('getLayar', TV);
+    OFFSET = d.serverNow - Math.round((t0 + Date.now()) / 2);
+    D = d;
+    $('#galat').classList.remove('on');
+    renderData(); render();
+    const p = bagian(now());
+    $('#upd').classList.remove('off');
+    $('#upd-t').textContent = 'Diperbarui ' + p.hour + ':' + p.minute;
+  } catch (e) {
+    const m = String((e && e.message) || e);
+    if (/tidak valid/.test(m)) { $('#galat').innerHTML = '<div>📺<br><b>Tautan layar tidak berlaku</b><br>' + esc(m) + '</div>'; $('#galat').classList.add('on'); }
+    $('#upd').classList.add('off');
+    $('#upd-t').textContent = 'Koneksi terputus — mencoba lagi';
+  }
+}
+
+/* kursor disembunyikan saat tidak ada gerakan */
+let tIdle;
+document.addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(tIdle); tIdle = setTimeout(() => document.body.classList.add('idle'), 3000); });
+
+detak(); setInterval(detak, 1000);
+setInterval(render, 30000);
+setInterval(gulir, 50);
+setInterval(muat, 60000);
+setInterval(() => { if (KAL_SRC) $('#kal').src = KAL_SRC; }, 15 * 60000); // segarkan Google Calendar tiap 15 menit
+muat();
+</script>
+</body>
+</html>

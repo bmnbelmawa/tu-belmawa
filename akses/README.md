@@ -14,7 +14,7 @@ Satu halaman berisi tautan ke aplikasi yang memerlukan login:
 | Pengelolaan Persediaan | BMN & Persediaan | `/tu-belmawa/persediaan/` |
 | BMN Belmawa - Pemantauan | BMN & Persediaan | `/tu-belmawa/bmn/` |
 | Pemantauan Magang (MagangHub) | Kepegawaian | `/tu-belmawa/maganghub/` |
-| Agenda Pimpinan (SIAP-DIR) | Persuratan | Apps Script `/exec` |
+| Agenda Pimpinan (SIAP-DIR) | Persuratan | `/tu-belmawa/agenda-pimpinan/` |
 
 ## Cara kerja dan keamanan
 

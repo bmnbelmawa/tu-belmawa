@@ -62,3 +62,4 @@ Perubahan yang hanya menyangkut data atau pengaturan (ruang, halaman profil, tem
 ## Aplikasi lain di repositori ini
 
 - **Kuesioner Penilaian 360° Subbag TU**: `kuesioner-360/` → https://bmnbelmawa.github.io/tu-belmawa/kuesioner-360/ (lihat `kuesioner-360/README.md`)
+- **Agenda Pimpinan (SIAP-DIR)**: `agenda-pimpinan/` → https://bmnbelmawa.github.io/tu-belmawa/agenda-pimpinan/ (lihat `agenda-pimpinan/README.md`)
