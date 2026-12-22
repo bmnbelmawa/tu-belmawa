@@ -88,11 +88,11 @@ window.AKSES_LAYANAN = [
   {
     id: 'bmn',
     nama: 'BMN Belmawa - Pemantauan',
-    ket: 'Pemantauan kondisi Barang Milik Negara dari impor berkala data SAKTI.',
+    ket: 'Kondisi Barang Milik Negara (baik, rusak ringan, rusak berat), daftar aset, dan perubahan per periode dari Listing BMN SAKTI.',
     kategori: 'BMN & Persediaan',
     ikon: 'grafik',
-    url: '',          // isi dengan alamat /exec atau GitHub Pages aplikasi BMN
-    cadangan: '',
+    url: 'https://bmnbelmawa.github.io/tu-belmawa/bmn/',
+    cadangan: 'https://script.google.com/macros/s/AKfycbzV2dzGQKDAeoyo8jT-lCgNuStSS_68B5O5fivm5ii0hKFbhuhJIHlK7CFYuu6mGHHMHg/exec',
     login: 'Dashboard publik; impor dan ubah data memerlukan login admin',
     tingkat: 'internal'
   },
