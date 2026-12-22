@@ -12,9 +12,9 @@ Satu halaman berisi tautan ke aplikasi yang memerlukan login:
 | Layanan TU Belmawa | Layanan TU | `/tu-belmawa/` |
 | Generator Proposal (KAK) | Dokumen | `/tu-belmawa/kak/` |
 | Pengelolaan Persediaan | BMN & Persediaan | `/tu-belmawa/persediaan/` |
-| BMN Belmawa - Pemantauan | BMN & Persediaan | *(alamat belum diisi)* |
+| BMN Belmawa - Pemantauan | BMN & Persediaan | `/tu-belmawa/bmn/` |
 | Pemantauan Magang (MagangHub) | Kepegawaian | `/tu-belmawa/maganghub/` |
-| Agenda Pimpinan | Persuratan | *(alamat belum diisi)* |
+| Agenda Pimpinan (SIAP-DIR) | Persuratan | Apps Script `/exec` |
 
 ## Cara kerja dan keamanan
 
