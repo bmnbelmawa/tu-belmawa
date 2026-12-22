@@ -80,8 +80,8 @@ window.AKSES_LAYANAN = [
     ket: 'Stok ATK, permintaan barang, barang masuk/keluar, stok opname, dan laporan sesuai SAKTI Modul Persediaan.',
     kategori: 'BMN & Persediaan',
     ikon: 'kotak',
-    url: '',          // isi dengan alamat /exec atau GitHub Pages aplikasi Persediaan
-    cadangan: '',
+    url: 'https://bmnbelmawa.github.io/tu-belmawa/persediaan/',
+    cadangan: 'https://script.google.com/macros/s/AKfycbydqwHfHtI20uHJ6-4l6tk7ivzZ3pFpy06tWlFfkQmyQ_T1MlXhKZcTUR7RxopIzc1j9Q/exec',
     login: 'Dashboard stok publik; admin, operator, dan validator persediaan login',
     tingkat: 'internal'
   },
