@@ -71,12 +71,54 @@ function isian(l, n, o) {
   if (o.opsi) c = '<select' + a + '>' + opsi(o.opsi, o.v, o.kosong === undefined ? 'Pilih' : o.kosong) + '</select>';
   else if (o.panjang) c = '<textarea' + a + '>' + h(o.v) + '</textarea>';
   else c = '<input type="' + (o.uang ? 'text" inputmode="numeric" data-uang="1' : o.tipe || 'text') + '" value="' + h(o.uang ? ribu(o.v) : o.v) + '"' + a + '>';
+  if (o.uang && !o.jumlah) c = '<span class="wuang">' + c + '<output class="terb" aria-live="polite">' + (Number(o.v) ? h(terbilang(o.v)) : '') + '</output></span>';
   return '<label class="f' + (o.penuh ? ' penuh' : '') + '"><span' + (o.wajib ? ' class="wajib"' : '') + '>' + h(l) + '</span>' + c + (o.bantu ? '<small>' + h(o.bantu) + '</small>' : '') + '</label>';
 }
 function cariPilih(l, n, d, o) { // daftar panjang: ketik untuk mencari
   return isian(l, n, Object.assign({}, o, { attr: 'list="dl_' + n + '" autocomplete="off" placeholder="Ketik untuk mencari"' })).replace('</label>', '<datalist id="dl_' + n + '">' + d.map(function (x) { return '<option value="' + h(x) + '">'; }).join('') + '</datalist></label>');
 }
-document.addEventListener('input', function (e) { if (e.target.dataset && e.target.dataset.uang) e.target.value = ribu(e.target.value); });
+document.addEventListener('input', function (e) {
+  if (!e.target.dataset || !e.target.dataset.uang) return;
+  e.target.value = ribu(e.target.value);
+  var t = e.target.parentNode.querySelector('.terb'), n = Number(e.target.value.replace(/\D/g, '')); if (t) t.textContent = n ? terbilang(n) : '';
+});
+/** 12500000 menjadi "Dua belas juta lima ratus ribu rupiah". */
+function terbilang(n) {
+  var S = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+  function f(x) {
+    if (x < 12) return S[x]; if (x < 20) return S[x - 10] + ' belas'; if (x < 100) return S[Math.floor(x / 10)] + ' puluh ' + f(x % 10);
+    if (x < 200) return 'seratus ' + f(x - 100); if (x < 1000) return S[Math.floor(x / 100)] + ' ratus ' + f(x % 100); if (x < 2000) return 'seribu ' + f(x - 1000);
+    var U = [[1e12, 'triliun'], [1e9, 'miliar'], [1e6, 'juta'], [1e3, 'ribu']]; for (var i = 0; i < 4; i++) if (x >= U[i][0]) return f(Math.floor(x / U[i][0])) + ' ' + U[i][1] + ' ' + f(x % U[i][0]);
+  }
+  n = Math.floor(Number(n) || 0); if (n >= 1e15) return 'Angka terlalu besar';
+  var t = (n ? f(n) : 'nol').replace(/\s+/g, ' ').trim() + ' rupiah'; return t.charAt(0).toUpperCase() + t.slice(1);
+}
+/** Output dipilih bertingkat: KRO/RO, lalu komponen/sub komponen, sesuai pemetaan POK. */
+function isianOutput(F, label) {
+  if (!Object.keys(F.pok).length) return cariPilih(label, 'output', F.output, { wajib: 1 });
+  return '<label class="f"><span class="wajib">' + h(label) + ': KRO/RO</span><select name="ro" required></select><small id="oKet"></small></label><label class="f"><span class="wajib">Komponen/sub komponen</span><select name="output" required></select><small id="oKode"></small></label>';
+}
+function pasangWenang(f, F) {
+  var pj = $('[name=pj]', f), sb = $('[name=substansi]', f), ro = $('[name=ro]', f), out = $('[name=output]', f), ml = $('[name=mulai]', f), D = [];
+  function substansi() { var d = F.substansiPj[pj.value] || []; sb.innerHTML = opsi(d, d[0], pj.value ? undefined : 'Pilih pengusul dahulu'); }
+  function kode() { var x = D.filter(function (q) { return q.k === out.value; })[0]; $('#oKode', f).textContent = x ? x.k + ' · ' + x.kmpNm : ''; }
+  function komponen(v) {
+    var d = D.filter(function (x) { return x.k.split('.')[0] + x.ro === ro.value; }); if (!v && d.length === 1) v = d[0].k;
+    out.innerHTML = opsi(d.map(function (x) { return [x.k, x.k.split('.').slice(3).join('.') + ' · ' + x.nama]; }), v, ro.value ? 'Pilih' : 'Pilih RO dahulu'); kode();
+  }
+  function anggaran() {
+    if (!ro) return; var lama = out.value, th = (ml.value || hariIni()).slice(0, 4), y = Object.keys(F.pok).sort().filter(function (t) { return t <= th; }).pop(), g = {}, urut = [], ada;
+    D = (F.pok[y] || []).filter(function (x) { return x.pj === pj.value; });
+    D.forEach(function (x) { var c = x.k.split('.'), k = c[0] + '.' + c[1]; if (!g[k]) { urut.push(k); g[k] = { nm: x.kroNm, ro: {} }; } g[k].ro[c[0] + x.ro] = x.ro + ' · ' + x.roNm; });
+    ro.innerHTML = opsi([], '', !pj.value ? 'Pilih pengusul dahulu' : D.length ? 'Pilih' : 'Belum ada output') + urut.map(function (k) { return '<optgroup label="KRO ' + h(k + (g[k].nm ? ' · ' + g[k].nm : '')) + '">' + opsi(Object.keys(g[k].ro).map(function (q) { return [q, g[k].ro[q]]; })) + '</optgroup>'; }).join('');
+    ada = D.filter(function (x) { return x.k === lama; })[0]; if (ada) ro.value = ada.k.split('.')[0] + ada.ro; else if (Object.keys(g).length === 1 && ro.options.length === 2) ro.selectedIndex = 1;
+    $('#oKet', f).textContent = !pj.value ? '' : !y ? 'POK TA ' + th + ' belum ditarik.' : !D.length ? 'Belum ada output yang ditetapkan untuk ' + pjRingkas(pj.value) + ' pada POK TA ' + y + '. Hubungi admin.' : y === th ? 'Sesuai kewenangan ' + pjRingkas(pj.value) + ' pada POK TA ' + y + '.' : 'POK TA ' + th + ' belum ditarik, memakai POK TA ' + y + '.';
+    komponen(ada ? lama : ''); if (lama && !ada) pesan('Pilih ulang output kegiatan karena acuan anggarannya berubah.', true);
+  }
+  if (pj.tagName === 'SELECT') pj.addEventListener('change', function () { out.value = ''; substansi(); anggaran(); });
+  if (ro) { ro.onchange = function () { komponen(''); }; out.onchange = kode; ml.addEventListener('change', anggaran); }
+  substansi(); anggaran();
+}
 function ambil(f) { var o = {}; $$('[name]', f).forEach(function (x) { if (x.type === 'checkbox') return; o[x.name] = x.value.trim(); }); return o; }
 
 /** Kotak unggah: mengelola daftar file di memori, file langsung dikirim ke Drive. */
@@ -203,20 +245,24 @@ function authAkun() { return { token: S.token }; }
 RUTE.daftar = function () {
   denganForm(function (F) {
     isi.innerHTML = '<div class="kepala"><div><h1>Register kegiatan</h1><p>Pastikan surat undangan atau surat tugas sudah terbit, pagu tersedia, dan RAB sudah ditandatangani semua pihak.</p></div></div><div class="panel"><form class="isian" id="fd">' +
-      (F.pjTetap ? isian('Pengusul', 'pj', { v: F.pjTetap, attr: 'readonly', bantu: 'Mengikuti akun yang masuk.' }) : isian('Pengusul', 'pj', { opsi: F.pj, wajib: 1 })) + isian('Subbagian/Substansi', 'substansi', { opsi: F.substansi, v: F.substansiAwal, wajib: 1 }) + isianPic(F, 'Nama PIC kegiatan') + isian('Email PIC', 'emailPic', { tipe: 'email', bantu: 'Untuk menerima kode registrasi dan pemberitahuan perbaikan.' }) +
-      cariPilih('Output kegiatan', 'output', F.output, { wajib: 1, bantu: 'RO, komponen, dan subkomponen, misalnya 7726.QEJ.002.051.A' }) + isian('Jumlah RAB (Rp)', 'rab', { uang: 1, wajib: 1 }) + isian('Nama kegiatan', 'judul', { wajib: 1, penuh: 1, bantu: 'Sesuai surat undangan dan surat tugas.' }) +
+      (F.pjTetap ? isian('Pengusul', 'pj', { v: F.pjTetap, attr: 'readonly', bantu: 'Mengikuti akun yang masuk.' }) : isian('Pengusul', 'pj', { opsi: F.pj, wajib: 1 })) + isian('Subbagian/Substansi', 'substansi', { opsi: [], wajib: 1, bantu: 'Terisi otomatis menurut pengusul.' }) + isianPic(F, 'Nama PIC kegiatan') + isian('Email PIC', 'emailPic', { tipe: 'email', bantu: 'Untuk menerima kode registrasi dan pemberitahuan perbaikan.' }) +
+      isian('Jumlah RAB (Rp)', 'rab', { uang: 1, wajib: 1 }) + isianOutput(F, 'Output kegiatan') + isian('Nama kegiatan', 'judul', { wajib: 1, penuh: 1, bantu: 'Sesuai surat undangan dan surat tugas.' }) +
       isian('Tanggal mulai', 'mulai', { tipe: 'date', wajib: 1 }) + isian('Tanggal selesai', 'selesai', { tipe: 'date', wajib: 1 }) + isian('Tempat kegiatan', 'tempat', { wajib: 1, penuh: 1 }) +
       '<div class="penuh"><label class="f"><span class="wajib">RAB yang telah ditandatangani</span></label><div id="fRab"></div><small class="bantu">PDF bertanda tangan KPA, PPK, BP, dan penanggung jawab. Maksimal 5 file, 10 MB per file.</small></div>' + isian('Keterangan tambahan', 'ketPic', { panjang: 1, penuh: 1 }) + '<div class="penuh"><button class="btn emas">Daftarkan kegiatan</button></div></form></div>';
     var rab = kotakFile($('#fRab'), [], authAkun, { terima: '.pdf' });
     $('[name=mulai]').onchange = function () { var s = $('[name=selesai]'); s.min = this.value; if (!s.value || s.value < this.value) s.value = this.value; };
-    pasangPic($('#fd'), F);
+    pasangPic($('#fd'), F); pasangWenang($('#fd'), F);
     $('#fd').onsubmit = function (e) {
-      e.preventDefault(); var a = ambil(this);
-      kerja($('button.emas', this), function () { return Promise.resolve().then(function () { a.fileRab = rab.nilai(); return petugas('daftar', a); }); }).then(function (r) {
+      e.preventDefault(); var a = ambil(this), nilai = a.rab.replace(/\D/g, '');
+      if (!Number(nilai)) return pesan('Jumlah RAB wajib diisi.', true);
+      var w = buka('Periksa jumlah RAB', '<p class="redup">Pastikan sama dengan RAB yang telah ditandatangani.</p><div class="nominal"><b>' + rp(nilai) + '</b><span>' + h(terbilang(nilai)) + '</span></div><dl class="data"><dt>Kegiatan</dt><dd>' + h(a.judul) + '</dd><dt>Output</dt><dd>' + h(a.output) + '</dd></dl><div class="baris" style="margin-top:18px"><button class="btn emas" id="yaRab">Benar, daftarkan</button><button class="btn" id="tidakRab">Perbaiki</button></div>');
+      $('#tidakRab', w).onclick = function () { dlg.close(); $('#fd [name=rab]').focus(); };
+      $('#yaRab', w).onclick = function () { kerja(this, function () { return Promise.resolve().then(function () { a.fileRab = rab.nilai(); return petugas('daftar', a); }); }).then(function (r) {
+        dlg.close();
         S.kode = r.kode; gudang('kode', r.kode); S.data = null;
         isi.innerHTML = '<div class="panel" style="max-width:620px;margin:10px auto"><h1>Kegiatan terdaftar</h1><p class="redup">Berikan kode ini kepada PIC untuk melengkapi dan memantau LPJ. Kode juga tersimpan di menu Kegiatan. Bagikan hanya kepada tim kegiatan.</p><div class="kode-besar">' + h(r.kode) + '</div><p>LPJ disampaikan paling lambat <b>' + tgl(r.tenggat) + '</b>.</p><div class="baris" style="margin-top:18px"><a class="btn pri" href="#/lpj">Lengkapi LPJ</a><button class="btn" id="salin">Salin kode</button></div></div>';
         $('#salin').onclick = function () { navigator.clipboard.writeText(r.kode).then(function () { pesan('Kode disalin.'); }, function () { pesan('Tidak dapat menyalin. Tandai kode lalu salin manual.', true); }); };
-      }).catch(diam);
+      }).catch(diam); };
     };
   });
 };
@@ -399,9 +445,10 @@ RUTE.beririsan = function () {
 /* ---------- hotel ---------- */
 RUTE.hotel = function () {
   denganForm(function (F) {
-    isi.innerHTML = '<div class="kepala"><div><h1>Pesan hotel</h1><p>Isi sesuai surat undangan dan surat tugas yang telah disetujui pimpinan.</p></div></div><div class="panel"><form class="isian" id="fh">' + (F.pjTetap ? isian('Pengusul', 'pj', { v: F.pjTetap, attr: 'readonly', bantu: 'Mengikuti akun yang masuk.' }) : isian('Pengusul', 'pj', { opsi: F.pj, wajib: 1 })) + isian('Substansi', 'substansi', { opsi: F.substansi, v: F.substansiAwal, wajib: 1 }) + isianPic(F, 'Nama PIC pemesanan') + cariPilih('RO/Program/Kegiatan', 'output', F.output, { wajib: 1, bantu: 'Pastikan alokasi anggaran tersedia.' }) + isian('Jenis paket', 'paket', { opsi: F.paket, wajib: 1 }) + isian('Nama kegiatan', 'kegiatan', { wajib: 1, penuh: 1 }) + isian('Tanggal mulai', 'mulai', { tipe: 'date', wajib: 1 }) + isian('Tanggal selesai', 'selesai', { tipe: 'date', wajib: 1 }) + isian('Lokasi kegiatan', 'lokasi', { wajib: 1, bantu: 'Perguruan tinggi atau hotel tempat kegiatan.' }) + isian('Nama hotel', 'hotel', { wajib: 1 }) + isian('Jumlah peserta', 'pax', { uang: 1, wajib: 1 }) + isian('Jumlah kamar', 'kamar', { wajib: 1, bantu: 'Misalnya 5 twin, 1 single nonsmoking.' }) + isian('Status surat undangan', 'statusSurat', { opsi: ['TTE Pimpinan', 'Draft'], wajib: 1 }) + '<div><label class="f"><span class="wajib">Surat tugas dan/atau undangan</span></label><div id="fS"></div></div>' + isian('Keterangan tambahan', 'ket', { panjang: 1, penuh: 1, bantu: 'Misalnya daftar nama per kamar.' }) + '<div class="penuh"><button class="btn emas">Kirim pesanan</button></div></form></div>' +
+    isi.innerHTML = '<div class="kepala"><div><h1>Pesan hotel</h1><p>Isi sesuai surat undangan dan surat tugas yang telah disetujui pimpinan.</p></div></div><div class="panel"><form class="isian" id="fh">' + (F.pjTetap ? isian('Pengusul', 'pj', { v: F.pjTetap, attr: 'readonly', bantu: 'Mengikuti akun yang masuk.' }) : isian('Pengusul', 'pj', { opsi: F.pj, wajib: 1 })) + isian('Substansi', 'substansi', { opsi: [], wajib: 1, bantu: 'Terisi otomatis menurut pengusul.' }) + isianPic(F, 'Nama PIC pemesanan') + isian('Jenis paket', 'paket', { opsi: F.paket, wajib: 1 }) + isianOutput(F, 'Output') + isian('Nama kegiatan', 'kegiatan', { wajib: 1, penuh: 1 }) + isian('Tanggal mulai', 'mulai', { tipe: 'date', wajib: 1 }) + isian('Tanggal selesai', 'selesai', { tipe: 'date', wajib: 1 }) + isian('Lokasi kegiatan', 'lokasi', { wajib: 1, bantu: 'Perguruan tinggi atau hotel tempat kegiatan.' }) + isian('Nama hotel', 'hotel', { wajib: 1 }) + isian('Jumlah peserta', 'pax', { uang: 1, jumlah: 1, wajib: 1 }) + isian('Jumlah kamar', 'kamar', { wajib: 1, bantu: 'Misalnya 5 twin, 1 single nonsmoking.' }) + isian('Status surat undangan', 'statusSurat', { opsi: ['TTE Pimpinan', 'Draft'], wajib: 1 }) + '<div><label class="f"><span class="wajib">Surat tugas dan/atau undangan</span></label><div id="fS"></div></div>' + isian('Keterangan tambahan', 'ket', { panjang: 1, penuh: 1, bantu: 'Misalnya daftar nama per kamar.' }) + '<div class="penuh"><button class="btn emas">Kirim pesanan</button></div></form></div>' +
       '<div class="panel"><h2>Pemutakhiran pesanan</h2><p class="redup" style="margin-bottom:14px">Untuk finalisasi surat dan bukti presensi setelah kegiatan. Hanya dapat dikirim satu kali per pesanan, jadi pastikan sudah benar.</p>' + (F.pesanan.length ? '<form class="isian" id="fp">' + isian('Pesanan', 'id', { opsi: F.pesanan.map(function (x) { return [x.id, x.id.split('/')[0] + ' · ' + x.t]; }), wajib: 1, penuh: 1 }) + isian('PIC pengirim', 'pic', { opsi: F.pic, wajib: 1, penuh: 1 }) + '<div><label class="f"><span>Surat undangan/tugas final</span></label><div id="uS"></div></div><div><label class="f"><span>Bukti presensi</span></label><div id="uP"></div></div>' + isian('Catatan', 'catatan', { panjang: 1, penuh: 1 }) + '<div class="penuh"><button class="btn pri">Kirim pemutakhiran</button></div></form>' : '<p class="redup">Tidak ada pesanan yang menunggu pemutakhiran.</p>') + '</div>';
     var fs = kotakFile($('#fS'), [], authAkun); pasangPic($('#fh'), F);
+    pasangWenang($('#fh'), F);
     $('#fh [name=mulai]').onchange = function () { var s = $('#fh [name=selesai]'); s.min = this.value; if (!s.value || s.value < this.value) s.value = this.value; };
     $('#fh').onsubmit = function (e) { e.preventDefault(); var a = ambil(this); kerja($('.emas', this), function () { return Promise.resolve().then(function () { a.fileSurat = fs.nilai(); return petugas('pesanHotel', a); }); }).then(function (r) { S.form = null; S.data = null; isi.innerHTML = '<div class="panel" style="max-width:620px;margin:10px auto"><h1>Pesanan terkirim</h1><div class="kode-besar" style="letter-spacing:.5px;font-size:21px">' + h(r.id) + '</div><p class="redup">PIC hotel akan memproses pesanan ini. Setelah kegiatan, kirim surat final dan presensi lewat menu Pesan hotel.</p><p style="margin-top:16px"><button class="btn" id="lg">Pesan lagi</button></p></div>'; $('#lg').onclick = RUTE.hotel; }).catch(diam); };
     if ($('#fp')) { var us = kotakFile($('#uS'), [], authAkun), up = kotakFile($('#uP'), [], authAkun); $('#fp').onsubmit = function (e) { e.preventDefault(); var a = ambil(this); kerja($('.pri', this), function () { return Promise.resolve().then(function () { a.surat = us.nilai(); a.presensi = up.nilai(); return petugas('updateHotel', a); }); }).then(function () { S.form = null; S.data = null; pesan('Pemutakhiran terkirim.'); RUTE.hotel(); }).catch(diam); }; }
@@ -497,7 +544,7 @@ function halamanPok() {
     if (n) { $('#bB').onclick = function () { S.pokUbah[th] = U = {}; segar(); }; $('#bS').onclick = function () { simpan(this, Object.keys(U).filter(function (k) { return cari[k]; }).map(function (k) { return { kode: k, pj: U[k] }; })); }; }
     else if (us.length) $('#bU').onclick = function () { simpan(this, us.map(function (o) { return { kode: o.kode, pj: peta[o.kode].pj }; })); };
   }
-  function simpan(btn, arr) { kerja(btn, function () { return petugas('petaPok', { tahun: th, isi: arr }); }).then(function (x) { S.pokUbah[th] = {}; pesan(x.n + ' sub komponen TA ' + th + ' ditetapkan.'); return muatPok(th).then(masih(halamanPok)); }).catch(diam); }
+  function simpan(btn, arr) { kerja(btn, function () { return petugas('petaPok', { tahun: th, isi: arr }); }).then(function (x) { S.pokUbah[th] = {}; S.form = null; pesan(x.n + ' sub komponen TA ' + th + ' ditetapkan.'); return muatPok(th).then(masih(halamanPok)); }).catch(diam); }
   function pasangKepala() {
     $$('[data-th]').forEach(function (b) { b.onclick = function () { if (b.dataset.th === th) return; if (location.hash === '#/pok/' + b.dataset.th) RUTE.pok(b.dataset.th); else location.hash = '#/pok/' + b.dataset.th; }; });
     if ($('#tarik')) $('#tarik').onclick = function () { dlgTarik(th); };
@@ -517,7 +564,7 @@ function dlgTarik(th) {
         isian('Posisi data', 'periode', { opsi: T[t].map(function (p) { return [p.id, tgl(p.posisi) + ' · pagu ' + singkat(p.pagu) + ' · ' + p.item + ' item']; }), v: T[t][0].id, wajib: 1 }) + '<p class="redup kecil" style="margin:12px 0">' + (a ? 'Tarikan TA ' + h(t) + ' yang ada (posisi ' + tgl(a.posisi) + ') akan diganti. Pemetaannya dipertahankan.' : 'Tarikan pertama untuk TA ' + h(t) + '.') + ' Data tahun anggaran lain tidak berubah.</p><button class="btn emas">Tarik POK TA ' + h(t) + '</button>';
     }; s.onchange = gp; gp();
     $('form', w).onsubmit = function (e) { e.preventDefault(); var a = ambil(this); if (!a.periode) return; kerja($('.emas', this), function () { return petugas('tarikPok', a); }).then(function (x) {
-      dlg.close(); S.pok = null; pesan('POK TA ' + x.tahun + ' ditarik: ' + x.item + ' item, ' + x.sub + ' sub komponen.' + (x.pernah ? ' ' + (x.ubah.length ? x.ubah.length + ' sub komponen berubah pagunya.' : 'Pagu tidak berubah.') : ''));
+      dlg.close(); S.pok = null; S.form = null; pesan('POK TA ' + x.tahun + ' ditarik: ' + x.item + ' item, ' + x.sub + ' sub komponen.' + (x.pernah ? ' ' + (x.ubah.length ? x.ubah.length + ' sub komponen berubah pagunya.' : 'Pagu tidak berubah.') : ''));
       if (location.hash === '#/pok/' + x.tahun) RUTE.pok(x.tahun); else location.hash = '#/pok/' + x.tahun;
     }).catch(diam); };
   }).catch(function (e) { w.innerHTML = '<div class="kotak err">' + h(e.message) + '</div>'; });
