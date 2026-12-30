@@ -13,7 +13,7 @@ p{margin:0}.redup{color:var(--muted)}.kecil{font-size:13px}.angka{font-variant-n
 .bar{display:flex;align-items:center;gap:16px;justify-content:space-between;padding-top:12px;padding-bottom:8px}
 .merek{display:flex;gap:12px;align-items:center;color:#fff;text-decoration:none;min-width:0}.merek img{background:#fff;border-radius:8px;padding:3px}
 .merek b{display:block;font-size:17px;font-weight:800;line-height:1.2}.merek small{font-size:12.5px;color:#d6d2ca}
-#akun{display:flex;gap:10px;align-items:center;font-size:13px;white-space:nowrap}
+#akun .nm{max-width:420px;overflow:hidden;text-overflow:ellipsis}#akun{min-width:0;display:flex;gap:10px;align-items:center;font-size:13px;white-space:nowrap}
 #menu{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 #menu a{color:#dedad2;text-decoration:none;padding:9px 13px;font-weight:600;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent}
 #menu a:hover{color:#fff}#menu a.on{color:#fff;border-color:var(--gold)}#menu a:first-child{margin-left:-13px}
@@ -32,6 +32,7 @@ footer{background:#2c2c2c;color:#bdb8af;font-size:12.5px;padding:16px 0}
 form.isian{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.penuh{grid-column:1/-1}
 label.f{display:block;font-weight:600;font-size:14px}label.f>span{display:block;margin-bottom:5px}label.f small,.bantu{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:4px}
 input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{width:100%;border:1px solid #cfc9bf;border-radius:var(--r);padding:9px 11px;background:#fff;min-height:42px;font-weight:400}
+input[readonly]{background:var(--lembut);color:var(--muted)}
 textarea{min-height:76px;resize:vertical}input:hover,select:hover,textarea:hover{border-color:#a9a296}
 .wajib::after{content:" *";color:var(--err)}
 .unggah input{position:absolute;opacity:0;width:1px;height:1px}.unggah input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
