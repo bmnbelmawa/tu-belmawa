@@ -12,12 +12,12 @@ var ALUR = { SUSUN: ['Penyusunan LPJ', 'PIC'], BPP: ['Verifikasi LPJ oleh BPP', 
 var URUT = ['SUSUN', 'BPP', 'OLAH', 'CEKBAYAR', 'BP', 'TRANSFER', 'BERKAS', 'TATA', 'SAH'];
 var DOKUMEN = ['Surat Undangan', 'Surat Tugas', 'Proposal Kegiatan', 'Notula (Laporan) Kegiatan', 'Daftar Hadir', 'SK Pembayaran Honorarium', 'Paparan Narasumber', 'Form Biodata Narasumber', 'Rincian Biaya Perjalanan Dinas / SPTJM', 'SPPD', 'Invoice Tiket (Jika Ada)', 'Invoice Hotel (Jika Ada)'];
 var PERAN = { ADMIN: 'Administrator', PENGUSUL: 'Pengusul', KPA: 'KPA / Pimpinan', PPK: 'PPK', BPP: 'BPP', BP: 'Bendahara Pengeluaran', STAF: 'Staf Keuangan', PIC: 'PIC Kegiatan', HOTEL: 'PIC Hotel' };
-var SETUJU = { BPP: 'LPJ sesuai, teruskan ke pembayaran', OLAH: 'Kirim data pembayaran ke BPP', CEKBAYAR: 'Data benar, teruskan ke BP', BP: 'Setujui pembayaran', TRANSFER: 'Simpan bukti transfer', BERKAS: 'Pemberkasan selesai', TATA: 'Penatausahaan selesai', SAH: 'Sahkan dokumen LPJ' };
+var SETUJU = { BPP: 'LPJ sesuai, teruskan ke pembayaran', OLAH: 'Kirim data pembayaran ke BPP', CEKBAYAR: 'Data benar, teruskan ke BP', BP: 'Tetapkan realisasi dan setujui pembayaran', TRANSFER: 'Simpan bukti transfer', BERKAS: 'Pemberkasan selesai', TATA: 'Penatausahaan selesai', SAH: 'Sahkan dokumen LPJ' };
 var BISA_KEMBALI = { BPP: 'PIC untuk diperbaiki', OLAH: 'BPP', CEKBAYAR: 'Staf Keuangan', BP: 'BPP' };
 
 /* ---------- keadaan ---------- */
 function gudang(k, v) { try { if (v === undefined) return sessionStorage.getItem('lpj_' + k) || ''; if (v) sessionStorage.setItem('lpj_' + k, v); else sessionStorage.removeItem('lpj_' + k); } catch (e) { ingat[k] = v; } return ingat[k] || ''; }
-var ingat = {}, S = { token: gudang('token'), kode: gudang('kode'), aku: null, data: null, saring: { q: '', substansi: '', status: '', tahap: '', sumber: '' }, hal: 1, pok: null, pokUbah: {}, pokSaring: { q: '', tim: '', pj: '', st: '' } };
+var ingat = {}, S = { token: gudang('token'), kode: gudang('kode'), aku: null, data: null, saring: { q: '', substansi: '', status: '', tahap: '', sumber: '' }, hal: 1, pok: null, pokUbah: {}, realUbah: {}, realSaring: { q: '', beban: '', st: null }, pokSaring: { q: '', tim: '', pj: '', st: '' } };
 try { localStorage.removeItem('lpj_unit'); } catch (e) {}
 
 /* ---------- server ---------- */
@@ -33,7 +33,7 @@ function panggil(fn, arg, tok) {
 function petugas(fn, arg) {
   return panggil(fn, arg, S.token).catch(function (e) { if (/^Sesi berakhir/.test(e.message)) { lupaSesi(); location.hash = '#/masuk'; } throw e; });
 }
-function lupaSesi() { S.pok = null; S.pokUbah = {}; S.token = ''; S.aku = null; S.data = null; S.form = null; gudang('token', ''); menu(); }
+function lupaSesi() { S.realUbah = {}; S.pok = null; S.pokUbah = {}; S.token = ''; S.aku = null; S.data = null; S.form = null; gudang('token', ''); menu(); }
 function pesan(t, err) { var d = document.createElement('div'); d.textContent = t; if (err) d.className = 'err'; var w = document.getElementById('pesan'); w.appendChild(d);
   if (w.showPopover) { w.popover = 'manual'; try { w.hidePopover(); } catch (e) { diam(); } try { w.showPopover(); } catch (e) { diam(); } } // tampil di atas dialog
   setTimeout(function () { d.remove(); }, err ? 7000 : 3500); }
@@ -169,6 +169,7 @@ function menu() {
   if (S.aku) {
     var n = S.data ? S.data.baris.filter(function (k) { return k.antre; }).length : 0;
     m = [['dashboard', 'Dashboard'], ['antrean', 'Antrean saya', n], ['kegiatan', 'Kegiatan']];
+    if (punya('ADMIN', 'BP', 'KPA')) m.push(['realisasi', 'Realisasi']);
     var baruH = S.data && S.data.hotel && punya('HOTEL') ? S.data.hotel.filter(function (x) { return x.status === 'Menunggu'; }).length : 0;
     if (!S.data || S.data.hotel) m.push(['akomodasi', 'Akomodasi', baruH]);
     if (punya('ADMIN', 'KPA', 'BP', 'BPP', 'PPK', 'STAF')) m.push(['beririsan', 'Perjalanan beririsan']);
@@ -224,7 +225,7 @@ RUTE[''] = function () {
     '<div class="panel"><h2>Lengkapi atau pantau LPJ</h2><p class="redup" style="margin-top:4px">Untuk PIC. Masukkan kode registrasi yang diterima dari pengusul, tanpa perlu masuk.</p><form class="kodeform" id="fk"><input name="kode" aria-label="Kode registrasi" placeholder="Contoh: KG27-XXXXXXXX" autocomplete="off" required><button class="btn pri">Buka</button></form><p class="kecil redup" id="kontak" style="margin-top:14px"></p></div></div>' +
     '<section class="panel" style="margin-top:16px"><h2 style="margin-bottom:16px">Alur pertanggungjawaban</h2><ol class="alur">' +
     [['PIC Kegiatan', 'Menyusun dan mengirim dokumen LPJ', 'H+3 hari kerja'], ['BPP', 'Memverifikasi LPJ', '2 hari kerja; perbaikan PIC 1 hari'], ['Staf Keuangan', 'Mengolah data pembayaran', '2 hari kerja'], ['BPP', 'Memverifikasi data pembayaran', '2 hari kerja'],
-     ['BP', 'Memvalidasi dan menyetujui pembayaran', '1 hari kerja'], ['BPP, Staf, PPK', 'Bukti transfer, pemberkasan, penatausahaan, pengesahan', '']]
+     ['BP', 'Menetapkan realisasi, membebankan ke GUP/TUP/LS, dan menyetujui pembayaran', '1 hari kerja'], ['BPP, Staf, PPK', 'Bukti transfer, pemberkasan, penatausahaan, pengesahan', '']]
       .map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span>' + (x[2] ? '<span class="sla">' + x[2] + '</span>' : '') + '</li>'; }).join('') + '</ol></section>';
   $('#fk').onsubmit = function (e) { e.preventDefault(); S.kode = this.kode.value.trim().toUpperCase(); gudang('kode', S.kode); location.hash = '#/lpj'; };
   info().then(function (i) { if ($('#kontak')) { $('#kontak').textContent = 'Narahubung: ' + i.kontak; $('#hr').textContent = i.hari; } }).catch(function (e) { if ($('#kontak')) $('#kontak').textContent = e.message; });
@@ -296,10 +297,10 @@ function halamanKegiatan(k, mode) {
   var nav = NAV, ulang = function () { if (nav !== NAV) return; return (mode === 'pic' ? panggil('lihat', { kode: S.kode }) : petugas('detail', { id: k.id })).then(function (n) { if (nav === NAV) { halamanKegiatan(n, mode); window.scrollTo(0, 0); } }); };
   isi.innerHTML = (mode === 'pic' ? '<p style="margin-bottom:10px"><button class="btn mini" id="lain">Buka kode lain</button></p>' : '<p style="margin-bottom:10px"><button class="btn mini" onclick="history.back()">Kembali</button></p>') + kepalaKegiatan(k) +
     '<div class="dua"><div>' + (b('putus') ? '<div class="panel" id="pPutus"></div>' : '') + '<div class="panel" id="pDok"></div><div class="panel" id="pPel"></div></div><div><div class="panel"><h3>Data kegiatan</h3><dl class="data">' +
-    [['Nomor', k.no + ' / TA ' + k.tahun], k.kode ? ['Kode registrasi', k.kode] : null, ['Substansi', k.substansi], ['Pengusul', k.pj], k.pjNama ? ['Penanggung jawab', k.pjNama] : null, ['PIC', k.pic], ['Kontak PIC', null, kontakHtml(k.kontakPic)], ['Output', k.output], ['RAB', rp(k.rab)], ['Realisasi', k.realisasi ? rp(k.realisasi) + (Number(k.rab) ? ' (' + Math.round(k.realisasi / k.rab * 100) + '%)' : '') : '–'], ['Tenggat LPJ', tgl(k.tenggat)], ['Diterima BPP', tgl(k.terima)], ['Sumber dana', k.sumberDana || '–'], ['Akomodasi', k.akomodasi || '–'], ['Staf keuangan', k.staf || '–'], ['Tanggal transfer', tgl(k.tglBayar)], k.ketPic ? ['Keterangan PIC', k.ketPic] : null, k.ketBpp ? ['Keterangan BPP', k.ketBpp] : null].filter(Boolean).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + (x[2] || h(x[1])) + '</dd>'; }).join('') +
-    '<dt>File RAB</dt><dd id="dRab"></dd><dt>Bukti transfer</dt><dd id="dTrf"></dd></dl>' + (b('ubah') || b('ubahBpp') ? '<div class="baris" style="margin-top:14px"><button class="btn mini" id="bUbah">Perbaiki data</button>' + (b('pindah') ? '<button class="btn mini" id="bPindah">Pindahkan tahap</button>' : '') + '</div>' : '') + '</div>' +
+    [['Nomor', k.no + ' / TA ' + k.tahun], k.kode ? ['Kode registrasi', k.kode] : null, ['Substansi', k.substansi], ['Pengusul', k.pj], k.pjNama ? ['Penanggung jawab', k.pjNama] : null, ['PIC', k.pic], ['Kontak PIC', null, kontakHtml(k.kontakPic)], ['Output', k.output], ['RAB', rp(k.rab)], ['Realisasi', k.realisasi ? rp(k.realisasi) + (Number(k.rab) ? ' (' + Math.round(k.realisasi / k.rab * 100) + '%)' : '') : '–'], ['Tenggat LPJ', tgl(k.tenggat)], ['Diterima BPP', tgl(k.terima)], ['Dibebankan pada', k.sumberDana || '–'], ['Akomodasi', k.akomodasi || '–'], ['Staf keuangan', k.staf || '–'], ['Tanggal transfer', tgl(k.tglBayar)], k.ketPic ? ['Keterangan PIC', k.ketPic] : null, k.ketBpp ? ['Keterangan BPP', k.ketBpp] : null].filter(Boolean).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + (x[2] || h(x[1])) + '</dd>'; }).join('') +
+    '<dt>File RAB</dt><dd id="dRab"></dd><dt>Bukti transfer</dt><dd id="dTrf"></dd></dl>' + (b('realisasi') && !b('putus') ? '<div class="baris" style="margin-top:14px"><button class="btn mini" id="bReal">Mutakhirkan realisasi</button></div>' : '') + (b('ubah') || b('ubahBpp') ? '<div class="baris" style="margin-top:14px"><button class="btn mini" id="bUbah">Perbaiki data</button>' + (b('pindah') ? '<button class="btn mini" id="bPindah">Pindahkan tahap</button>' : '') + '</div>' : '') + '</div>' +
     '<div class="panel"><h3>Cetak</h3><div class="baris"><button class="btn mini" id="cV">Lembar verifikasi</button><button class="btn mini" id="cR">Rincian biaya dan SPTJM</button><button class="btn mini" id="cN">Daftar nominatif</button></div></div>' +
-    '<div class="panel"><h3>Riwayat</h3>' + (k.riwayat.length ? '<ul class="log">' + k.riwayat.slice().reverse().map(function (r) { return '<li><b>' + h({ daftar: 'Kegiatan didaftarkan', setuju: (ALUR[r.dari] || [r.dari])[0] + ': selesai', kembali: (ALUR[r.dari] || [r.dari])[0] + ': dikembalikan', ubah: 'Data diperbaiki', pindah: 'Dipindahkan ke ' + (ALUR[r.ke] || [r.ke])[0] }[r.putusan] || r.putusan) + '</b>' + (r.catatan && r.putusan !== 'ubah' ? '<div>' + h(r.catatan) + '</div>' : '') + '<small>' + h(r.oleh) + ' · ' + tgl(r.waktu.slice(0, 10), 1) + ' ' + h(r.waktu.slice(11)) + '</small></li>'; }).join('') + '</ul>' : '<p class="redup kecil">Data hasil impor Rekap 2026, belum ada riwayat di aplikasi.</p>') + '</div></div></div>';
+    '<div class="panel"><h3>Riwayat</h3>' + (k.riwayat.length ? '<ul class="log">' + k.riwayat.slice().reverse().map(function (r) { return '<li><b>' + h({ daftar: 'Kegiatan didaftarkan', setuju: (ALUR[r.dari] || [r.dari])[0] + ': selesai', kembali: (ALUR[r.dari] || [r.dari])[0] + ': dikembalikan', ubah: 'Data diperbaiki', realisasi: 'Realisasi dimutakhirkan', pindah: 'Dipindahkan ke ' + (ALUR[r.ke] || [r.ke])[0] }[r.putusan] || r.putusan) + '</b>' + (r.catatan && r.putusan !== 'ubah' ? '<div>' + h(r.catatan) + '</div>' : '') + '<small>' + h(r.oleh) + ' · ' + tgl(r.waktu.slice(0, 10), 1) + ' ' + h(r.waktu.slice(11)) + '</small></li>'; }).join('') + '</ul>' : '<p class="redup kecil">Data hasil impor Rekap 2026, belum ada riwayat di aplikasi.</p>') + '</div></div></div>';
   kotakFile($('#dRab'), k.fileRab, auth, { baca: 1 }); kotakFile($('#dTrf'), k.fileTransfer, auth, { baca: 1 });
   if ($('#lain')) $('#lain').onclick = function () { S.kode = ''; gudang('kode', ''); RUTE.lpj(); };
   $('#cV').onclick = function () { cetak(cVerifikasi(k)); };
@@ -353,18 +354,31 @@ function halamanKegiatan(k, mode) {
     $('#sKirim').onclick = function () { var t = this; kerja(t, function () { return simpanSemua().then(function () { return panggil('kirimLpj', auth()); }); }).then(function () { pesan('LPJ terkirim.'); return (S.token ? muat() : Promise.resolve()).then(ulang); }).catch(diam); };
   }
   if (b('putus')) panelPutus(k, auth, ulang);
+  if ($('#bReal')) $('#bReal').onclick = function () { dlgRealisasi(k, ulang); };
   if ($('#bUbah')) $('#bUbah').onclick = function () { dlgUbah(k, b('ubah'), ulang); };
   if ($('#bPindah')) $('#bPindah').onclick = function () {
     var w = buka('Pindahkan tahap', '<form class="isian">' + isian('Tahap tujuan', 'ke', { opsi: Object.keys(ALUR).map(function (t) { return [t, ALUR[t][0]]; }), wajib: 1, penuh: 1 }) + isian('Alasan', 'catatan', { panjang: 1, wajib: 1, penuh: 1, bantu: 'Tercatat di riwayat kegiatan.' }) + '<div class="penuh"><button class="btn pri">Pindahkan</button></div></form>');
     $('form', w).onsubmit = function (e) { e.preventDefault(); var a = ambil(this); a.id = k.id; kerja($('.pri', this), function () { return petugas('pindah', a); }).then(function () { dlg.close(); return muat().then(ulang); }).catch(diam); };
   };
 }
+/** Pilihan beban dikelompokkan menurut GUP, TUP, dan LS. */
+function jenisBeban(s) { return /^GUP/.test(s) ? 'GUP' : /^TUP/.test(s) ? 'TUP' : /^LS/.test(s) ? 'LS' : s ? 'Lainnya' : ''; }
+function opsiBeban(v, kosong) {
+  var d = S.data.ref.sumber.slice(); if (v && d.indexOf(v) < 0) d.push(v);
+  return '<option value="">' + h(kosong) + '</option>' + [['GUP', 'GUP (Ganti Uang Persediaan)'], ['TUP', 'TUP (Tambahan Uang Persediaan)'], ['LS', 'LS (Langsung)'], ['Lainnya', 'Lainnya']].map(function (g) { var x = d.filter(function (q) { return jenisBeban(q) === g[0]; }); return x.length ? '<optgroup label="' + g[1] + '">' + opsi(x.map(function (q) { return [q, q === 'LSB' ? 'LSB (LS Bendahara)' : q]; }), v) + '</optgroup>' : ''; }).join('');
+}
+function isianBeban(v, wajib) { return '<label class="f"><span' + (wajib ? ' class="wajib"' : '') + '>Dibebankan pada</span><select name="sumberDana"' + (wajib ? ' required' : '') + '>' + opsiBeban(v, wajib ? 'Pilih GUP, TUP, atau LS' : 'Belum dibebankan') + '</select></label>'; }
+function dlgRealisasi(k, ulang) {
+  var w = buka('Mutakhirkan realisasi', '<p><b>' + h(k.judul) + '</b></p><form class="isian" style="margin-top:12px">' + isian('Nilai realisasi (Rp)', 'realisasi', { uang: 1, wajib: 1, v: k.realisasi, bantu: 'RAB ' + rp(k.rab) + '.' }) + isianBeban(k.sumberDana, true) + isian('Catatan', 'catatan', { panjang: 1, penuh: 1, bantu: 'Wajib diisi bila realisasi melebihi RAB.' }) + '<div class="penuh"><button class="btn emas">Simpan</button></div></form>');
+  $('form', w).onsubmit = function (e) { e.preventDefault(); var a = ambil(this); kerja($('.emas', this), function () { return petugas('realisasi', { catatan: a.catatan, isi: [{ id: k.id, realisasi: a.realisasi, sumberDana: a.sumberDana, semula: [k.realisasi, k.sumberDana] }] }); }).then(function () { dlg.close(); pesan('Realisasi dimutakhirkan.'); return muat().then(ulang); }).catch(diam); };
+}
 function panelPutus(k, auth, ulang) {
   var t = k.tahap, p = $('#pPutus'), tot = k.pelaksana.reduce(function (s, x) { return s + ['tiket', 'darat', 'harian', 'inap', 'honor'].reduce(function (a, c) { return a + Number(x[c]); }, 0); }, 0), R = S.data.ref, tf;
   p.style.borderTop = '4px solid var(--gold)';
   p.innerHTML = '<h2>Tindakan Anda: ' + h(ALUR[t][0]) + '</h2><form class="isian">' +
-    (t === 'BPP' ? isian('Sumber dana', 'sumberDana', { opsi: R.sumber, v: k.sumberDana, wajib: 1 }) + isian('Akomodasi', 'akomodasi', { opsi: [['INCLUDE', 'Termasuk (include)'], ['EXCLUDE', 'Tidak termasuk (exclude)']], v: k.akomodasi, kosong: 'Tidak ada akomodasi' }) + isian('Staf keuangan', 'staf', { opsi: R.staf, v: k.staf, kosong: 'Semua staf keuangan' }) : '') +
-    (t === 'OLAH' ? isian('Nilai realisasi (Rp)', 'realisasi', { uang: 1, wajib: 1, v: k.realisasi || tot || '', bantu: 'RAB ' + rp(k.rab) + '. Total biaya pelaksana ' + rp(tot) + '.' }) : '') +
+    (t === 'BPP' ? isian('Akomodasi', 'akomodasi', { opsi: [['INCLUDE', 'Termasuk (include)'], ['EXCLUDE', 'Tidak termasuk (exclude)']], v: k.akomodasi, kosong: 'Tidak ada akomodasi' }) + isian('Staf keuangan', 'staf', { opsi: R.staf, v: k.staf, kosong: 'Semua staf keuangan' }) : '') +
+    (t === 'OLAH' ? isian('Nilai realisasi yang diajukan (Rp)', 'realisasi', { uang: 1, wajib: 1, v: k.realisasi || tot || '', bantu: 'RAB ' + rp(k.rab) + '. Total biaya pelaksana ' + rp(tot) + '. Nilai akhirnya ditetapkan BP.' }) : '') +
+    (t === 'BP' ? isian('Nilai realisasi (Rp)', 'realisasi', { uang: 1, wajib: 1, v: k.realisasi || tot || '', bantu: 'RAB ' + rp(k.rab) + '. Total biaya pelaksana ' + rp(tot) + '.' }) + isianBeban(k.sumberDana, true) : '') +
     (t === 'TRANSFER' ? isian('Tanggal transfer', 'tglBayar', { tipe: 'date', wajib: 1, v: hariIni() }) + '<div><label class="f"><span class="wajib">Bukti transfer</span></label><div id="fT"></div></div>' : '') +
     isian('Catatan', 'catatan', { panjang: 1, penuh: 1, bantu: BISA_KEMBALI[t] ? 'Wajib diisi bila berkas dikembalikan.' : '' }) + '<div class="penuh baris"><button class="btn emas">' + h(SETUJU[t]) + '</button>' + (BISA_KEMBALI[t] ? '<button type="button" class="btn bahaya" id="bTidak">Kembalikan ke ' + h(BISA_KEMBALI[t]) + '</button>' : '') + '</div></form>';
   if (t === 'TRANSFER') tf = kotakFile($('#fT'), k.fileTransfer, function () { return { token: S.token }; }, { terima: '.pdf,.jpg,.jpeg,.png', auth: auth });
@@ -377,7 +391,7 @@ function panelPutus(k, auth, ulang) {
 }
 function dlgUbah(k, penuh, ulang) {
   var R = S.data.ref, w = buka('Perbaiki data', '<form class="isian">' + (penuh ? isian('Substansi', 'substansi', { opsi: R.substansi, v: k.substansi, wajib: 1 }) + isian('Pengusul', 'pj', { opsi: R.pj, v: k.pj, wajib: 1 }) + isian('PIC', 'pic', { opsi: R.pic, v: k.pic, wajib: 1 }) + isian('Kontak PIC', 'kontakPic', { tipe: 'tel', v: telp(k.kontakPic) }) + isian('Output', 'output', { opsi: R.output, v: k.output, wajib: 1 }) + isian('Nama kegiatan', 'judul', { v: k.judul, wajib: 1, penuh: 1 }) + isian('Tanggal mulai', 'mulai', { tipe: 'date', v: k.mulai, wajib: 1 }) + isian('Tanggal selesai', 'selesai', { tipe: 'date', v: k.selesai, wajib: 1 }) + isian('Tempat', 'tempat', { v: k.tempat, wajib: 1 }) + isian('RAB (Rp)', 'rab', { uang: 1, v: k.rab, wajib: 1 }) : '') +
-    isian('Tanggal diterima BPP', 'terima', { tipe: 'date', v: k.terima }) + isian('Sumber dana', 'sumberDana', { opsi: R.sumber, v: k.sumberDana, kosong: 'Belum ditentukan' }) + isian('Akomodasi', 'akomodasi', { opsi: ['INCLUDE', 'EXCLUDE'], v: k.akomodasi, kosong: 'Tidak ada akomodasi' }) + isian('Realisasi (Rp)', 'realisasi', { uang: 1, v: k.realisasi }) + isian('Keterangan BPP', 'ketBpp', { v: k.ketBpp, penuh: 1 }) + '<div class="penuh"><button class="btn pri">Simpan perbaikan</button></div></form>');
+    isian('Tanggal diterima BPP', 'terima', { tipe: 'date', v: k.terima }) + (penuh ? isianBeban(k.sumberDana) : '') + isian('Akomodasi', 'akomodasi', { opsi: ['INCLUDE', 'EXCLUDE'], v: k.akomodasi, kosong: 'Tidak ada akomodasi' }) + (penuh ? isian('Realisasi (Rp)', 'realisasi', { uang: 1, v: k.realisasi }) : '') + isian('Keterangan BPP', 'ketBpp', { v: k.ketBpp, penuh: 1 }) + '<div class="penuh"><button class="btn pri">Simpan perbaikan</button></div></form>');
   $('form', w).onsubmit = function (e) { e.preventDefault(); var a = ambil(this); a.id = k.id; kerja($('.pri', this), function () { return petugas('ubah', a); }).then(function () { dlg.close(); S.data = null; pesan('Data diperbaiki.'); return muat().then(ulang); }).catch(diam); };
 }
 
@@ -495,6 +509,60 @@ RUTE.dashboard = function () {
   hitungNaik($('#k1'), d.length, id); hitungNaik($('#k2'), tepat + telat ? tepat / (tepat + telat) * 100 : 0, function (v) { return Math.round(v) + '%'; }); hitungNaik($('#k3'), real, singkat); hitungNaik($('#k4'), lewat, id);
   hidupkan(isi);
 }; RUTE.dashboard.petugas = 1;
+/* ---------- realisasi dan beban (Bendahara Pengeluaran) ---------- */
+RUTE.realisasi = function () {
+  if (!punya('ADMIN', 'BP', 'KPA')) { location.hash = awal(); return; }
+  var ed = punya('ADMIN', 'BP'), U = S.realUbah, f = S.realSaring, hal = 1, pilih = {}, D = S.data.baris.filter(function (k) { return k.tahap !== 'SUSUN' && k.tahap !== 'BATAL'; }), cari = {};
+  D.forEach(function (k) { cari[k.id] = k; });
+  function nilai(k) { var u = U[k.id]; return { r: u ? u.r : Number(k.realisasi) || 0, s: u ? u.s : k.sumberDana || '' }; }
+  function kurang(k) { return !Number(k.realisasi) || !k.sumberDana; }
+  function lewat(k) { var n = nilai(k); return n.r > Number(k.rab); }
+  var nk = D.filter(kurang).length; if (f.st === null) f.st = nk ? 'kurang' : '';
+  isi.innerHTML = '<div class="kepala"><div><h1>Realisasi dan beban</h1><p>' + (ed ? 'Tetapkan nilai realisasi LPJ yang sudah diterima dan bebankan pada GUP, TUP, atau LS.' : 'Nilai realisasi LPJ dan pembebanannya pada GUP, TUP, atau LS.') + '</p></div><div class="baris">' + pilihTahun() + '<button class="btn" id="csv">Unduh CSV</button></div></div>' +
+    '<div class="rata"><div class="panel"><h3>Realisasi menurut beban</h3><div id="dB"></div></div><div class="panel"><h3>Rekap per nomor</h3><div id="rN" class="gulir rn"></div></div></div>' +
+    '<div class="panel" style="margin-top:16px"><div class="saring real"><input id="q" type="search" placeholder="Cari kegiatan, PIC, pengusul, atau output" aria-label="Cari" value="' + h(f.q) + '"><select data-f="st" aria-label="Kelengkapan">' + opsi([['kurang', 'Perlu dilengkapi (' + nk + ')'], ['lengkap', 'Sudah lengkap'], ['lewat', 'Melebihi RAB'], ['ubah', 'Belum disimpan']], f.st, 'Semua kegiatan') + '</select><select data-f="beban" aria-label="Beban">' + opsi(['GUP', 'TUP', 'LS'].concat(S.data.ref.sumber), f.beban, 'Semua beban') + '</select></div>' + (ed ? '<div class="massal"><label><input type="checkbox" id="cS"> Pilih semua di halaman ini</label><span class="sp"></span><select id="mB" aria-label="Beban untuk yang dipilih">' + opsiBeban('', 'Bebankan yang dipilih ke…') + '</select></div>' : '') + '<div id="t"></div></div>' + (ed ? '<div class="bilahsimpan" id="bs" hidden></div>' : '');
+  function saring() { var q = f.q.toLowerCase(); return D.filter(function (k) { var n = nilai(k); return (!q || (k.no + ' ' + k.judul + ' ' + k.pic + ' ' + k.pj + ' ' + k.output).toLowerCase().indexOf(q) >= 0) && (!f.beban || n.s === f.beban || jenisBeban(n.s) === f.beban) && (!f.st || (f.st === 'ubah' ? !!U[k.id] : f.st === 'lewat' ? lewat(k) : f.st === 'kurang' ? kurang(k) || !!U[k.id] && kurang(k) : !kurang(k))); }); }
+  function rekap() {
+    var J = { GUP: 0, TUP: 0, LS: 0, '': 0 }, N = {}, tot = 0;
+    D.forEach(function (k) { var n = nilai(k), j = jenisBeban(n.s); if (!n.r && !n.s) return; tot += n.r; J[j === 'Lainnya' ? '' : j] += n.r; var x = N[n.s || 'Belum dibebankan'] || (N[n.s || 'Belum dibebankan'] = { n: 0, r: 0 }); x.n++; x.r += n.r; });
+    donat($('#dB'), [['GUP', 'GUP', '#1a73e8'], ['TUP', 'TUP', '#b87d00'], ['LS', 'LS', '#12a5b4'], ['', 'Belum dibebankan', '#8f9db5']].filter(function (x) { return x[0] || J['']; }).map(function (x) { return { n: x[1], v: J[x[0]], w: x[2], t: singkat(J[x[0]]) }; }), [singkat(tot), 'total realisasi'], 'Realisasi menurut beban');
+    var urut = Object.keys(N).sort(function (a, b) { return a.localeCompare(b, 'id', { numeric: true }); });
+    $('#rN').innerHTML = urut.length ? '<table><thead><tr><th>Beban</th><th class="angka">Kegiatan</th><th class="angka">Realisasi</th></tr></thead><tbody>' + urut.map(function (s) { return '<tr><td>' + h(s) + '</td><td class="angka">' + N[s].n + '</td><td class="angka">' + rp(N[s].r) + '</td></tr>'; }).join('') + '<tr class="tim jml"><td>Jumlah</td><td class="angka">' + urut.reduce(function (a, s) { return a + N[s].n; }, 0) + '</td><td class="angka">' + rp(tot) + '</td></tr></tbody></table>' : '<p class="kosong">Belum ada realisasi.</p>';
+  }
+  function ket(k) { var n = nilai(k), u = U[k.id]; return (u ? '<span class="tag warn">Belum disimpan</span>' : kurang(k) ? '<span class="tag err">Belum lengkap</span>' : '') + (n.r ? ' <small class="' + (lewat(k) ? 'galat' : 'redup') + '">' + persen(n.r, Number(k.rab)) + ' dari RAB</small>' : ''); }
+  function g() {
+    var d = saring(), jh = Math.max(1, Math.ceil(d.length / 25)); hal = Math.min(hal, jh); var x = d.slice((hal - 1) * 25, hal * 25);
+    $('#t').innerHTML = d.length ? '<p class="redup kecil" style="margin:4px 0 8px">' + d.length.toLocaleString('id-ID') + ' kegiatan</p><div class="gulir"><table class="kartu real"><thead><tr>' + (ed ? '<th></th>' : '') + '<th>Kegiatan</th><th>Diterima</th><th class="angka">RAB</th><th>Nilai realisasi</th><th>Dibebankan pada</th></tr></thead><tbody>' + x.map(function (k) { var n = nilai(k); return '<tr data-id="' + h(k.id) + '">' + (ed ? '<td><input type="checkbox" data-c aria-label="Pilih kegiatan nomor ' + h(k.no) + '"' + (pilih[k.id] ? ' checked' : '') + '></td>' : '') + '<td><a class="jdl" href="#/detail/' + h(k.id) + '">' + h(k.judul) + '</a><small class="redup">No. ' + h(k.no) + ' · ' + h(k.output) + ' · ' + h(pjRingkas(k.pj)) + '</small></td><td data-l="Diterima" style="white-space:nowrap">' + tgl(k.terima, 1) + '</td><td class="angka" data-l="RAB">' + rp(k.rab) + '</td><td class="nr">' + (ed ? '<input type="text" inputmode="numeric" data-uang="1" data-r aria-label="Nilai realisasi nomor ' + h(k.no) + '" value="' + h(ribu(n.r || '')) + '">' : '<b>' + rp(n.r || '') + '</b>') + '<div data-k>' + ket(k) + '</div></td><td class="nb">' + (ed ? '<select data-s aria-label="Beban nomor ' + h(k.no) + '">' + opsiBeban(n.s, 'Belum dibebankan') + '</select>' : h(n.s || '–')) + '</td></tr>'; }).join('') + '</tbody></table></div>' + (jh > 1 ? '<div class="baris" style="justify-content:center;margin-top:14px"><button class="btn mini" id="pv"' + (hal < 2 ? ' disabled' : '') + '>Sebelumnya</button><span class="redup kecil">Halaman ' + hal + ' dari ' + jh + '</span><button class="btn mini" id="nx"' + (hal >= jh ? ' disabled' : '') + '>Berikutnya</button></div>' : '') : '<p class="kosong">' + (f.st === 'kurang' ? 'Semua LPJ yang diterima sudah punya realisasi dan beban.' : 'Tidak ada kegiatan yang cocok.') + '</p>';
+    if ($('#pv')) { $('#pv').onclick = function () { hal--; g(); }; $('#nx').onclick = function () { hal++; g(); }; }
+    if (!ed) return;
+    if ($('#cS')) $('#cS').checked = x.length > 0 && x.every(function (k) { return pilih[k.id]; });
+    $$('#t tr[data-id]').forEach(function (tr) {
+      var k = cari[tr.dataset.id], i = $('[data-r]', tr), s = $('[data-s]', tr);
+      var up = function () { set(k, Number(i.value.replace(/\D/g, '')) || 0, s.value); $('[data-k]', tr).innerHTML = ket(k); bilah(); };
+      i.addEventListener('input', function () { setTimeout(up, 0); }); i.onchange = s.onchange = function () { up(); rekap(); };
+      $('[data-c]', tr).onchange = function () { if (this.checked) pilih[k.id] = 1; else delete pilih[k.id]; };
+    });
+    $('#cS').onchange = function () { var c = this.checked; x.forEach(function (k) { if (c) pilih[k.id] = 1; else delete pilih[k.id]; }); g(); };
+  }
+  function set(k, r, s) { if (r === (Number(k.realisasi) || 0) && s === (k.sumberDana || '')) delete U[k.id]; else U[k.id] = { r: r, s: s }; }
+  function bilah() {
+    if (!ed) return; var id = Object.keys(U).filter(function (i) { return cari[i]; }), b = $('#bs'); b.hidden = !id.length; if (!id.length) return;
+    b.innerHTML = '<span>' + id.length + ' perubahan belum disimpan</span><button class="btn gelap" id="bB">Batalkan</button><button class="btn emas" id="bS">Simpan realisasi</button>';
+    $('#bB').onclick = function () { id.forEach(function (i) { delete U[i]; }); g(); rekap(); bilah(); };
+    $('#bS').onclick = function () {
+      if (id.length > 200) return pesan('Simpan paling banyak 200 kegiatan sekaligus.', true);
+      var btn = this, lb = id.filter(function (i) { return lewat(cari[i]) && U[i].r !== (Number(cari[i].realisasi) || 0); });
+      if (!lb.length) return simpan(btn, id, '');
+      var w = buka('Realisasi melebihi RAB', '<p>' + lb.length + ' kegiatan bernilai lebih besar dari RAB:</p><ul style="margin:10px 0;padding-left:20px">' + lb.slice(0, 8).map(function (i) { return '<li>No. ' + h(cari[i].no) + ': ' + rp(U[i].r) + ' dari RAB ' + rp(cari[i].rab) + '</li>'; }).join('') + (lb.length > 8 ? '<li>dan ' + (lb.length - 8) + ' lainnya</li>' : '') + '</ul><form class="isian">' + isian('Alasan', 'catatan', { panjang: 1, wajib: 1, penuh: 1, bantu: 'Tercatat di riwayat kegiatan yang diubah.' }) + '<div class="penuh"><button class="btn emas">Simpan realisasi</button></div></form>');
+      $('form', w).onsubmit = function (e) { e.preventDefault(); simpan($('.emas', this), id, this.catatan.value); };
+    };
+  }
+  function simpan(btn, id, c) { kerja(btn, function () { return petugas('realisasi', { catatan: c, isi: id.map(function (i) { var k = cari[i]; return { id: i, realisasi: U[i].r || '', sumberDana: U[i].s, semula: [k.realisasi, k.sumberDana] }; }) }); }).then(function (r) { id.forEach(function (i) { delete U[i]; }); if (dlg.open) dlg.close(); pesan('Realisasi ' + r.n + ' kegiatan disimpan.'); return muat().then(masih(RUTE.realisasi)); }).catch(diam); }
+  pasangTahun(); g(); rekap(); bilah();
+  $('#q').oninput = function () { f.q = this.value; hal = 1; g(); }; $$('[data-f]').forEach(function (s) { s.onchange = function () { f[s.dataset.f] = s.value; hal = 1; g(); }; });
+  if (ed) $('#mB').onchange = function () { var s = this.value, id = Object.keys(pilih); this.value = ''; if (!s) return; if (!id.length) return pesan('Centang kegiatan yang akan dibebankan terlebih dahulu.', true); id.forEach(function (i) { var k = cari[i]; if (k) set(k, nilai(k).r, s); }); pilih = {}; g(); rekap(); bilah(); };
+  $('#csv').onclick = function () { unduhCsv('Realisasi LPJ TA ' + S.data.tahun, [['No', 'no'], ['Kegiatan', 'judul'], ['Pengusul', 'pj'], ['Output', 'output'], ['Tanggal diterima', 'terima'], ['RAB', 'rab'], ['Realisasi', 'realisasi'], ['Jenis', 'jenis'], ['Beban', 'sumberDana'], ['Akomodasi', 'akomodasi'], ['Posisi', 'tahap']], saring().map(function (k) { return Object.assign({}, k, { jenis: jenisBeban(k.sumberDana) }); })); };
+}; RUTE.realisasi.petugas = 1;
 RUTE.perencanaan = function () { var t = S.data.tautan.filter(function (x) { return x.kelompok !== 'Format LPJ'; }), f = S.data.tautan.filter(function (x) { return x.kelompok === 'Format LPJ'; }); isi.innerHTML = '<div class="kepala"><h1>Perencanaan dan dokumen</h1></div><div class="rata"><div class="panel"><h2>Perencanaan</h2>' + daftarTautan(t) + '</div><div class="panel"><h2>Format LPJ</h2>' + daftarTautan(f) + '</div></div>'; }; RUTE.perencanaan.petugas = 1;
 RUTE.beririsan = function () {
   isi.innerHTML = '<div class="kepala"><div><h1>Perjalanan beririsan</h1><p>Orang yang sama mengklaim uang harian atau transpor pada kegiatan dengan tanggal bertumpuk. Hanya salah satu yang dapat dibayarkan. Pencocokan memakai NIP, atau nama bila NIP kosong, jadi periksa sebelum mengembalikan berkas.</p></div>' + pilihTahun() + '</div><div class="panel" id="t"><div class="muat">Memeriksa…</div></div>'; pasangTahun();
