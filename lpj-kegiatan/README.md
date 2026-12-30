@@ -7,7 +7,7 @@ Pengganti situs https://sites.google.com/view/keu-belmawa (Register Kegiatan, Da
 Pengguna ──► lpj-kegiatan/ (tampilan statis) ── fetch POST {fn, arg, token} ──► Apps Script /exec ──► Google Sheet + Drive privat
 ```
 
-- **Tidak ada data di repositori ini.** Data kegiatan, akun, kode unit, dan berkas berada di Google Sheet dan Drive.
+- **Tidak ada data di repositori ini.** Data kegiatan, akun, dan berkas berada di Google Sheet dan Drive.
 - **Code.gs tidak disimpan di sini** karena repositori ini publik.
 - Tidak perlu build. Ubah `index.html`, `gaya.css`, atau `aplikasi.js`, lalu commit.
 
