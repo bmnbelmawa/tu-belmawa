@@ -82,6 +82,7 @@ dialog{border:0;border-radius:22px;box-shadow:0 24px 60px rgba(3,15,40,.35);padd
 .muat{padding:60px 0;text-align:center;color:var(--muted)}.kosong{padding:32px 10px;text-align:center;color:var(--muted)}
 .cek{display:flex;flex-wrap:wrap;gap:8px 16px}.cek label{display:flex;gap:6px;align-items:center;font-size:14px}
 .tautan{list-style:none;margin:0;padding:0}.tautan li{border-top:1px solid #eef2f8}.tautan li:first-child{border:0}.tautan a{display:flex;justify-content:space-between;gap:12px;padding:13px 0;font-weight:600;text-decoration:none}.tautan a:hover{text-decoration:underline}
+.antre{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;color:var(--ink);margin-bottom:16px}
 /* tarikan POK */
 .tahun{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.tahun button{border:0;background:#fff;border-radius:14px;box-shadow:var(--sh);padding:9px 18px;text-align:left;cursor:pointer;min-width:150px}.tahun button:hover{background:var(--lembut)}.tahun b{display:block;font:800 17px/1.3 var(--hd);color:var(--indigo)}.tahun span{font-size:13px;color:var(--muted)}.tahun [aria-pressed=true]{background:var(--amber)}.tahun [aria-pressed=true] b,.tahun [aria-pressed=true] span{color:#3d2a00}
 .pokf{grid-template-columns:minmax(200px,2fr) repeat(3,minmax(130px,1fr))}

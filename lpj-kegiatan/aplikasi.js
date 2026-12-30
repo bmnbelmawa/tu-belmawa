@@ -124,15 +124,15 @@ function menu() {
   var r = location.hash.split('/')[1] || '', m = [['', 'Beranda'], ['daftar', 'Register kegiatan'], ['lpj', 'Lengkapi LPJ'], ['hotel', 'Pesan hotel'], ['format', 'Format LPJ']];
   if (S.aku) {
     var n = S.data ? S.data.baris.filter(function (k) { return k.antre; }).length : 0;
-    m = [['antrean', 'Antrean saya', n], ['kegiatan', 'Kegiatan'], ['dashboard', 'Dashboard']];
+    m = [['dashboard', 'Dashboard'], ['antrean', 'Antrean saya', n], ['kegiatan', 'Kegiatan']];
     if (!S.data || S.data.hotel) m.push(['akomodasi', 'Akomodasi']);
     if (punya('ADMIN', 'KPA', 'BP', 'BPP', 'PPK', 'STAF')) m.push(['beririsan', 'Perjalanan beririsan']);
     if (punya('ADMIN', 'KPA', 'BP', 'BPP', 'PPK', 'STAF', 'PENGUSUL')) m.push(['pok', 'Tarikan POK']);
     m.push(['perencanaan', 'Perencanaan']);
-    if (punya('PENGUSUL', 'ADMIN')) m.splice(1, 0, ['daftar', 'Register kegiatan'], ['hotel', 'Pesan hotel']);
+    if (punya('PENGUSUL', 'ADMIN')) m.splice(2, 0, ['daftar', 'Register kegiatan'], ['hotel', 'Pesan hotel']);
     if (punya('ADMIN')) m.push(['atur', 'Pengaturan']);
   }
-  var kini = r === 'detail' ? 'kegiatan' : r, G = S.aku ? [['Pengajuan', ['daftar', 'hotel']], ['Anggaran', ['pok', 'perencanaan']], ['Laporan', ['dashboard', 'beririsan']]] : [], jadi = {};
+  var kini = r === 'detail' ? 'kegiatan' : r, G = S.aku ? [['Pengajuan', ['daftar', 'hotel']], ['Anggaran', ['pok', 'perencanaan']]] : [], jadi = {};
   function butir(x) { return '<a href="#/' + x[0] + '"' + (x[0] === kini ? ' class="on" aria-current="page"' : '') + '>' + x[1] + (x[2] ? '<i>' + x[2] + '</i>' : '') + '</a>'; }
   $('#menu').innerHTML = m.map(function (x) { // menu sejenis dikelompokkan seperti SIKEU
     var g = G.filter(function (q) { return q[1].indexOf(x[0]) >= 0; })[0], d = g ? m.filter(function (y) { return g[1].indexOf(y[0]) >= 0; }) : [];
@@ -333,11 +333,11 @@ function dlgUbah(k, penuh, ulang) {
 
 /* ---------- petugas ---------- */
 RUTE.masuk = function () {
-  if (S.token) { location.hash = S.aku ? awal() : '#/antrean'; return; }
+  if (S.token) { location.hash = S.aku ? awal() : '#/dashboard'; return; }
   isi.innerHTML = '<div class="masuk"><span class="kem">KEMDIKTISAINTEK</span><h1>LPJ Kegiatan</h1><p class="redup">Pertanggungjawaban Keuangan Kegiatan<br>Direktorat Pembelajaran dan Kemahasiswaan</p><form id="fm">' + isian('Nama pengguna', 'user', { wajib: 1, attr: 'autocomplete="username" autocapitalize="none"' }) + isian('Sandi', 'sandi', { tipe: 'password', wajib: 1, attr: 'autocomplete="current-password"' }) + '<button class="btn pri">Masuk</button></form><p class="kecil redup" style="margin-top:16px">Akun pengusul dan petugas diberikan oleh Subbagian Tata Usaha. PIC yang hanya melengkapi LPJ cukup memakai kode registrasi di <a href="#/">beranda</a>.</p></div>';
   $('#fm').onsubmit = function (e) { e.preventDefault(); var a = { user: this.user.value, sandi: this.sandi.value }; kerja($('.pri', this), function () { return panggil('masuk', a); }).then(function (r) { S.token = r.token; S.aku = r.aku; gudang('token', r.token); location.hash = S.tuju || awal(); S.tuju = ''; }).catch(diam); };
 };
-function awal() { return S.aku && !S.aku.peran.some(function (p) { return p !== 'HOTEL'; }) ? '#/akomodasi' : '#/antrean'; }
+function awal() { return S.aku && !S.aku.peran.some(function (p) { return p !== 'HOTEL'; }) ? '#/akomodasi' : '#/dashboard'; }
 function gantiSandi(wajib) {
   var w = buka(wajib ? 'Buat sandi baru' : 'Ganti sandi', '<form class="isian">' + (wajib ? '<p class="penuh redup">Sandi awal harus diganti sebelum memakai aplikasi.</p>' : '') + isian('Sandi sekarang', 'lama', { tipe: 'password', wajib: 1, penuh: 1, attr: 'autocomplete="current-password"' }) + isian('Sandi baru', 'baru', { tipe: 'password', wajib: 1, penuh: 1, attr: 'minlength="8" autocomplete="new-password"', bantu: 'Minimal 8 karakter.' }) + '<div class="penuh"><button class="btn pri">Simpan sandi</button></div></form>');
   $('form', w).onsubmit = function (e) { e.preventDefault(); var a = { lama: this.lama.value, baru: this.baru.value }; kerja($('.pri', this), function () { return petugas('sandi', a); }).then(function () { S.aku.wajibGanti = false; dlg.close(); pesan('Sandi diganti.'); }).catch(diam); };
@@ -381,8 +381,8 @@ RUTE.dashboard = function () {
   function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; }
   var S1 = kel('substansi'), T = kel('tahap'), aktif = URUT.concat('PERBAIKAN').filter(function (t) { return T[t]; }), mx = Math.max.apply(null, [1].concat(aktif.map(function (t) { return T[t].length; })));
   var bln = BLN.map(function (_, i) { var x = d.filter(function (k) { return +k.mulai.slice(5, 7) === i + 1; }); return [jumlah(x, 'rab'), jumlah(x, 'realisasi')]; }), mb = Math.max.apply(null, [1].concat(bln.map(function (x) { return Math.max(x[0], x[1]); })));
-  var P = kel('pj');
-  isi.innerHTML = '<div class="kepala"><div><h1>Dashboard LPJ kegiatan</h1><p>Posisi per ' + tgl(ini) + ', sesuai kewenangan akun Anda.</p></div>' + pilihTahun() + '</div>' +
+  var P = kel('pj'), antre = S.data.baris.filter(function (k) { return k.antre; }).length;
+  isi.innerHTML = '<div class="kepala"><div><h1>Dashboard LPJ kegiatan</h1><p>Posisi per ' + tgl(ini) + ', sesuai kewenangan akun Anda.</p></div>' + pilihTahun() + '</div>' + (antre ? '<div class="kotak info antre"><span><b>' + antre + ' berkas</b> menunggu tindakan Anda.</span><a class="btn mini" href="#/antrean">Buka antrean</a></div>' : '') +
     '<div class="ringkas"><div><b>' + d.length.toLocaleString('id-ID') + '</b><span>kegiatan terdaftar</span></div><div><b>' + pct(tepat, tepat + telat) + '</b><span>LPJ tepat waktu (' + tepat + ' dari ' + (tepat + telat) + ')</span></div><div><b>' + singkat(real) + '</b><span>realisasi, ' + pct(real, rab) + ' dari RAB ' + singkat(rab) + '</span></div><div><b' + (lewat.length ? ' style="color:var(--err)"' : '') + '>' + lewat.length + '</b><span>berkas lewat batas waktu</span></div></div>' +
     '<div class="rata"><div class="panel"><h3>Ketepatan penyampaian LPJ per substansi</h3><div class="leg"><span><i class="g-tepat"></i>Tepat waktu</span><span><i class="g-telat"></i>Terlambat</span><span><i class="g-belum"></i>Belum/tanpa tanggal</span></div>' + Object.keys(S1).map(function (s) { var x = S1[s], a = x.filter(function (k) { return k.status === 'TEPAT WAKTU'; }).length, b = x.filter(function (k) { return k.status === 'TERLAMBAT'; }).length, c = x.length - a - b, w = function (n, g, l) { return n ? '<i class="' + g + '" style="width:' + n / x.length * 100 + '%" title="' + h(s) + ': ' + l + ' ' + n + ' (' + pct(n, x.length) + ')"></i>' : ''; }; return '<div class="bilah"><span>' + h(s.charAt(0) + s.slice(1).toLowerCase()) + '</span><span class="t">' + w(a, 'g-tepat', 'tepat waktu') + w(b, 'g-telat', 'terlambat') + w(c, 'g-belum', 'belum') + '</span><span class="angka">' + pct(a, a + b) + '</span></div>'; }).join('') + '<p class="bantu">Angka di kanan: persentase tepat waktu dari LPJ yang sudah diterima.</p></div>' +
     '<div class="panel"><h3>Berkas berjalan menurut posisi</h3>' + (aktif.length ? aktif.map(function (t) { var n = T[t].length, l = T[t].filter(function (k) { return k.batas && k.batas < ini; }).length; return '<div class="bilah"><span>' + h(ALUR[t][0]) + '</span><span class="t"><i style="width:' + n / mx * 100 + '%;background:var(--utama)" title="' + n + ' berkas, ' + l + ' lewat batas"></i></span><span class="angka">' + n + '</span></div>'; }).join('') : '<p class="kosong">Tidak ada berkas berjalan.</p>') + '</div></div>' +
@@ -525,7 +525,7 @@ function dlgTarik(th) {
 
 /* ---------- pengaturan ---------- */
 RUTE.atur = function () {
-  if (!punya('ADMIN')) { location.hash = '#/antrean'; return; }
+  if (!punya('ADMIN')) { location.hash = awal(); return; }
   isi.innerHTML = '<div class="kepala"><h1>Pengaturan</h1></div><div class="muat">Memuat pengaturan…</div>';
   Promise.all([petugas('atur'), petugas('pengguna')]).then(masih(function (r) {
     var A = r[0], U = r[1], NAMA = { KONTAK: 'Narahubung', HARI_TENGGAT: 'Tenggat LPJ (hari kerja)', EMAIL_PENGINGAT: 'Email pengingat pagi', PPK_NAMA: 'Nama PPK pada cetakan', PPK_NIP: 'NIP PPK pada cetakan' }, JR = { PJ: 'Pengusul (PJ)', PIC: 'PIC', OUTPUT: 'Output', SUMBER: 'Sumber dana', PAKET: 'Paket hotel' };
