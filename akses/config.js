@@ -53,6 +53,17 @@ window.AKSES_LAYANAN = [
     tingkat: 'rahasia'
   },
   {
+    id: 'lpj',
+    nama: 'Pertanggungjawaban Keuangan Kegiatan',
+    ket: 'Register kegiatan, dashboard, format LPJ, akomodasi, dan perencanaan kegiatan (pengganti situs keu-belmawa).',
+    kategori: 'Keuangan',
+    ikon: 'dokumen',
+    url: 'https://bmnbelmawa.github.io/tu-belmawa/lpj-kegiatan/',
+    cadangan: 'https://script.google.com/macros/s/AKfycbyKZyyIo96zgMkNg0mmGF5NARKO2Lfyf6JunvQ7_ou8XuwQBnQOPje9DRSlgXP5D7oF/exec',
+    login: 'Akun pengusul / pengelola keuangan',
+    tingkat: 'rahasia'
+  },
+  {
     id: 'bapomi',
     nama: 'SIKEU BAPOMI',
     ket: 'Keuangan BAPOMI: iuran anggota dan pengurus, pengeluaran, laporan periode, dan rekonsiliasi bank.',
