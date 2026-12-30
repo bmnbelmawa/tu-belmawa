@@ -1,0 +1,460 @@
+/* Aplikasi Pertanggungjawaban Keuangan Kegiatan — tampilan. Data: Apps Script (alamat di config.js). */
+(function () {
+'use strict';
+var API = String(window.LPJ_API || '').trim();
+var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var isi = $('#isi'), dlg = $('#dlg');
+function h(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+/* ---------- alur ---------- */
+var ALUR = { SUSUN: ['Penyusunan LPJ', 'PIC'], PJ: ['Verifikasi PJ Substansi', 'PJ'], BPP: ['Verifikasi BPP', 'BPP'], PPK: ['Validasi PPK', 'PPK'], STAF: ['Verifikasi Staf Keuangan', 'STAF'],
+  PERBAIKAN: ['Perbaikan dokumen LPJ', 'PIC'], OLAH: ['Pengolahan data pembayaran', 'STAF'], CEKBAYAR: ['Verifikasi data pembayaran', 'BPP'], BP: ['Validasi dan persetujuan bayar BP', 'BP'],
+  TRANSFER: ['Unggah bukti transfer', 'BPP'], BERKAS: ['Pemberkasan dokumen LPJ', 'STAF'], TATA: ['Penatausahaan dokumen LPJ', 'BPP'], SAH: ['Pengesahan dokumen LPJ', 'PPK'], SELESAI: ['Selesai', ''], BATAL: ['Dibatalkan', ''] };
+var URUT = ['SUSUN', 'PJ', 'BPP', 'PPK', 'STAF', 'OLAH', 'CEKBAYAR', 'BP', 'TRANSFER', 'BERKAS', 'TATA', 'SAH'];
+var DOKUMEN = ['Surat Undangan', 'Surat Tugas', 'Proposal Kegiatan', 'Notula (Laporan) Kegiatan', 'Daftar Hadir', 'SK Pembayaran Honorarium', 'Paparan Narasumber', 'Form Biodata Narasumber', 'Rincian Biaya Perjalanan Dinas / SPTJM', 'SPPD', 'Invoice Tiket (Jika Ada)', 'Invoice Hotel (Jika Ada)'];
+var PERAN = { ADMIN: 'Administrator', KPA: 'KPA / Pimpinan', PPK: 'PPK', BPP: 'BPP', BP: 'Bendahara Pengeluaran', STAF: 'Staf Keuangan', PJ: 'PJ Substansi', PIC: 'PIC Kegiatan', HOTEL: 'PIC Hotel' };
+var SETUJU = { PJ: 'Setujui, teruskan ke BPP', BPP: 'Setujui, teruskan ke PPK', PPK: 'Validasi LPJ', STAF: 'LPJ sesuai, mulai olah pembayaran', OLAH: 'Kirim data pembayaran ke BPP', CEKBAYAR: 'Data benar, teruskan ke BP', BP: 'Setujui pembayaran', TRANSFER: 'Simpan bukti transfer', BERKAS: 'Pemberkasan selesai', TATA: 'Penatausahaan selesai', SAH: 'Sahkan dokumen LPJ' };
+var BISA_KEMBALI = { PJ: 'PIC', BPP: 'PJ Substansi', PPK: 'BPP', STAF: 'PIC (perbaikan)', CEKBAYAR: 'Staf Keuangan', BP: 'BPP' };
+
+/* ---------- keadaan ---------- */
+function gudang(k, v) { try { if (v === undefined) return sessionStorage.getItem('lpj_' + k) || ''; if (v) sessionStorage.setItem('lpj_' + k, v); else sessionStorage.removeItem('lpj_' + k); } catch (e) { ingat[k] = v; } return ingat[k] || ''; }
+var ingat = {}, S = { token: gudang('token'), unit: '', kode: gudang('kode'), aku: null, data: null, saring: { q: '', substansi: '', status: '', tahap: '', sumber: '' }, hal: 1 };
+try { S.unit = localStorage.getItem('lpj_unit') || ''; } catch (e) {}
+
+/* ---------- server ---------- */
+function panggil(fn, arg, tok) {
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API)) return Promise.reject(new Error('Alamat server belum diatur. Isi LPJ_API di lpj-kegiatan/config.js.'));
+  var c = new AbortController(), t = setTimeout(function () { c.abort(); }, fn === 'impor' ? 300000 : 90000);
+  return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, arg: arg || {}, token: tok }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', signal: c.signal })
+    .catch(function (e) { throw new Error(e.name === 'AbortError' ? 'Server terlalu lama merespons. Coba lagi.' : 'Tidak dapat terhubung ke server. Periksa koneksi internet.'); })
+    .then(function (r) { return r.text(); })
+    .then(function (x) { var j; try { j = JSON.parse(x); } catch (e) { throw new Error('Respons server tidak valid. Pastikan akses deployment "Siapa saja".'); } if (!j.ok) throw new Error(j.error); return j.data; })
+    .finally(function () { clearTimeout(t); });
+}
+function petugas(fn, arg) {
+  return panggil(fn, arg, S.token).catch(function (e) { if (/^Sesi berakhir/.test(e.message)) { lupaSesi(); location.hash = '#/masuk'; } throw e; });
+}
+function lupaSesi() { S.token = ''; S.aku = null; S.data = null; gudang('token', ''); menu(); }
+function pesan(t, err) { var d = document.createElement('div'); d.textContent = t; if (err) d.className = 'err'; $('#pesan').appendChild(d); setTimeout(function () { d.remove(); }, err ? 7000 : 3500); }
+function kerja(btn, janji) { // kunci tombol selama proses
+  var t = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = 'Memproses…'; }
+  return janji().catch(function (e) { pesan(e.message, true); throw e; }).finally(function () { if (btn) { btn.disabled = false; btn.textContent = t; } });
+}
+function diam() {}
+
+/* ---------- format ---------- */
+var BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+function tgl(s, pendek) { if (!s) return '–'; var b = BLN[+s.slice(5, 7) - 1]; return +s.slice(8, 10) + ' ' + (pendek ? b.slice(0, 3) : b) + ' ' + s.slice(0, 4); }
+function rentang(a, b, p) { if (a === b) return tgl(a, p); if (a.slice(0, 7) === b.slice(0, 7)) return +a.slice(8, 10) + '–' + tgl(b, p); return tgl(a, p) + ' – ' + tgl(b, p); }
+function rp(n) { return n === '' || n === undefined || n === null ? '–' : 'Rp' + Number(n).toLocaleString('id-ID'); }
+function singkat(n) { return n >= 1e9 ? 'Rp' + (n / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' M' : n >= 1e6 ? 'Rp' + (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt' : rp(n); }
+function ribu(v) { var n = String(v || '').replace(/\D/g, ''); return n ? Number(n).toLocaleString('id-ID') : ''; }
+function hariIni() { var d = new Date(Date.now() + 7 * 36e5); return d.toISOString().slice(0, 10); }
+function tagStatus(s) { return '<span class="tag ' + ({ 'TEPAT WAKTU': 'ok', TERLAMBAT: 'err', 'BELUM, LEWAT TENGGAT': 'err', 'TANGGAL BELUM DICATAT': 'warn' }[s] || '') + '">' + h({ 'TEPAT WAKTU': 'Tepat waktu', TERLAMBAT: 'Terlambat', 'BELUM DISAMPAIKAN': 'Belum disampaikan', 'BELUM, LEWAT TENGGAT': 'Belum, lewat tenggat', 'TANGGAL BELUM DICATAT': 'Tanggal terima kosong', BATAL: 'Batal' }[s] || s) + '</span>'; }
+function tagTahap(k) { var l = k.batas && k.batas < hariIni() && k.tahap !== 'SELESAI'; return '<span class="tag ' + (k.tahap === 'SELESAI' ? 'ok' : l ? 'err' : k.tahap === 'PERBAIKAN' ? 'warn' : '') + '">' + h(ALUR[k.tahap][0]) + '</span>' + (k.batas && k.tahap !== 'SELESAI' ? '<br><small class="redup">batas ' + tgl(k.batas, 1) + '</small>' : ''); }
+
+/* ---------- komponen isian ---------- */
+function opsi(d, v, kosong) { return (kosong !== undefined ? '<option value="">' + h(kosong) + '</option>' : '') + d.map(function (x) { var a = Array.isArray(x) ? x : [x, x]; return '<option value="' + h(a[0]) + '"' + (String(a[0]) === String(v || '') ? ' selected' : '') + '>' + h(a[1]) + '</option>'; }).join(''); }
+function isian(l, n, o) {
+  o = o || {}; var w = o.wajib ? ' required' : '', a = ' name="' + n + '"' + w + (o.attr ? ' ' + o.attr : ''), c;
+  if (o.opsi) c = '<select' + a + '>' + opsi(o.opsi, o.v, o.kosong === undefined ? 'Pilih' : o.kosong) + '</select>';
+  else if (o.panjang) c = '<textarea' + a + '>' + h(o.v) + '</textarea>';
+  else c = '<input type="' + (o.uang ? 'text" inputmode="numeric" data-uang="1' : o.tipe || 'text') + '" value="' + h(o.uang ? ribu(o.v) : o.v) + '"' + a + '>';
+  return '<label class="f' + (o.penuh ? ' penuh' : '') + '"><span' + (o.wajib ? ' class="wajib"' : '') + '>' + h(l) + '</span>' + c + (o.bantu ? '<small>' + h(o.bantu) + '</small>' : '') + '</label>';
+}
+function cariPilih(l, n, d, o) { // daftar panjang: ketik untuk mencari
+  return isian(l, n, Object.assign({}, o, { attr: 'list="dl_' + n + '" autocomplete="off" placeholder="Ketik untuk mencari"' })).replace('</label>', '<datalist id="dl_' + n + '">' + d.map(function (x) { return '<option value="' + h(x) + '">'; }).join('') + '</datalist></label>');
+}
+document.addEventListener('input', function (e) { if (e.target.dataset && e.target.dataset.uang) e.target.value = ribu(e.target.value); });
+function ambil(f) { var o = {}; $$('[name]', f).forEach(function (x) { if (x.type === 'checkbox') return; o[x.name] = x.value.trim(); }); return o; }
+
+/** Kotak unggah: mengelola daftar file di memori, file langsung dikirim ke Drive. */
+function kotakFile(wadah, awal, auth, o) {
+  var files = (awal || []).slice(), sibuk = 0; o = o || {};
+  function gambar() {
+    wadah.innerHTML = '<div class="files">' + files.map(function (f, i) { return '<span class="file">' + fileHtml(f) + (o.baca ? '' : '<button type="button" class="x" data-i="' + i + '" aria-label="Hapus ' + h(f.n) + '">×</button>') + '</span>'; }).join('') +
+      (o.baca ? (files.length ? '' : '<span class="redup kecil">Belum ada</span>') : '<label class="unggah"><input type="file" multiple accept="' + (o.terima || '.pdf,.jpg,.jpeg,.png,.docx,.xlsx,.pptx') + '"><span class="btn mini">' + (sibuk ? 'Mengunggah…' : files.length ? 'Tambah' : 'Unggah file') + '</span></label>') + '</div>';
+    $$('.x', wadah).forEach(function (b) { b.onclick = function () { files.splice(+b.dataset.i, 1); gambar(); if (o.ubah) o.ubah(files); }; });
+    pasangFile(wadah, files, o.auth || auth);
+    var inp = $('input[type=file]', wadah); if (inp) inp.onchange = function () { Array.prototype.slice.call(inp.files, 0, 5 - files.length).forEach(kirim); };
+  }
+  function kirim(f) {
+    if (f.size > 10 * 1048576) return pesan(f.name + ' melebihi 10 MB.', true);
+    sibuk++; gambar();
+    var r = new FileReader();
+    r.onload = function () { panggil('unggah', Object.assign({ nama: f.name, isi: String(r.result).split(',')[1] || '' }, auth())).then(function (x) { files.push(x); if (o.ubah) o.ubah(files); }).catch(function (e) { pesan(f.name + ': ' + e.message, true); }).finally(function () { sibuk--; gambar(); }); };
+    r.onerror = function () { sibuk--; gambar(); pesan('File tidak dapat dibaca.', true); };
+    r.readAsDataURL(f);
+  }
+  gambar();
+  return { nilai: function () { if (sibuk) throw new Error('Tunggu sampai unggahan selesai.'); return files; } };
+}
+function fileHtml(f) { return f.u ? '<a href="' + h(/^https:\/\//.test(f.u) ? f.u : '#') + '" target="_blank" rel="noopener">' + h(f.n) + '</a>' : '<button type="button" class="nm" data-id="' + h(f.id) + '">' + h(f.n) + '</button>'; }
+function pasangFile(w, files, auth) { $$('.nm', w).forEach(function (b) { b.onclick = function () { bukaFile(b.dataset.id, auth, files); }; }); }
+function bukaFile(id, auth, files) {
+  var f = (files || []).filter(function (x) { return x.id === id; })[0] || {};
+  if (f.cap) return pesan('File baru dapat dibuka setelah isian disimpan.');
+  buka('Memuat berkas…', '<div class="muat">Mengambil berkas dari server…</div>', true);
+  panggil('berkas', Object.assign({ id: id }, auth())).then(function (b) {
+    var bin = atob(b.isi), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([u], { type: b.mime })), g = /^image\/(png|jpeg)$/.test(b.mime), p = b.mime === 'application/pdf';
+    buka(f.n || b.n, '<p style="margin-bottom:12px"><a class="btn" download="' + h(f.n || b.n) + '" href="' + url + '">Unduh</a></p>' + (p ? '<iframe title="Pratinjau" src="' + url + '"></iframe>' : g ? '<img class="lihat" alt="Pratinjau" src="' + url + '">' : '<p class="redup">Jenis file ini tidak memiliki pratinjau. Silakan unduh.</p>'), true);
+  }).catch(function (e) { dlg.close(); pesan(e.message, true); });
+}
+function buka(judul, html, besar) {
+  dlg.className = besar ? 'besar' : ''; dlg.innerHTML = '<div class="dk"><h2>' + h(judul) + '</h2><button class="btn mini" type="button" data-tutup>Tutup</button></div><div class="di">' + html + '</div>';
+  $('[data-tutup]', dlg).onclick = function () { dlg.close(); }; if (!dlg.open) dlg.showModal(); return $('.di', dlg);
+}
+
+/* ---------- menu dan rute ---------- */
+var RUTE = {};
+function punya() { var a = arguments; return !!S.aku && S.aku.peran.some(function (p) { return Array.prototype.indexOf.call(a, p) >= 0; }); }
+function menu() {
+  var r = location.hash.split('/')[1] || '', m = [['', 'Beranda'], ['daftar', 'Register kegiatan'], ['lpj', 'Lengkapi LPJ'], ['hotel', 'Pesan hotel'], ['format', 'Format LPJ']];
+  if (S.aku) {
+    var n = S.data ? S.data.baris.filter(function (k) { return k.antre; }).length : 0;
+    m = [['antrean', 'Antrean saya', n], ['kegiatan', 'Kegiatan'], ['dashboard', 'Dashboard']];
+    if (!S.data || S.data.hotel) m.push(['akomodasi', 'Akomodasi']);
+    if (punya('ADMIN', 'KPA', 'BP', 'BPP', 'PPK', 'STAF')) m.push(['beririsan', 'Perjalanan beririsan']);
+    m.push(['perencanaan', 'Perencanaan'], ['daftar', 'Register kegiatan'], ['hotel', 'Pesan hotel']);
+    if (punya('ADMIN')) m.push(['atur', 'Pengaturan']);
+  }
+  $('#menu').innerHTML = m.map(function (x) { return '<a href="#/' + x[0] + '"' + (x[0] === r || (r === 'detail' && x[0] === 'kegiatan') ? ' class="on" aria-current="page"' : '') + '>' + x[1] + (x[2] ? '<i>' + x[2] + '</i>' : '') + '</a>'; }).join('');
+  $('#akun').innerHTML = S.aku ? '<span class="nm">' + h(S.aku.nama) + ' · ' + h(S.aku.peran.map(function (p) { return PERAN[p]; }).join(', ')) + '</span><button class="btn gelap" id="bSandi">Ganti sandi</button><button class="btn gelap" id="bKeluar">Keluar</button>' : '<a class="btn gelap" href="#/masuk">Masuk petugas</a>';
+  if (S.aku) { $('#bKeluar').onclick = function () { panggil('keluar', {}, S.token).catch(diam); lupaSesi(); location.hash = '#/'; }; $('#bSandi').onclick = function () { gantiSandi(false); }; }
+}
+var NAV = 0; // hasil muat dari halaman yang sudah ditinggalkan diabaikan
+function masih(f) { var n = NAV; return function (x) { if (n === NAV) return f(x); }; }
+function jalan() {
+  NAV++;
+  if (dlg.open) dlg.close();
+  var p = location.hash.split('/'), r = p[1] || '', f = RUTE[r] || RUTE[''];
+  if (f.petugas && !S.token) { location.hash = '#/masuk'; return; }
+  if (S.aku && r === '') { location.hash = '#/antrean'; return; }
+  menu(); window.scrollTo(0, 0);
+  if (f.petugas && !S.data) { isi.innerHTML = '<div class="muat">Memuat data…</div>'; muat().then(masih(function () { menu(); f(p[2]); if (S.aku.wajibGanti) gantiSandi(true); })).catch(masih(gagalMuat)); return; }
+  f(p[2]);
+}
+function gagalMuat(e) { if (/^Sesi/.test(e.message)) return; isi.innerHTML = '<div class="kotak err">' + h(e.message) + '</div><button class="btn" id="ulang">Coba lagi</button>'; $('#ulang').onclick = jalan; }
+function muat(th) {
+  return petugas('muat', { tahun: th || (S.data && S.data.tahun) || '' }).then(function (d) {
+    var u = function (kol, b) { return b.map(function (r) { var o = {}; kol.forEach(function (c, i) { o[c] = r[i]; }); return o; }); };
+    d.baris = u(d.kolom, d.baris).reverse(); if (d.hotel) d.hotel = u(d.kolomHotel, d.hotel).reverse(); S.data = d; S.aku = d.aku; menu(); return d;
+  });
+}
+function pilihTahun() { return '<select id="th" aria-label="Tahun anggaran" style="width:auto">' + opsi(S.data.daftarTahun.map(function (t) { return [t, 'TA ' + t]; }), S.data.tahun) + '</select>'; }
+function pasangTahun() { $('#th').onchange = function () { var t = this.value; isi.innerHTML = '<div class="muat">Memuat data TA ' + h(t) + '…</div>'; S.hal = 1; muat(t).then(masih(jalan)).catch(masih(gagalMuat)); }; }
+
+/* ---------- halaman depan ---------- */
+RUTE[''] = function () {
+  isi.innerHTML = '<div class="depan"><div><h1>Registrasi dan LPJ kegiatan dalam satu tempat</h1><p class="redup">Daftarkan kegiatan setelah surat undangan atau surat tugas terbit dan pagu tersedia. LPJ disampaikan paling lambat <b id="hr">3</b> hari kerja setelah kegiatan selesai.</p>' +
+    '<div class="baris"><a class="btn emas" href="#/daftar">Register kegiatan</a><a class="btn" href="#/hotel">Pesan hotel</a><a class="btn" href="#/format">Format LPJ</a></div></div>' +
+    '<div><h2>Lengkapi atau pantau LPJ</h2><p class="redup" style="margin-top:4px">Masukkan kode registrasi yang diterima PIC saat mendaftar.</p><form class="kodeform" id="fk"><input name="kode" aria-label="Kode registrasi" placeholder="Contoh: KG27-XXXXXXXX" autocomplete="off" required><button class="btn pri">Buka</button></form><p class="kecil redup" id="kontak" style="margin-top:16px"></p></div></div>' +
+    '<section style="margin-top:34px"><h2 style="margin-bottom:16px">Alur pertanggungjawaban</h2><ol class="alur">' +
+    [['PIC Kegiatan', 'Menyusun dokumen LPJ', 'H+3 hari kerja'], ['PJ Substansi', 'Verifikasi dan validasi LPJ', 'dalam H+3'], ['BPP', 'Verifikasi dan validasi LPJ', '2 hari kerja, bersama PPK'], ['PPK', 'Validasi LPJ', '2 hari kerja, bersama BPP'],
+     ['Staf Keuangan', 'Verifikasi, lalu mengolah data pembayaran', '2 hari kerja; perbaikan PIC 1 hari'], ['BPP', 'Verifikasi data pembayaran', '2 hari kerja'], ['BP', 'Validasi dan persetujuan bayar', '1 hari kerja'], ['BPP, Staf, PPK', 'Bukti transfer, pemberkasan, penatausahaan, pengesahan', '']]
+      .map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span>' + (x[2] ? '<span class="sla">' + x[2] + '</span>' : '') + '</li>'; }).join('') + '</ol></section>';
+  $('#fk').onsubmit = function (e) { e.preventDefault(); S.kode = this.kode.value.trim().toUpperCase(); gudang('kode', S.kode); location.hash = '#/lpj'; };
+  info().then(function (i) { if ($('#kontak')) { $('#kontak').textContent = 'Narahubung: ' + i.kontak; $('#hr').textContent = i.hari; } }).catch(function (e) { if ($('#kontak')) $('#kontak').textContent = e.message; });
+};
+function info() { return S.info ? Promise.resolve(S.info) : panggil('info').then(function (i) { return (S.info = i); }); }
+function daftarTautan(d) { return '<ul class="tautan">' + d.map(function (t) { return '<li><a href="' + h(/^https:\/\//.test(t.url) ? t.url : '#') + '" target="_blank" rel="noopener"><span>' + h(t.judul) + '</span><span aria-hidden="true">↗</span></a></li>'; }).join('') + '</ul>'; }
+RUTE.format = function () {
+  isi.innerHTML = '<div class="kepala"><div><h1>Format LPJ kegiatan</h1><p>Lembar Verifikasi, Rincian Biaya, SPTJM, dan Daftar Nominatif juga dapat dicetak otomatis dari halaman LPJ setelah data pelaksana diisi.</p></div></div><div class="dua"><div class="panel" id="tt"><div class="muat">Memuat…</div></div><div class="panel"><h3>Kelengkapan yang diperiksa</h3><ol style="margin:0;padding-left:22px">' + DOKUMEN.map(function (d) { return '<li>' + h(d) + '</li>'; }).join('') + '</ol></div></div>';
+  info().then(function (i) { $('#tt').innerHTML = i.tautan.length ? daftarTautan(i.tautan) : '<p class="kosong">Belum ada dokumen.</p>'; }).catch(function (e) { $('#tt').innerHTML = '<div class="kotak err">' + h(e.message) + '</div>'; });
+};
+
+/* ---------- kode unit ---------- */
+function denganUnit(judul, lanjut) {
+  if (S.form) return lanjut(S.form);
+  function minta(m) {
+    isi.innerHTML = '<div class="panel" style="max-width:460px;margin:20px auto"><h1 style="font-size:21px;margin-bottom:6px">' + h(judul) + '</h1><p class="redup" style="margin-bottom:16px">Masukkan kode unit Direktorat Belmawa. Cukup sekali di perangkat ini.</p>' + (m ? '<div class="kotak err">' + h(m) + '</div>' : '') + '<form id="fu">' + isian('Kode unit', 'unit', { wajib: true, attr: 'autocomplete="off" style="text-transform:uppercase"', bantu: 'Tanyakan kepada Subbagian Tata Usaha bila belum memilikinya.' }) + '<button class="btn pri" style="margin-top:14px">Lanjut</button></form></div>';
+    $('#fu').onsubmit = function (e) { e.preventDefault(); S.unit = this.unit.value.trim().toUpperCase(); coba(); };
+  }
+  function coba() {
+    var go = masih(lanjut);
+    isi.innerHTML = '<div class="muat">Memuat formulir…</div>';
+    panggil('form', { unit: S.unit }).then(function (f) { S.form = f; try { localStorage.setItem('lpj_unit', S.unit); } catch (e) {} go(f); }).catch(masih(function (e) { if (/Kode unit/.test(e.message)) S.unit = ''; minta(e.message); }));
+  }
+  if (S.unit) coba(); else minta();
+}
+function authUnit() { return { unit: S.unit }; }
+
+/* ---------- register kegiatan ---------- */
+RUTE.daftar = function () {
+  denganUnit('Register kegiatan', function (F) {
+    isi.innerHTML = '<div class="kepala"><div><h1>Register kegiatan</h1><p>Pastikan surat undangan atau surat tugas sudah terbit, pagu tersedia, dan RAB sudah ditandatangani semua pihak.</p></div></div><div class="panel"><form class="isian" id="fd">' +
+      isian('Subbagian/Substansi', 'substansi', { opsi: F.substansi, wajib: 1 }) + isian('Penanggung jawab kegiatan', 'pj', { opsi: F.pj, wajib: 1 }) + cariPilih('PIC kegiatan', 'pic', F.pic, { wajib: 1 }) + isian('Email PIC', 'emailPic', { tipe: 'email', bantu: 'Untuk menerima kode registrasi dan pemberitahuan perbaikan.' }) +
+      cariPilih('Output kegiatan', 'output', F.output, { wajib: 1, bantu: 'RO, komponen, dan subkomponen, misalnya 7726.QEJ.002.051.A' }) + isian('Jumlah RAB (Rp)', 'rab', { uang: 1, wajib: 1 }) + isian('Nama kegiatan', 'judul', { wajib: 1, penuh: 1, bantu: 'Sesuai surat undangan dan surat tugas.' }) +
+      isian('Tanggal mulai', 'mulai', { tipe: 'date', wajib: 1 }) + isian('Tanggal selesai', 'selesai', { tipe: 'date', wajib: 1 }) + isian('Tempat kegiatan', 'tempat', { wajib: 1, penuh: 1 }) +
+      '<div class="penuh"><label class="f"><span class="wajib">RAB yang telah ditandatangani</span></label><div id="fRab"></div><small class="bantu">PDF bertanda tangan KPA, PPK, BP, dan penanggung jawab. Maksimal 5 file, 10 MB per file.</small></div>' + isian('Keterangan tambahan', 'ketPic', { panjang: 1, penuh: 1 }) + '<div class="penuh"><button class="btn emas">Daftarkan kegiatan</button></div></form></div>';
+    var rab = kotakFile($('#fRab'), [], authUnit, { terima: '.pdf' });
+    $('[name=mulai]').onchange = function () { var s = $('[name=selesai]'); s.min = this.value; if (!s.value || s.value < this.value) s.value = this.value; };
+    $('#fd').onsubmit = function (e) {
+      e.preventDefault(); var a = ambil(this);
+      kerja($('button.emas', this), function () { return Promise.resolve().then(function () { a.fileRab = rab.nilai(); return panggil('daftar', Object.assign(a, authUnit())); }); }).then(function (r) {
+        S.kode = r.kode; gudang('kode', r.kode); S.data = null;
+        isi.innerHTML = '<div class="panel" style="max-width:620px;margin:10px auto"><h1>Kegiatan terdaftar</h1><p class="redup">Simpan kode ini. Kode dipakai untuk melengkapi dan memantau LPJ, jadi bagikan hanya kepada tim kegiatan.</p><div class="kode-besar">' + h(r.kode) + '</div><p>LPJ disampaikan paling lambat <b>' + tgl(r.tenggat) + '</b>.</p><div class="baris" style="margin-top:18px"><a class="btn pri" href="#/lpj">Lengkapi LPJ</a><button class="btn" id="salin">Salin kode</button></div></div>';
+        $('#salin').onclick = function () { navigator.clipboard.writeText(r.kode).then(function () { pesan('Kode disalin.'); }, function () { pesan('Tidak dapat menyalin. Tandai kode lalu salin manual.', true); }); };
+      }).catch(diam);
+    };
+  });
+};
+
+/* ---------- LPJ (PIC) ---------- */
+RUTE.lpj = function () {
+  if (!S.kode) {
+    isi.innerHTML = '<div class="panel" style="max-width:520px;margin:20px auto"><h1 style="font-size:21px;margin-bottom:6px">Lengkapi atau pantau LPJ</h1><p class="redup">Masukkan kode registrasi kegiatan.</p><form class="kodeform" id="fk"><input name="kode" aria-label="Kode registrasi" placeholder="KG27-XXXXXXXX" autocomplete="off" required><button class="btn pri">Buka</button></form></div>';
+    $('#fk').onsubmit = function (e) { e.preventDefault(); S.kode = this.kode.value.trim().toUpperCase(); gudang('kode', S.kode); RUTE.lpj(); }; return;
+  }
+  isi.innerHTML = '<div class="muat">Memuat LPJ…</div>';
+  panggil('lihat', { kode: S.kode }).then(masih(function (k) { halamanKegiatan(k, 'pic'); })).catch(masih(function (e) { if (/tidak ditemukan/.test(e.message)) { S.kode = ''; gudang('kode', ''); RUTE.lpj(); pesan(e.message, true); } else gagalMuat(e); }));
+};
+function kepalaKegiatan(k) {
+  var kini = k.tahap === 'PERBAIKAN' ? 4 : URUT.indexOf(k.tahap), sel = k.tahap === 'SELESAI', lewat = k.batas && k.batas < hariIni() && !sel;
+  return '<div class="kepala"><div><h1>' + h(k.judul) + '</h1><p>' + rentang(k.mulai, k.selesai) + ' · ' + h(k.tempat) + '</p></div></div>' +
+    (k.catatan && k.tahap !== 'SELESAI' ? '<div class="kotak warn"><b>Catatan terakhir:</b> ' + h(k.catatan) + '</div>' : '') +
+    (k.tumpang && k.tumpang.length ? '<div class="kotak err"><b>Perjalanan beririsan.</b> Uang harian/uang saku dan transpor hanya dapat diklaim pada salah satu kegiatan.<ul style="margin:6px 0 0;padding-left:20px">' + k.tumpang.map(function (t) { return '<li>' + h(t.nama) + ' juga tercatat di “' + h(t.judul) + '” (' + rentang(t.mulai, t.selesai, 1) + ')</li>'; }).join('') + '</ul></div>' : '') +
+    '<div class="panel" style="margin-bottom:16px"><div class="baris" style="justify-content:space-between"><h2>' + h(ALUR[k.tahap][0]) + '</h2>' + tagStatus(k.status) + '</div>' +
+    (k.tahap === 'BATAL' ? '' : '<div class="jalur" role="img" aria-label="Tahap ' + (sel ? 12 : kini + 1) + ' dari 12">' + URUT.map(function (_, i) { return '<i class="' + (sel || i < kini ? 'lewat' : i === kini ? 'kini' : '') + '" title="' + h(ALUR[URUT[i]][0]) + '"></i>'; }).join('') + '</div>') +
+    '<p class="kecil redup">' + (sel ? 'Seluruh tahap selesai.' : (k.tahap !== 'BATAL' ? 'Tahap ' + (kini + 1) + ' dari 12, di ' + h(PERAN[ALUR[k.tahap][1]] || '') + '. ' : '') + (k.batas ? '<span' + (lewat ? ' style="color:var(--err);font-weight:600"' : '') + '>Batas ' + tgl(k.batas) + (lewat ? ', sudah lewat' : '') + '.</span>' : '')) + '</p></div>';
+}
+function halamanKegiatan(k, mode) {
+  var auth = function () { return mode === 'pic' ? { kode: S.kode } : { token: S.token, untuk: k.id }; }, b = function (x) { return k.boleh.indexOf(x) >= 0; }, dokF = {}, pel = k.pelaksana.map(function (p) { return Object.assign({}, p); });
+  var nav = NAV, ulang = function () { if (nav !== NAV) return; return (mode === 'pic' ? panggil('lihat', { kode: S.kode }) : petugas('detail', { id: k.id })).then(function (n) { if (nav === NAV) { halamanKegiatan(n, mode); window.scrollTo(0, 0); } }); };
+  isi.innerHTML = (mode === 'pic' ? '<p style="margin-bottom:10px"><button class="btn mini" id="lain">Buka kode lain</button></p>' : '<p style="margin-bottom:10px"><button class="btn mini" onclick="history.back()">Kembali</button></p>') + kepalaKegiatan(k) +
+    '<div class="dua"><div>' + (b('putus') ? '<div class="panel" id="pPutus"></div>' : '') + '<div class="panel" id="pDok"></div><div class="panel" id="pPel"></div></div><div><div class="panel"><h3>Data kegiatan</h3><dl class="data">' +
+    [['Nomor', k.no + ' / TA ' + k.tahun], k.kode ? ['Kode registrasi', k.kode] : null, ['Substansi', k.substansi], ['Penanggung jawab', k.pj], ['PIC', k.pic], ['Output', k.output], ['RAB', rp(k.rab)], ['Realisasi', k.realisasi ? rp(k.realisasi) + (Number(k.rab) ? ' (' + Math.round(k.realisasi / k.rab * 100) + '%)' : '') : '–'], ['Tenggat LPJ', tgl(k.tenggat)], ['Diterima BPP', tgl(k.terima)], ['Sumber dana', k.sumberDana || '–'], ['Akomodasi', k.akomodasi || '–'], ['Staf keuangan', k.staf || '–'], ['Tanggal transfer', tgl(k.tglBayar)], k.ketPic ? ['Keterangan PIC', k.ketPic] : null, k.ketBpp ? ['Keterangan BPP', k.ketBpp] : null].filter(Boolean).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + h(x[1]) + '</dd>'; }).join('') +
+    '<dt>File RAB</dt><dd id="dRab"></dd><dt>Bukti transfer</dt><dd id="dTrf"></dd></dl>' + (b('ubah') || b('ubahBpp') ? '<div class="baris" style="margin-top:14px"><button class="btn mini" id="bUbah">Perbaiki data</button>' + (b('pindah') ? '<button class="btn mini" id="bPindah">Pindahkan tahap</button>' : '') + '</div>' : '') + '</div>' +
+    '<div class="panel"><h3>Cetak</h3><div class="baris"><button class="btn mini" id="cV">Lembar verifikasi</button><button class="btn mini" id="cR">Rincian biaya dan SPTJM</button><button class="btn mini" id="cN">Daftar nominatif</button></div></div>' +
+    '<div class="panel"><h3>Riwayat</h3>' + (k.riwayat.length ? '<ul class="log">' + k.riwayat.slice().reverse().map(function (r) { return '<li><b>' + h({ daftar: 'Kegiatan didaftarkan', setuju: (ALUR[r.dari] || [r.dari])[0] + ': selesai', kembali: (ALUR[r.dari] || [r.dari])[0] + ': dikembalikan', ubah: 'Data diperbaiki', pindah: 'Dipindahkan ke ' + (ALUR[r.ke] || [r.ke])[0] }[r.putusan] || r.putusan) + '</b>' + (r.catatan && r.putusan !== 'ubah' ? '<div>' + h(r.catatan) + '</div>' : '') + '<small>' + h(r.oleh) + ' · ' + tgl(r.waktu.slice(0, 10), 1) + ' ' + h(r.waktu.slice(11)) + '</small></li>'; }).join('') + '</ul>' : '<p class="redup kecil">Data hasil impor Rekap 2026, belum ada riwayat di aplikasi.</p>') + '</div></div></div>';
+  kotakFile($('#dRab'), k.fileRab, auth, { baca: 1 }); kotakFile($('#dTrf'), k.fileTransfer, auth, { baca: 1 });
+  if ($('#lain')) $('#lain').onclick = function () { S.kode = ''; gudang('kode', ''); RUTE.lpj(); };
+  $('#cV').onclick = function () { cetak(cVerifikasi(k)); };
+  $('#cR').onclick = function () { if (!k.pelaksana.length) return pesan('Isi dan simpan data pelaksana terlebih dahulu.', true); cetak(k.pelaksana.map(function (p) { return cRincian(k, p); }).join('')); };
+  $('#cN').onclick = function () { if (!k.pelaksana.length) return pesan('Isi dan simpan data pelaksana terlebih dahulu.', true); cetak(cNominatif(k)); };
+
+  /* dokumen */
+  var ed = b('lpj'), D = JSON.parse(JSON.stringify(k.dokumen));
+  $('#pDok').innerHTML = '<h2>Dokumen LPJ</h2>' + (ed ? '<p class="redup kecil" style="margin-bottom:8px">Unggah setiap dokumen, atau tandai tidak ada beserta alasannya.</p>' : '') + DOKUMEN.map(function (n, i) {
+    var d = D[i + 1] || {}; return '<div class="dok"><span class="redup">' + (i + 1) + '.</span><span>' + h(n) + '</span>' + (d.s === 'ada' ? '<span class="tag ok">Ada</span>' : d.s === 'na' ? '<span class="tag">Tidak ada</span>' : '<span class="tag warn">Belum</span>') + '<div class="isi" id="dk' + (i + 1) + '"></div></div>'; }).join('') +
+    (ed ? '<div class="baris" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)"><button class="btn" id="sSimpan">Simpan sementara</button><button class="btn emas" id="sKirim">' + (k.tahap === 'PERBAIKAN' ? 'Kirim perbaikan ke Staf Keuangan' : 'Kirim LPJ ke PJ Substansi') + '</button></div>' : '');
+  DOKUMEN.forEach(function (_, i) {
+    var n = String(i + 1), w = $('#dk' + n), d = D[n] || {};
+    if (!ed) { if (d.s === 'na') w.innerHTML = '<span class="redup kecil">' + h(d.c || 'Tanpa alasan') + '</span>'; else if (d.s) kotakFile(w, d.f, auth, { baca: 1 }); return; }
+    w.innerHTML = '<div></div><label class="kecil" style="display:flex;gap:6px;align-items:center"><input type="checkbox"' + (d.s === 'na' ? ' checked' : '') + '> Tidak ada</label><input type="text" maxlength="200" aria-label="Alasan ' + h(DOKUMEN[i]) + ' tidak ada" placeholder="Alasan, misalnya kegiatan daring" value="' + h(d.c || '') + '">';
+    var c = $('input[type=checkbox]', w), al = $('input[type=text]', w), kotak = $('div', w);
+    var tanda = function (f) { var t = $('.tag', w.parentNode), a = c.checked ? ['', 'Tidak ada'] : f.length ? ['ok', 'Ada'] : ['warn', 'Belum']; t.className = 'tag ' + a[0]; t.textContent = a[1]; }, kini = d.f || [];
+    var kf = kotakFile(kotak, d.f, auth, { ubah: function (f) { kini = f; tanda(f); } }), atur = function () { tanda(kini); al.style.display = c.checked ? '' : 'none'; kotak.style.display = c.checked ? 'none' : ''; }; c.onchange = atur; atur();
+    dokF[n] = function () { return c.checked ? { s: 'na', c: al.value.trim() } : { s: 'ada', f: kf.nilai() }; };
+  });
+
+  /* pelaksana */
+  var edP = b('pelaksana'), TEKS = [['nama', 'Nama lengkap', 's2'], ['nip', 'NIP/NIK/NPWP', 's2'], ['jabatan', 'Jabatan', ''], ['institusi', 'Institusi', ''], ['noSpd', 'Nomor SPD', 's2'], ['tglSpd', 'Tanggal SPD', '']], UANG = [['tiket', 'Tiket'], ['darat', 'Perjalanan darat'], ['harian', 'Uang harian/saku'], ['inap', 'Penginapan'], ['honor', 'Honorarium'], ['pajak', 'Pajak honorarium']];
+  var bruto = function (p) { return ['tiket', 'darat', 'harian', 'inap', 'honor'].reduce(function (s, c) { return s + Number(String(p[c] || '').replace(/\D/g, '')); }, 0); };
+  function gambarPel() {
+    var tot = pel.reduce(function (s, p) { return s + bruto(p); }, 0);
+    $('#pPel').innerHTML = '<div class="baris" style="justify-content:space-between;margin-bottom:12px"><h2>Pelaksana dan biaya</h2><b class="angka" id="tot">' + rp(tot) + '</b></div>' + (edP ? pel.map(function (p, i) {
+      return '<div class="pel" data-i="' + i + '"><div class="baris" style="justify-content:space-between;margin-bottom:8px"><b>' + (i + 1) + '</b><button type="button" class="btn mini bahaya" data-hapus>Hapus</button></div><div class="g">' + TEKS.map(function (t) { return '<label class="' + t[2] + '">' + t[1] + '<input name="' + t[0] + '" type="' + (t[0] === 'tglSpd' ? 'date' : 'text') + '" value="' + h(p[t[0]]) + '"></label>'; }).join('') + UANG.map(function (t) { return '<label>' + t[1] + '<input name="' + t[0] + '" data-uang="1" inputmode="numeric" value="' + h(ribu(p[t[0]])) + '"></label>'; }).join('') + '</div></div>'; }).join('') +
+      '<div class="baris"><button class="btn" id="pTambah">Tambah pelaksana</button><button class="btn" id="pTempel">Tempel dari Excel</button><button class="btn pri" id="pSimpan">Simpan pelaksana</button></div>'
+      : pel.length ? '<div class="gulir"><table class="kartu"><thead><tr><th>Nama</th>' + UANG.map(function (t) { return '<th class="angka">' + t[1] + '</th>'; }).join('') + '<th class="angka">Diterima</th></tr></thead><tbody>' + pel.map(function (p) { return '<tr><td><b>' + h(p.nama) + '</b><br><small class="redup">' + h(p.institusi) + '</small></td>' + UANG.map(function (t) { return '<td class="angka" data-l="' + t[1] + '">' + Number(p[t[0]]).toLocaleString('id-ID') + '</td>'; }).join('') + '<td class="angka" data-l="Diterima"><b>' + (bruto(p) - Number(p.pajak)).toLocaleString('id-ID') + '</b></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="redup">Belum ada data pelaksana.</p>');
+    if (!edP) return;
+    $$('.pel', isi).forEach(function (e) { var i = +e.dataset.i; e.oninput = function (v) { pel[i][v.target.name] = v.target.dataset.uang ? v.target.value.replace(/\D/g, '') : v.target.value; $('#tot').textContent = rp(pel.reduce(function (s, p) { return s + bruto(p); }, 0)); }; $('[data-hapus]', e).onclick = function () { pel.splice(i, 1); gambarPel(); }; });
+    $('#pTambah').onclick = function () { var l = pel[pel.length - 1] || {}; pel.push({ institusi: l.institusi || '', tglSpd: l.tglSpd || '' }); gambarPel(); $$('.pel [name=nama]').pop().focus(); };
+    $('#pTempel').onclick = tempel;
+    $('#pSimpan').onclick = function () { kerja(this, function () { return panggil('simpanLpj', Object.assign({ pelaksana: pel }, auth())); }).then(function () { pesan('Data pelaksana tersimpan.'); return simpanDok().then(ulang); }).catch(diam); };
+  }
+  function tempel() {
+    var w = buka('Tempel dari Excel', '<p class="redup" style="margin-bottom:10px">Salin baris dari Excel dengan urutan kolom: Nama, NIP, Jabatan, Institusi, Nomor SPD, Tanggal SPD (tttt-bb-hh), Tiket, Darat, Uang harian, Penginapan, Honorarium, Pajak.</p><textarea id="tx" style="min-height:200px" aria-label="Data dari Excel"></textarea><div class="baris" style="margin-top:12px"><button class="btn pri" id="tok">Masukkan</button></div>');
+    $('#tok', w).onclick = function () {
+      var kol = TEKS.concat(UANG).map(function (x) { return x[0]; }), n = 0;
+      $('#tx', w).value.split(/\r?\n/).forEach(function (l) { var c = l.split('\t'); if (!c[0].trim() || /^nama$/i.test(c[0].trim())) return; var o = {}; kol.forEach(function (x, i) { var v = (c[i] || '').trim(); if (i > 5) v = v.replace(/,\d{1,2}$/, '').replace(/\D/g, ''); if (x === 'tglSpd') { var m = v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/); if (m) v = m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); else if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) v = ''; } o[x] = v; }); pel.push(o); n++; });
+      if (!n) return pesan('Tidak ada baris yang terbaca.', true); dlg.close(); gambarPel(); pesan(n + ' pelaksana ditambahkan. Periksa lalu simpan.');
+    };
+  }
+  gambarPel();
+  function ambilDok() { var o = {}; Object.keys(dokF).forEach(function (n) { o[n] = dokF[n](); }); return o; }
+  function simpanDok() { return ed ? Promise.resolve().then(function () { return panggil('simpanLpj', Object.assign({ dokumen: ambilDok() }, auth())); }) : Promise.resolve(); }
+  function simpanSemua() { return Promise.resolve().then(function () { return panggil('simpanLpj', Object.assign({ dokumen: ambilDok(), pelaksana: pel }, auth())); }); }
+  if (ed) {
+    $('#sSimpan').onclick = function () { kerja(this, simpanSemua).then(function () { pesan('LPJ tersimpan.'); return ulang(); }).catch(diam); };
+    $('#sKirim').onclick = function () { var t = this; kerja(t, function () { return simpanSemua().then(function () { return panggil('kirimLpj', auth()); }); }).then(function () { pesan('LPJ terkirim.'); return (S.token ? muat() : Promise.resolve()).then(ulang); }).catch(diam); };
+  }
+  if (b('putus')) panelPutus(k, auth, ulang);
+  if ($('#bUbah')) $('#bUbah').onclick = function () { dlgUbah(k, b('ubah'), ulang); };
+  if ($('#bPindah')) $('#bPindah').onclick = function () {
+    var w = buka('Pindahkan tahap', '<form class="isian">' + isian('Tahap tujuan', 'ke', { opsi: Object.keys(ALUR).map(function (t) { return [t, ALUR[t][0]]; }), wajib: 1, penuh: 1 }) + isian('Alasan', 'catatan', { panjang: 1, wajib: 1, penuh: 1, bantu: 'Tercatat di riwayat kegiatan.' }) + '<div class="penuh"><button class="btn pri">Pindahkan</button></div></form>');
+    $('form', w).onsubmit = function (e) { e.preventDefault(); var a = ambil(this); a.id = k.id; kerja($('.pri', this), function () { return petugas('pindah', a); }).then(function () { dlg.close(); return muat().then(ulang); }).catch(diam); };
+  };
+}
+function panelPutus(k, auth, ulang) {
+  var t = k.tahap, p = $('#pPutus'), tot = k.pelaksana.reduce(function (s, x) { return s + ['tiket', 'darat', 'harian', 'inap', 'honor'].reduce(function (a, c) { return a + Number(x[c]); }, 0); }, 0), R = S.data.ref, tf;
+  p.style.borderTop = '4px solid var(--gold)';
+  p.innerHTML = '<h2>Tindakan Anda: ' + h(ALUR[t][0]) + '</h2><form class="isian">' +
+    (t === 'BPP' ? isian('Sumber dana', 'sumberDana', { opsi: R.sumber, v: k.sumberDana, wajib: 1 }) + isian('Akomodasi', 'akomodasi', { opsi: [['INCLUDE', 'Termasuk (include)'], ['EXCLUDE', 'Tidak termasuk (exclude)']], v: k.akomodasi, kosong: 'Tidak ada akomodasi' }) + isian('Staf keuangan', 'staf', { opsi: R.staf, v: k.staf, kosong: 'Semua staf keuangan' }) : '') +
+    (t === 'OLAH' ? isian('Nilai realisasi (Rp)', 'realisasi', { uang: 1, wajib: 1, v: k.realisasi || tot || '', bantu: 'RAB ' + rp(k.rab) + '. Total biaya pelaksana ' + rp(tot) + '.' }) : '') +
+    (t === 'TRANSFER' ? isian('Tanggal transfer', 'tglBayar', { tipe: 'date', wajib: 1, v: hariIni() }) + '<div><label class="f"><span class="wajib">Bukti transfer</span></label><div id="fT"></div></div>' : '') +
+    isian('Catatan', 'catatan', { panjang: 1, penuh: 1, bantu: BISA_KEMBALI[t] ? 'Wajib diisi bila berkas dikembalikan.' : '' }) + '<div class="penuh baris"><button class="btn emas">' + h(SETUJU[t]) + '</button>' + (BISA_KEMBALI[t] ? '<button type="button" class="btn bahaya" id="bTidak">Kembalikan ke ' + h(BISA_KEMBALI[t]) + '</button>' : '') + '</div></form>';
+  if (t === 'TRANSFER') tf = kotakFile($('#fT'), k.fileTransfer, function () { return { token: S.token }; }, { terima: '.pdf,.jpg,.jpeg,.png', auth: auth });
+  function kirim(btn, putusan) {
+    var a = ambil($('form', p)); a.id = k.id; a.tahap = t; a.putusan = putusan;
+    kerja(btn, function () { return Promise.resolve().then(function () { if (tf) a.fileTransfer = tf.nilai(); return petugas('putus', a); }); }).then(function (r) { pesan(putusan === 'setuju' ? 'Tersimpan. Berkas masuk tahap: ' + ALUR[r.tahap][0] + '.' : 'Berkas dikembalikan.'); return muat().then(ulang); }).catch(diam);
+  }
+  $('form', p).onsubmit = function (e) { e.preventDefault(); kirim($('.emas', p), 'setuju'); };
+  if ($('#bTidak')) $('#bTidak').onclick = function () { var c = $('[name=catatan]', p); if (!c.value.trim()) { c.focus(); return pesan('Tulis alasan pengembalian di catatan.', true); } kirim(this, 'kembali'); };
+}
+function dlgUbah(k, penuh, ulang) {
+  var R = S.data.ref, w = buka('Perbaiki data', '<form class="isian">' + (penuh ? isian('Substansi', 'substansi', { opsi: R.substansi, v: k.substansi, wajib: 1 }) + isian('Penanggung jawab', 'pj', { opsi: R.pj, v: k.pj, wajib: 1 }) + isian('PIC', 'pic', { opsi: R.pic, v: k.pic, wajib: 1 }) + isian('Output', 'output', { opsi: R.output, v: k.output, wajib: 1 }) + isian('Nama kegiatan', 'judul', { v: k.judul, wajib: 1, penuh: 1 }) + isian('Tanggal mulai', 'mulai', { tipe: 'date', v: k.mulai, wajib: 1 }) + isian('Tanggal selesai', 'selesai', { tipe: 'date', v: k.selesai, wajib: 1 }) + isian('Tempat', 'tempat', { v: k.tempat, wajib: 1 }) + isian('RAB (Rp)', 'rab', { uang: 1, v: k.rab, wajib: 1 }) : '') +
+    isian('Tanggal diterima BPP', 'terima', { tipe: 'date', v: k.terima }) + isian('Sumber dana', 'sumberDana', { opsi: R.sumber, v: k.sumberDana, kosong: 'Belum ditentukan' }) + isian('Akomodasi', 'akomodasi', { opsi: ['INCLUDE', 'EXCLUDE'], v: k.akomodasi, kosong: 'Tidak ada akomodasi' }) + isian('Realisasi (Rp)', 'realisasi', { uang: 1, v: k.realisasi }) + isian('Keterangan BPP', 'ketBpp', { v: k.ketBpp, penuh: 1 }) + '<div class="penuh"><button class="btn pri">Simpan perbaikan</button></div></form>');
+  $('form', w).onsubmit = function (e) { e.preventDefault(); var a = ambil(this); a.id = k.id; kerja($('.pri', this), function () { return petugas('ubah', a); }).then(function () { dlg.close(); S.data = null; pesan('Data diperbaiki.'); return muat().then(ulang); }).catch(diam); };
+}
+
+/* ---------- petugas ---------- */
+RUTE.masuk = function () {
+  if (S.token) { location.hash = '#/antrean'; return; }
+  isi.innerHTML = '<div class="panel" style="max-width:420px;margin:20px auto"><h1 style="font-size:22px;margin-bottom:16px">Masuk petugas</h1><form id="fm" style="display:grid;gap:14px">' + isian('Nama pengguna', 'user', { wajib: 1, attr: 'autocomplete="username" autocapitalize="none"' }) + isian('Sandi', 'sandi', { tipe: 'password', wajib: 1, attr: 'autocomplete="current-password"' }) + '<button class="btn pri">Masuk</button></form><p class="kecil redup" style="margin-top:14px">Untuk PJ, BPP, PPK, Staf Keuangan, BP, KPA, dan PIC hotel. PIC kegiatan cukup memakai kode registrasi.</p></div>';
+  $('#fm').onsubmit = function (e) { e.preventDefault(); var a = { user: this.user.value, sandi: this.sandi.value }; kerja($('.pri', this), function () { return panggil('masuk', a); }).then(function (r) { S.token = r.token; S.aku = r.aku; gudang('token', r.token); location.hash = '#/antrean'; }).catch(diam); };
+};
+function gantiSandi(wajib) {
+  var w = buka(wajib ? 'Buat sandi baru' : 'Ganti sandi', '<form class="isian">' + (wajib ? '<p class="penuh redup">Sandi awal harus diganti sebelum memakai aplikasi.</p>' : '') + isian('Sandi sekarang', 'lama', { tipe: 'password', wajib: 1, penuh: 1, attr: 'autocomplete="current-password"' }) + isian('Sandi baru', 'baru', { tipe: 'password', wajib: 1, penuh: 1, attr: 'minlength="8" autocomplete="new-password"', bantu: 'Minimal 8 karakter.' }) + '<div class="penuh"><button class="btn pri">Simpan sandi</button></div></form>');
+  $('form', w).onsubmit = function (e) { e.preventDefault(); var a = { lama: this.lama.value, baru: this.baru.value }; kerja($('.pri', this), function () { return petugas('sandi', a); }).then(function () { S.aku.wajibGanti = false; dlg.close(); pesan('Sandi diganti.'); }).catch(diam); };
+}
+function tabel(d, antre) {
+  if (!d.length) return '<p class="kosong">' + (antre ? 'Tidak ada berkas yang menunggu Anda.' : 'Tidak ada kegiatan yang cocok dengan saringan ini.') + '</p>';
+  return '<div class="gulir"><table class="kartu"><thead><tr><th>No</th><th>Kegiatan</th><th>Tanggal</th><th class="angka">RAB</th><th class="angka">Realisasi</th><th>Penyampaian LPJ</th><th>Posisi berkas</th></tr></thead><tbody>' + d.map(function (k) { return '<tr class="klik" data-id="' + h(k.id) + '"><td class="redup">' + h(k.no) + '</td><td><button class="judul">' + h(k.judul) + '</button><small class="redup">' + h(k.output) + ' · ' + h(k.pj) + ' · PIC ' + h(k.pic) + '</small></td><td data-l="Tanggal" style="white-space:nowrap">' + rentang(k.mulai, k.selesai, 1) + '</td><td class="angka" data-l="RAB">' + rp(k.rab) + '</td><td class="angka" data-l="Realisasi">' + rp(k.realisasi) + '</td><td>' + tagStatus(k.status) + '</td><td>' + tagTahap(k) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+}
+function pasangBaris(w) { $$('tr.klik', w).forEach(function (r) { r.onclick = function () { location.hash = '#/detail/' + r.dataset.id; }; }); }
+RUTE.antrean = function () {
+  var d = S.data.baris.filter(function (k) { return k.antre; }).sort(function (a, b) { return (a.batas || '9') < (b.batas || '9') ? -1 : 1; }), l = d.filter(function (k) { return k.batas && k.batas < S.data.hariIni; }).length;
+  isi.innerHTML = '<div class="kepala"><div><h1>Antrean saya</h1><p>' + (d.length ? d.length + ' berkas menunggu tindakan Anda' + (l ? ', ' + l + ' sudah lewat batas' : '') + '. Diurutkan dari batas terdekat.' : 'Semua berkas sudah Anda tangani.') + '</p></div>' + pilihTahun() + '</div><div class="panel" id="t">' + tabel(d, true) + '</div>';
+  pasangTahun(); pasangBaris(isi);
+}; RUTE.antrean.petugas = 1;
+function tersaring() { var f = S.saring, q = f.q.toLowerCase(); return S.data.baris.filter(function (k) { return (!q || (k.judul + ' ' + k.pic + ' ' + k.pj + ' ' + k.output + ' ' + k.tempat + ' ' + k.no).toLowerCase().indexOf(q) >= 0) && (!f.substansi || k.substansi === f.substansi) && (!f.status || k.status === f.status) && (!f.tahap || k.tahap === f.tahap) && (!f.sumber || k.sumberDana === f.sumber); }); }
+RUTE.kegiatan = function () {
+  var f = S.saring, B = 25;
+  isi.innerHTML = '<div class="kepala"><div><h1>Rekapitulasi kegiatan</h1><p id="jml"></p></div><div class="baris">' + pilihTahun() + '<button class="btn" id="csv">Unduh CSV</button></div></div><div class="panel"><div class="saring"><input id="q" type="search" placeholder="Cari kegiatan, PIC, PJ, output, atau tempat" aria-label="Cari" value="' + h(f.q) + '">' +
+    [['substansi', 'Semua substansi', S.data.ref.substansi], ['status', 'Semua status LPJ', [['TEPAT WAKTU', 'Tepat waktu'], ['TERLAMBAT', 'Terlambat'], ['BELUM DISAMPAIKAN', 'Belum disampaikan'], ['BELUM, LEWAT TENGGAT', 'Belum, lewat tenggat'], ['TANGGAL BELUM DICATAT', 'Tanggal terima kosong'], ['BATAL', 'Batal']]], ['tahap', 'Semua posisi', Object.keys(ALUR).map(function (t) { return [t, ALUR[t][0]]; })], ['sumber', 'Semua sumber dana', S.data.ref.sumber]].map(function (x) { return '<select data-s="' + x[0] + '" aria-label="' + x[1] + '">' + opsi(x[2], f[x[0]], x[1]) + '</select>'; }).join('') + '</div><div id="t"></div></div>';
+  function g() {
+    var d = tersaring(), n = Math.max(1, Math.ceil(d.length / B)); S.hal = Math.min(S.hal, n);
+    $('#jml').textContent = d.length.toLocaleString('id-ID') + ' kegiatan · RAB ' + rp(jumlah(d, 'rab')) + ' · realisasi ' + rp(jumlah(d, 'realisasi'));
+    $('#t').innerHTML = tabel(d.slice((S.hal - 1) * B, S.hal * B)) + (n > 1 ? '<div class="halaman"><span class="redup kecil">Halaman ' + S.hal + ' dari ' + n + '</span><div class="baris"><button class="btn mini" id="hb"' + (S.hal < 2 ? ' disabled' : '') + '>Sebelumnya</button><button class="btn mini" id="hn"' + (S.hal >= n ? ' disabled' : '') + '>Berikutnya</button></div></div>' : '');
+    pasangBaris($('#t')); if ($('#hb')) { $('#hb').onclick = function () { S.hal--; g(); }; $('#hn').onclick = function () { S.hal++; g(); }; }
+  }
+  $('#q').oninput = function () { f.q = this.value; S.hal = 1; g(); }; $$('[data-s]').forEach(function (s) { s.onchange = function () { f[s.dataset.s] = s.value; S.hal = 1; g(); }; });
+  $('#csv').onclick = function () { unduhCsv('Rekap Kegiatan TA ' + S.data.tahun, [['No', 'no'], ['Substansi', 'substansi'], ['PJ', 'pj'], ['PIC', 'pic'], ['Output', 'output'], ['Judul', 'judul'], ['Mulai', 'mulai'], ['Selesai', 'selesai'], ['Tempat', 'tempat'], ['RAB', 'rab'], ['Diterima', 'terima'], ['Status', 'status'], ['Tenggat', 'tenggat'], ['Akomodasi', 'akomodasi'], ['Sumber dana', 'sumberDana'], ['Realisasi', 'realisasi'], ['Posisi', 'tahap'], ['Tanggal transfer', 'tglBayar']], tersaring()); };
+  pasangTahun(); g();
+}; RUTE.kegiatan.petugas = 1;
+function jumlah(d, c) { return d.reduce(function (s, k) { return s + Number(k[c] || 0); }, 0); }
+function unduhCsv(nama, kol, d) {
+  var q = function (v) { v = String(v === undefined || v === null ? '' : v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeffsep=;\r\n' + [kol.map(function (k) { return q(k[0]); }).join(';')].concat(d.map(function (r) { return kol.map(function (k) { return q(r[k[1]]); }).join(';'); })).join('\r\n')], { type: 'text/csv' })); a.download = nama + '.csv'; a.click();
+}
+RUTE.detail = function (id) { isi.innerHTML = '<div class="muat">Memuat kegiatan…</div>'; petugas('detail', { id: id }).then(masih(function (k) { halamanKegiatan(k, 'petugas'); })).catch(masih(gagalMuat)); }; RUTE.detail.petugas = 1;
+
+RUTE.dashboard = function () {
+  var d = S.data.baris.filter(function (k) { return k.tahap !== 'BATAL'; }), ini = S.data.hariIni, rab = jumlah(d, 'rab'), real = jumlah(d, 'realisasi');
+  var tepat = d.filter(function (k) { return k.status === 'TEPAT WAKTU'; }).length, telat = d.filter(function (k) { return k.status === 'TERLAMBAT'; }).length, lewat = d.filter(function (k) { return k.batas && k.batas < ini && k.tahap !== 'SELESAI'; });
+  function kel(c) { var o = {}; d.forEach(function (k) { (o[k[c] || 'Belum ditentukan'] = o[k[c] || 'Belum ditentukan'] || []).push(k); }); return o; }
+  function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; }
+  var S1 = kel('substansi'), T = kel('tahap'), aktif = URUT.concat('PERBAIKAN').filter(function (t) { return T[t]; }), mx = Math.max.apply(null, [1].concat(aktif.map(function (t) { return T[t].length; })));
+  var bln = BLN.map(function (_, i) { var x = d.filter(function (k) { return +k.mulai.slice(5, 7) === i + 1; }); return [jumlah(x, 'rab'), jumlah(x, 'realisasi')]; }), mb = Math.max.apply(null, [1].concat(bln.map(function (x) { return Math.max(x[0], x[1]); })));
+  var P = kel('pj');
+  isi.innerHTML = '<div class="kepala"><div><h1>Dashboard LPJ kegiatan</h1><p>Posisi per ' + tgl(ini) + ', sesuai kewenangan akun Anda.</p></div>' + pilihTahun() + '</div>' +
+    '<div class="ringkas"><div><b>' + d.length.toLocaleString('id-ID') + '</b><span>kegiatan terdaftar</span></div><div><b>' + pct(tepat, tepat + telat) + '</b><span>LPJ tepat waktu (' + tepat + ' dari ' + (tepat + telat) + ')</span></div><div><b>' + singkat(real) + '</b><span>realisasi, ' + pct(real, rab) + ' dari RAB ' + singkat(rab) + '</span></div><div><b' + (lewat.length ? ' style="color:var(--err)"' : '') + '>' + lewat.length + '</b><span>berkas lewat batas waktu</span></div></div>' +
+    '<div class="rata"><div class="panel"><h3>Ketepatan penyampaian LPJ per substansi</h3><div class="leg"><span><i class="g-tepat"></i>Tepat waktu</span><span><i class="g-telat"></i>Terlambat</span><span><i class="g-belum"></i>Belum/tanpa tanggal</span></div>' + Object.keys(S1).map(function (s) { var x = S1[s], a = x.filter(function (k) { return k.status === 'TEPAT WAKTU'; }).length, b = x.filter(function (k) { return k.status === 'TERLAMBAT'; }).length, c = x.length - a - b, w = function (n, g, l) { return n ? '<i class="' + g + '" style="width:' + n / x.length * 100 + '%" title="' + h(s) + ': ' + l + ' ' + n + ' (' + pct(n, x.length) + ')"></i>' : ''; }; return '<div class="bilah"><span>' + h(s.charAt(0) + s.slice(1).toLowerCase()) + '</span><span class="t">' + w(a, 'g-tepat', 'tepat waktu') + w(b, 'g-telat', 'terlambat') + w(c, 'g-belum', 'belum') + '</span><span class="angka">' + pct(a, a + b) + '</span></div>'; }).join('') + '<p class="bantu">Angka di kanan: persentase tepat waktu dari LPJ yang sudah diterima.</p></div>' +
+    '<div class="panel"><h3>Berkas berjalan menurut posisi</h3>' + (aktif.length ? aktif.map(function (t) { var n = T[t].length, l = T[t].filter(function (k) { return k.batas && k.batas < ini; }).length; return '<div class="bilah"><span>' + h(ALUR[t][0]) + '</span><span class="t"><i style="width:' + n / mx * 100 + '%;background:var(--utama)" title="' + n + ' berkas, ' + l + ' lewat batas"></i></span><span class="angka">' + n + '</span></div>'; }).join('') : '<p class="kosong">Tidak ada berkas berjalan.</p>') + '</div></div>' +
+    '<div class="panel" style="margin-top:16px"><h3>RAB dan realisasi menurut bulan pelaksanaan</h3><div class="leg"><span><i style="background:var(--rab)"></i>RAB</span><span><i style="background:var(--real)"></i>Realisasi</span><span>Tertinggi ' + singkat(mb) + '</span></div><div class="kolom">' + bln.map(function (x, i) { return '<div class="b" title="' + BLN[i] + ': RAB ' + rp(x[0]) + ', realisasi ' + rp(x[1]) + '"><i style="height:' + x[0] / mb * 100 + '%;background:var(--rab)"></i><i style="height:' + x[1] / mb * 100 + '%;background:var(--real)"></i></div>'; }).join('') + '</div><div class="kolom-l">' + BLN.map(function (b) { return '<span>' + b.slice(0, 3) + '</span>'; }).join('') + '</div></div>' +
+    '<div class="panel"><h3>Rekap per penanggung jawab</h3><div class="gulir"><table><thead><tr><th>Penanggung jawab</th><th class="angka">Kegiatan</th><th class="angka">Tepat waktu</th><th class="angka">Terlambat</th><th class="angka">Belum</th><th class="angka">RAB</th><th class="angka">Realisasi</th><th class="angka">Serapan</th></tr></thead><tbody>' + Object.keys(P).sort(function (a, b) { return P[b].length - P[a].length; }).map(function (p) { var x = P[p], a = x.filter(function (k) { return k.status === 'TEPAT WAKTU'; }).length, b = x.filter(function (k) { return k.status === 'TERLAMBAT'; }).length, r = jumlah(x, 'rab'), l = jumlah(x, 'realisasi'); return '<tr><td>' + h(p) + '</td><td class="angka">' + x.length + '</td><td class="angka">' + a + '</td><td class="angka">' + b + '</td><td class="angka">' + (x.length - a - b) + '</td><td class="angka">' + rp(r) + '</td><td class="angka">' + rp(l) + '</td><td class="angka">' + pct(l, r) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  pasangTahun();
+}; RUTE.dashboard.petugas = 1;
+RUTE.perencanaan = function () { var t = S.data.tautan.filter(function (x) { return x.kelompok !== 'Format LPJ'; }), f = S.data.tautan.filter(function (x) { return x.kelompok === 'Format LPJ'; }); isi.innerHTML = '<div class="kepala"><h1>Perencanaan dan dokumen</h1></div><div class="rata"><div class="panel"><h2>Perencanaan</h2>' + daftarTautan(t) + '</div><div class="panel"><h2>Format LPJ</h2>' + daftarTautan(f) + '</div></div>'; }; RUTE.perencanaan.petugas = 1;
+RUTE.beririsan = function () {
+  isi.innerHTML = '<div class="kepala"><div><h1>Perjalanan beririsan</h1><p>Orang yang sama mengklaim uang harian atau transpor pada kegiatan dengan tanggal bertumpuk. Hanya salah satu yang dapat dibayarkan. Pencocokan memakai NIP, atau nama bila NIP kosong, jadi periksa sebelum mengembalikan berkas.</p></div>' + pilihTahun() + '</div><div class="panel" id="t"><div class="muat">Memeriksa…</div></div>'; pasangTahun();
+  petugas('tumpang', { tahun: S.data.tahun }).then(masih(function (d) { var s = function (x) { return h(x.judul) + '<br><small class="redup">No. ' + h(x.no) + ' · ' + rentang(x.mulai, x.selesai, 1) + ' · uang harian ' + rp(x.harian) + '</small>'; }; $('#t').innerHTML = d.length ? '<div class="gulir"><table class="kartu"><thead><tr><th>Nama</th><th>Kegiatan pertama</th><th>Kegiatan kedua</th></tr></thead><tbody>' + d.map(function (x) { return '<tr><td><b>' + h(x.nama) + '</b></td><td>' + s(x.a) + '</td><td>' + s(x.b) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="kosong">Tidak ditemukan perjalanan beririsan. Pemeriksaan hanya mencakup kegiatan yang data pelaksananya sudah diisi.</p>'; })).catch(masih(gagalMuat));
+}; RUTE.beririsan.petugas = 1;
+
+/* ---------- hotel ---------- */
+RUTE.hotel = function () {
+  denganUnit('Pesan hotel', function (F) {
+    var orang = F.pj.concat(F.pic).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort();
+    isi.innerHTML = '<div class="kepala"><div><h1>Pesan hotel</h1><p>Isi sesuai surat undangan dan surat tugas yang telah disetujui pimpinan.</p></div></div><div class="panel"><form class="isian" id="fh">' + isian('Substansi', 'substansi', { opsi: F.substansi, wajib: 1 }) + cariPilih('PIC/Pemesan', 'pic', orang, { wajib: 1 }) + cariPilih('RO/Program/Kegiatan', 'output', F.output, { wajib: 1, bantu: 'Pastikan alokasi anggaran tersedia.' }) + isian('Jenis paket', 'paket', { opsi: F.paket, wajib: 1 }) + isian('Nama kegiatan', 'kegiatan', { wajib: 1, penuh: 1 }) + isian('Tanggal mulai', 'mulai', { tipe: 'date', wajib: 1 }) + isian('Tanggal selesai', 'selesai', { tipe: 'date', wajib: 1 }) + isian('Lokasi kegiatan', 'lokasi', { wajib: 1, bantu: 'Perguruan tinggi atau hotel tempat kegiatan.' }) + isian('Nama hotel', 'hotel', { wajib: 1 }) + isian('Jumlah peserta', 'pax', { uang: 1, wajib: 1 }) + isian('Jumlah kamar', 'kamar', { wajib: 1, bantu: 'Misalnya 5 twin, 1 single nonsmoking.' }) + isian('Status surat undangan', 'statusSurat', { opsi: ['TTE Pimpinan', 'Draft'], wajib: 1 }) + '<div><label class="f"><span class="wajib">Surat tugas dan/atau undangan</span></label><div id="fS"></div></div>' + isian('Keterangan tambahan', 'ket', { panjang: 1, penuh: 1, bantu: 'Misalnya daftar nama per kamar.' }) + '<div class="penuh"><button class="btn emas">Kirim pesanan</button></div></form></div>' +
+      '<div class="panel"><h2>Pemutakhiran pesanan</h2><p class="redup" style="margin-bottom:14px">Untuk finalisasi surat dan bukti presensi setelah kegiatan. Hanya dapat dikirim satu kali per pesanan, jadi pastikan sudah benar.</p>' + (F.pesanan.length ? '<form class="isian" id="fp">' + isian('Pesanan', 'id', { opsi: F.pesanan.map(function (x) { return [x.id, x.id.split('/')[0] + ' · ' + x.t]; }), wajib: 1, penuh: 1 }) + isian('PIC pengirim', 'pic', { opsi: orang, wajib: 1, penuh: 1 }) + '<div><label class="f"><span>Surat undangan/tugas final</span></label><div id="uS"></div></div><div><label class="f"><span>Bukti presensi</span></label><div id="uP"></div></div>' + isian('Catatan', 'catatan', { panjang: 1, penuh: 1 }) + '<div class="penuh"><button class="btn pri">Kirim pemutakhiran</button></div></form>' : '<p class="redup">Tidak ada pesanan yang menunggu pemutakhiran.</p>') + '</div>';
+    var fs = kotakFile($('#fS'), [], authUnit);
+    $('#fh [name=mulai]').onchange = function () { var s = $('#fh [name=selesai]'); s.min = this.value; if (!s.value || s.value < this.value) s.value = this.value; };
+    $('#fh').onsubmit = function (e) { e.preventDefault(); var a = ambil(this); kerja($('.emas', this), function () { return Promise.resolve().then(function () { a.fileSurat = fs.nilai(); return panggil('pesanHotel', Object.assign(a, authUnit())); }); }).then(function (r) { S.form = null; S.data = null; isi.innerHTML = '<div class="panel" style="max-width:620px;margin:10px auto"><h1>Pesanan terkirim</h1><div class="kode-besar" style="letter-spacing:.5px;font-size:21px">' + h(r.id) + '</div><p class="redup">PIC hotel akan memproses pesanan ini. Setelah kegiatan, kirim surat final dan presensi lewat menu Pesan hotel.</p><p style="margin-top:16px"><button class="btn" id="lg">Pesan lagi</button></p></div>'; $('#lg').onclick = RUTE.hotel; }).catch(diam); };
+    if ($('#fp')) { var us = kotakFile($('#uS'), [], authUnit), up = kotakFile($('#uP'), [], authUnit); $('#fp').onsubmit = function (e) { e.preventDefault(); var a = ambil(this); kerja($('.pri', this), function () { return Promise.resolve().then(function () { a.surat = us.nilai(); a.presensi = up.nilai(); return panggil('updateHotel', Object.assign(a, authUnit())); }); }).then(function () { S.form = null; S.data = null; pesan('Pemutakhiran terkirim.'); RUTE.hotel(); }).catch(diam); }; }
+  });
+};
+function js(s) { try { return s ? JSON.parse(s) : []; } catch (e) { return []; } }
+RUTE.akomodasi = function () {
+  if (!S.data.hotel) { isi.innerHTML = '<div class="kotak warn">Akun Anda tidak memiliki akses ke data akomodasi.</div>'; return; }
+  var H = S.data.hotel, hal = 1, q = '', st = '', akt = H.filter(function (x) { return x.status !== 'Batal'; });
+  isi.innerHTML = '<div class="kepala"><div><h1>Akomodasi kegiatan</h1><p>Pemesanan hotel, tagihan, dan kelengkapan pembayaran.</p></div><div class="baris">' + pilihTahun() + '<button class="btn" id="csv">Unduh CSV</button></div></div><div class="ringkas"><div><b>' + akt.length + '</b><span>pesanan aktif</span></div><div><b>' + singkat(jumlah(akt, 'tagihan')) + '</b><span>total tagihan</span></div><div><b>' + akt.filter(function (x) { return x.bayar !== 'Lunas'; }).length + '</b><span>belum lunas</span></div><div><b>' + akt.filter(function (x) { return x.berkas !== 'Berkas Diterima'; }).length + '</b><span>berkas belum diterima</span></div></div><div class="panel"><div class="saring" style="grid-template-columns:2fr 1fr"><input id="q" type="search" placeholder="Cari kegiatan, hotel, pemesan, atau nomor" aria-label="Cari"><select id="st" aria-label="Status">' + opsi([['blunas', 'Belum lunas'], ['bberkas', 'Berkas belum diterima'], ['Menunggu', 'Menunggu'], ['Dikonfirmasi', 'Dikonfirmasi'], ['Selesai', 'Selesai'], ['Batal', 'Batal']], '', 'Semua status') + '</select></div><div id="t"></div></div>';
+  function saring() { return H.filter(function (x) { return (!q || (x.id + x.kegiatan + x.hotel + x.pic + x.lokasi).toLowerCase().indexOf(q) >= 0) && (!st || (st === 'blunas' ? x.bayar !== 'Lunas' && x.status !== 'Batal' : st === 'bberkas' ? x.berkas !== 'Berkas Diterima' && x.status !== 'Batal' : x.status === st)); }); }
+  function g() {
+    var d = saring(), n = Math.max(1, Math.ceil(d.length / 25)); hal = Math.min(hal, n);
+    $('#t').innerHTML = d.length ? '<div class="gulir"><table class="kartu"><thead><tr><th>No</th><th>Kegiatan</th><th>Hotel</th><th>Tanggal</th><th class="angka">Tagihan</th><th>Status</th></tr></thead><tbody>' + d.slice((hal - 1) * 25, hal * 25).map(function (x) { return '<tr class="klik" data-id="' + h(x.id) + '"><td class="redup">' + h(x.no) + '</td><td><button class="judul">' + h(x.kegiatan) + '</button><small class="redup">' + h(x.output) + ' · ' + h(x.pic) + '</small></td><td data-l="Hotel">' + h(x.hotel) + '<br><small class="redup">' + h(x.kamar) + '</small></td><td data-l="Tanggal" style="white-space:nowrap">' + rentang(x.mulai, x.selesai, 1) + '</td><td class="angka" data-l="Tagihan">' + rp(x.tagihan) + '</td><td>' + (x.status === 'Batal' ? '<span class="tag">Batal</span>' : '<span class="tag ' + (x.bayar === 'Lunas' ? 'ok">Lunas' : 'warn">Belum lunas') + '</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>' + (n > 1 ? '<div class="halaman"><span class="redup kecil">Halaman ' + hal + ' dari ' + n + '</span><div class="baris"><button class="btn mini" id="hb"' + (hal < 2 ? ' disabled' : '') + '>Sebelumnya</button><button class="btn mini" id="hn"' + (hal >= n ? ' disabled' : '') + '>Berikutnya</button></div></div>' : '') : '<p class="kosong">Tidak ada pesanan yang cocok.</p>';
+    $$('tr.klik', $('#t')).forEach(function (r) { r.onclick = function () { dlgHotel(H.filter(function (x) { return x.id === r.dataset.id; })[0]); }; }); if ($('#hb')) { $('#hb').onclick = function () { hal--; g(); }; $('#hn').onclick = function () { hal++; g(); }; }
+  }
+  $('#q').oninput = function () { q = this.value.toLowerCase(); hal = 1; g(); }; $('#st').onchange = function () { st = this.value; hal = 1; g(); };
+  $('#csv').onclick = function () { unduhCsv('Rekap Hotel TA ' + S.data.tahun, [['ID', 'id'], ['Substansi', 'substansi'], ['Output', 'output'], ['Kegiatan', 'kegiatan'], ['Mulai', 'mulai'], ['Selesai', 'selesai'], ['Lokasi', 'lokasi'], ['Hotel', 'hotel'], ['Paket', 'paket'], ['Peserta', 'pax'], ['Kamar', 'kamar'], ['Pemesan', 'pic'], ['Berkas', 'berkas'], ['Invoice', 'noInvoice'], ['Tagihan', 'tagihan'], ['Pembayaran', 'bayar'], ['Status', 'status'], ['Sumber dana', 'sumberDana'], ['Staf', 'staf']], saring()); };
+  pasangTahun(); g();
+}; RUTE.akomodasi.petugas = 1;
+function dlgHotel(x) {
+  var ed = punya('ADMIN', 'HOTEL', 'BPP'), auth = function () { return { token: S.token, hotel: x.id }; }, sd = S.data.ref.sumber.slice(), F = {}; if (x.sumberDana && sd.indexOf(x.sumberDana) < 0) sd.push(x.sumberDana);
+  var w = buka(x.id, '<h3>' + h(x.kegiatan) + '</h3><dl class="data" style="margin:12px 0 18px">' + [['Tanggal', rentang(x.mulai, x.selesai)], ['Lokasi', x.lokasi], ['Paket', x.paket], ['Peserta', x.pax], ['Output', x.output], ['Pemesan', x.pic], ['Surat undangan', x.statusSurat], ['Keterangan', x.ket || '–'], ['Pemutakhiran', x.updJenis ? x.updJenis + ' oleh ' + x.updPic + (x.updCatatan ? ': ' + x.updCatatan : '') : 'Belum ada']].map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + h(r[1]) + '</dd>'; }).join('') + '<dt>File surat</dt><dd id="h1"></dd><dt>Surat final</dt><dd id="h2"></dd><dt>Presensi</dt><dd id="h3"></dd></dl><form class="isian">' + isian('Nama hotel', 'hotel', { v: x.hotel, wajib: 1 }) + isian('Jumlah kamar', 'kamar', { v: x.kamar, wajib: 1 }) + isian('Status pesanan', 'status', { opsi: ['Menunggu', 'Dikonfirmasi', 'Selesai', 'Batal'], v: x.status, wajib: 1 }) + isian('Berkas', 'berkas', { opsi: ['Belum Ada Berkas', 'Berkas Diterima'], v: x.berkas, wajib: 1 }) + isian('Nomor invoice', 'noInvoice', { v: x.noInvoice }) + isian('Total tagihan (Rp)', 'tagihan', { uang: 1, v: x.tagihan }) + isian('Pembayaran', 'bayar', { opsi: ['Belum', 'Lunas'], v: x.bayar, wajib: 1 }) + isian('Sumber dana', 'sumberDana', { opsi: sd, v: x.sumberDana, kosong: 'Belum ditentukan' }) + isian('Staf penanggung jawab', 'staf', { v: x.staf, penuh: 1 }) + '<div><label class="f"><span>Invoice/faktur</span></label><div id="h4"></div></div><div><label class="f"><span>Bukti pembayaran</span></label><div id="h5"></div></div><div class="penuh"><label class="f"><span>Bukti potong pajak</span></label><div id="h6"></div></div>' + isian('Catatan', 'catatan', { v: x.catatan, panjang: 1, penuh: 1 }) + (ed ? '<div class="penuh"><button class="btn pri">Simpan</button></div>' : '') + '</form>', true);
+  kotakFile($('#h1'), js(x.fileSurat), auth, { baca: 1 }); kotakFile($('#h2'), js(x.updSurat), auth, { baca: 1 }); kotakFile($('#h3'), js(x.updPresensi), auth, { baca: 1 });
+  [['h4', 'fileInvoice'], ['h5', 'fileBayar'], ['h6', 'fileBupot']].forEach(function (c) { F[c[1]] = kotakFile($('#' + c[0]), js(x[c[1]]), function () { return { token: S.token }; }, { baca: !ed, auth: auth }); });
+  if (!ed) $$('form [name]', w).forEach(function (i) { i.disabled = true; });
+  $('form', w).onsubmit = function (e) { e.preventDefault(); var a = ambil(this); a.id = x.id; kerja($('.pri', this), function () { return Promise.resolve().then(function () { for (var c in F) a[c] = F[c].nilai(); return petugas('hotel', a); }); }).then(function () { dlg.close(); pesan('Pesanan disimpan.'); return muat().then(masih(RUTE.akomodasi)); }).catch(diam); };
+}
+
+/* ---------- pengaturan ---------- */
+RUTE.atur = function () {
+  if (!punya('ADMIN')) { location.hash = '#/antrean'; return; }
+  isi.innerHTML = '<div class="kepala"><h1>Pengaturan</h1></div><div class="muat">Memuat pengaturan…</div>';
+  Promise.all([petugas('atur'), petugas('pengguna')]).then(masih(function (r) {
+    var A = r[0], U = r[1], NAMA = { KODE_UNIT: 'Kode unit', KONTAK: 'Narahubung', HARI_TENGGAT: 'Tenggat LPJ (hari kerja)', EMAIL_PENGINGAT: 'Email pengingat pagi', PPK_NAMA: 'Nama PPK pada cetakan', PPK_NIP: 'NIP PPK pada cetakan' }, JR = { PJ: 'Penanggung jawab', PIC: 'PIC', OUTPUT: 'Output', SUMBER: 'Sumber dana', PAKET: 'Paket hotel' };
+    isi.innerHTML = '<div class="kepala"><h1>Pengaturan</h1><a class="btn" target="_blank" rel="noopener" href="' + h(A.db) + '">Buka spreadsheet</a></div>' +
+      '<div class="panel"><div class="baris" style="justify-content:space-between;margin-bottom:10px"><h2>Pengguna</h2><button class="btn pri" id="uB">Tambah pengguna</button></div><div class="gulir"><table class="kartu"><thead><tr><th>Nama</th><th>Peran</th><th>Lingkup</th><th>Terakhir masuk</th><th></th></tr></thead><tbody>' + U.map(function (u, i) { return '<tr><td><b>' + h(u.nama) + '</b><br><small class="redup">' + h(u.user) + (u.email ? ' · ' + h(u.email) : '') + '</small></td><td>' + h(u.peran.split(',').map(function (p) { return PERAN[p] || p; }).join(', ')) + '</td><td>' + h([u.pj && 'PJ ' + u.pj, u.output].filter(Boolean).join('; ') || 'Semua') + '</td><td>' + (u.aktif === 'TIDAK' ? '<span class="tag err">Nonaktif</span>' : h(u.terakhir || 'Belum pernah')) + '</td><td><button class="btn mini" data-u="' + i + '">Ubah</button></td></tr>'; }).join('') + '</tbody></table></div></div>' +
+      '<div class="rata" style="margin-top:16px"><div class="panel"><h2>Umum</h2><form id="fA" style="display:grid;gap:12px">' + A.pengaturan.map(function (p) { return isian(NAMA[p.kunci] || p.kunci, p.kunci, p.kunci === 'EMAIL_PENGINGAT' ? { opsi: ['YA', 'TIDAK'], v: p.nilai, wajib: 1, bantu: p.ket } : { v: p.nilai, bantu: p.ket }); }).join('') + '<div><button class="btn pri">Simpan</button></div></form></div>' +
+      '<div class="panel"><h2>Hari libur dan cuti bersama</h2><p class="redup kecil" style="margin-bottom:8px">Satu tanggal per baris: tttt-bb-hh lalu keterangan. Semua tenggat dihitung ulang saat disimpan.</p><textarea id="lb" aria-label="Hari libur" style="min-height:330px;font-size:13.5px">' + h(A.libur.map(function (l) { return l.tanggal + ' ' + l.ket; }).join('\n')) + '</textarea><button class="btn pri" id="bL" style="margin-top:10px">Simpan hari libur</button></div>' +
+      '<div class="panel"><h2>Daftar pilihan formulir</h2><select id="jr" aria-label="Jenis daftar">' + opsi(Object.keys(JR).map(function (j) { return [j, JR[j]]; }), 'PJ') + '</select><textarea id="rf" aria-label="Isi daftar" style="min-height:240px;margin-top:10px;font-size:13.5px"></textarea><button class="btn pri" id="bR" style="margin-top:10px">Simpan daftar</button><p class="bantu">Satu nilai per baris. Perbarui output bila struktur anggaran tahun baru berubah.</p></div>' +
+      '<div class="panel"><h2>Tautan dokumen</h2><p class="redup kecil" style="margin-bottom:8px">Kelompok | Judul | Alamat | YA bila tampil untuk umum</p><textarea id="tl" aria-label="Tautan" style="min-height:240px;font-size:13px">' + h(A.tautan.map(function (t) { return [t.kelompok, t.judul, t.url, t.publik].join(' | '); }).join('\n')) + '</textarea><button class="btn pri" id="bT" style="margin-top:10px">Simpan tautan</button></div></div>' +
+      '<div class="panel" style="margin-top:16px"><h2>Impor data 2026</h2><p class="redup" style="max-width:75ch">Mengambil data dari Rekap Data Kegiatan dan RSVP Hotel. Berkas lama hanya dibaca. Impor boleh diulang selama masa peralihan: kegiatan yang belum disentuh di aplikasi akan disegarkan dan yang sudah diproses dibiarkan.</p><div class="baris" style="margin-top:14px"><button class="btn" data-imp="rekap">Impor kegiatan</button><button class="btn" data-imp="hotel">Impor hotel</button></div><p id="hi" style="margin-top:12px"></p></div>';
+    var sim = function (b, a) { kerja(b, function () { return petugas('simpanAtur', a); }).then(function () { pesan('Pengaturan disimpan.'); S.info = S.form = S.data = null; return muat(); }).then(masih(RUTE.atur)).catch(diam); };
+    $('#fA').onsubmit = function (e) { e.preventDefault(); sim($('.pri', this), { jenis: 'pengaturan', isi: ambil(this) }); };
+    $('#bL').onclick = function () { sim(this, { jenis: 'libur', isi: $('#lb').value.split('\n').filter(function (l) { return l.trim(); }).map(function (l) { return { tanggal: l.trim().slice(0, 10), ket: l.trim().slice(10).trim() }; }) }); };
+    var gr = function () { $('#rf').value = A.ref.filter(function (x) { return x.jenis === $('#jr').value; }).map(function (x) { return x.nilai; }).join('\n'); }; $('#jr').onchange = gr; gr();
+    $('#bR').onclick = function () { sim(this, { jenis: 'ref', nama: $('#jr').value, isi: $('#rf').value.split('\n') }); };
+    $('#bT').onclick = function () { sim(this, { jenis: 'tautan', isi: $('#tl').value.split('\n').filter(function (l) { return l.trim(); }).map(function (l) { var c = l.split('|').map(function (x) { return x.trim(); }); return { kelompok: c[0], judul: c[1], url: c[2] || '', publik: (c[3] || '').toUpperCase() }; }) }); };
+    $$('[data-imp]').forEach(function (b) { b.onclick = function () { kerja(b, function () { return petugas('impor', { jenis: b.dataset.imp }); }).then(function (x) { $('#hi').textContent = x.baru + ' data baru, ' + x.segar + ' disegarkan, ' + x.lewati + ' dibiarkan.' + (x.dilewatiTanggal.length ? ' Tidak diimpor karena tanggal tidak terbaca: ' + x.dilewatiTanggal.join(', ') + '.' : ''); return muat(); }).catch(diam); }; });
+    $('#uB').onclick = function () { dlgPengguna(null); }; $$('[data-u]').forEach(function (b) { b.onclick = function () { dlgPengguna(U[+b.dataset.u]); }; });
+  })).catch(masih(gagalMuat));
+}; RUTE.atur.petugas = 1;
+function dlgPengguna(u) {
+  var x = u || { peran: '', aktif: 'YA' }, pr = x.peran.split(','), w = buka(u ? 'Ubah pengguna' : 'Tambah pengguna', '<form class="isian">' + isian('Nama pengguna', 'user', { v: x.user, wajib: 1, attr: u ? 'readonly' : 'autocapitalize="none" autocomplete="off"' }) + isian('Nama lengkap', 'nama', { v: x.nama, wajib: 1, bantu: 'Tercetak di lembar verifikasi. Untuk PIC, samakan dengan daftar PIC.' }) + isian('NIP', 'nip', { v: x.nip }) + isian('Email', 'email', { v: x.email, tipe: 'email', bantu: 'Untuk ringkasan antrean tiap pagi.' }) +
+    '<div class="penuh"><label class="f"><span class="wajib">Peran</span></label><div class="cek">' + Object.keys(PERAN).map(function (p) { return '<label><input type="checkbox" value="' + p + '"' + (pr.indexOf(p) >= 0 ? ' checked' : '') + '> ' + PERAN[p] + '</label>'; }).join('') + '</div></div>' + isian('Nama PJ', 'pj', { opsi: S.data.ref.pj, v: x.pj, kosong: 'Bukan PJ', bantu: 'Wajib untuk peran PJ Substansi.' }) + isian('Status', 'aktif', { opsi: [['YA', 'Aktif'], ['TIDAK', 'Nonaktif']], v: x.aktif, wajib: 1 }) + isian('Lingkup output', 'output', { v: x.output, penuh: 1, bantu: 'Untuk PPK, BPP, dan Staf. Awalan kode dipisah koma, misalnya 7726.QEJ, 7734. Kosong berarti semua.' }) + '<div class="penuh baris"><button class="btn pri">Simpan</button>' + (u ? '<button type="button" class="btn" id="rs">Reset sandi</button>' : '') + '</div></form>');
+  function kirim(b, reset) { var a = ambil($('form', w)); a.peran = $$('.cek input:checked', w).map(function (c) { return c.value; }).join(','); a.baru = !u; a.reset = reset; kerja(b, function () { return petugas('simpanPengguna', a); }).then(function (r) { if (r.sandi) { buka('Sandi sementara', '<p>Sampaikan kepada <b>' + h(a.nama) + '</b>. Sandi ini hanya ditampilkan sekali dan wajib diganti saat pertama masuk.</p><div class="kode-besar">' + h(r.sandi) + '</div><p class="redup">Nama pengguna: ' + h(a.user) + '</p>'); } else { dlg.close(); pesan('Pengguna disimpan.'); } muat().then(masih(RUTE.atur)).catch(diam); }).catch(diam); }
+  $('form', w).onsubmit = function (e) { e.preventDefault(); kirim($('.pri', w), false); }; if (u) $('#rs').onclick = function () { kirim(this, true); };
+}
+
+/* ---------- cetak (mengikuti format 2026) ---------- */
+function cetak(html) { $('#cetak').innerHTML = html; var im = $$('#cetak img'); Promise.all(im.map(function (i) { return i.decode ? i.decode().catch(diam) : 0; })).then(function () { window.print(); }); }
+function cVerifikasi(k) {
+  var V = [['PJ', 'Penanggung Jawab Substansi'], ['BPP', 'Bendahara Pengeluaran Pembantu (BPP)'], ['PPK', 'Pejabat Pembuat Komitmen (PPK)'], ['STAF', 'Staf Keuangan']];
+  return '<div class="hal"><div class="kopc"><img src="logo.png" alt=""><div><span style="font-size:14pt">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,<br>DAN TEKNOLOGI</span><br><b style="font-size:12pt">DIREKTORAT JENDERAL PENDIDIKAN TINGGI</b><br>Jalan Jenderal Sudirman, Senayan, Jakarta 10270<br>Telepon (021) 57946104, Pusat Panggilan ULT DIKTI 126<br>Laman www.kemdiktisaintek.go.id</div></div><h4>LEMBAR VERIFIKASI PEMBAYARAN PERJALANAN DINAS</h4><table class="polos" style="margin-bottom:14px">' + [['Nama Kegiatan', k.judul], ['Tanggal Kegiatan', rentang(k.mulai, k.selesai)], ['Tempat Kegiatan', k.tempat], ['Kode Output', k.output]].map(function (r) { return '<tr><td style="width:130px">' + r[0] + '</td><td style="width:10px">:</td><td>' + h(r[1]) + '</td></tr>'; }).join('') + '</table><table><tr><th style="width:36px">NO</th><th>URAIAN</th><th style="width:110px">CHECKLIST</th></tr>' + DOKUMEN.map(function (d, i) { var x = k.dokumen[i + 1] || {}; return '<tr><td style="text-align:center">' + (i + 1) + '.</td><td>' + h(d) + '</td><td style="text-align:center">' + (x.s === 'ada' ? '☑' : x.s === 'na' ? 'Tidak ada' : '☐') + '</td></tr>'; }).join('') + '</table><p style="margin:14px 0 6px">Telah diperiksa dan disetujui:</p><table><tr><th style="width:30px">NO</th><th style="width:24%">VERIFIKATOR</th><th style="width:20%">NAMA LENGKAP</th><th style="width:13%">TTD</th><th style="width:14%">TANGGAL</th><th>CATATAN</th></tr>' + V.map(function (v, i) { var x = k.verif[v[0]] || {}; return '<tr style="height:44px"><td>' + (i + 1) + '.</td><td>' + v[1] + '</td><td>' + h(x.nama || (v[0] === 'PJ' ? k.pj : '')) + '</td><td></td><td>' + (x.tgl ? tgl(x.tgl, 1) : '') + '</td><td>' + h(x.catatan) + '</td></tr>'; }).join('') + '</table></div>';
+}
+function n0(v) { return Number(v || 0).toLocaleString('id-ID'); }
+function cRincian(k, p) {
+  var t = Number(p.tiket), d = Number(p.darat), jml = t + d + Number(p.harian) + Number(p.inap), id = function (r) { return '<table class="polos">' + r.map(function (x) { return '<tr><td style="width:24px"></td><td style="width:190px">' + x[0] + '</td><td style="width:8px">:</td><td>' + h(x[1]) + '</td></tr>'; }).join('') + '</table>'; };
+  return '<div class="hal kls"><div style="display:flex;gap:12px;font-size:8.5pt;font-weight:700"><img src="logo.png" alt="" style="width:46px;height:46px"><div style="flex:1.1">KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI<br>DIREKTORAT JENDERAL PENDIDIKAN TINGGI<br>DIREKTORAT PEMBELAJARAN DAN KEMAHASISWAAN</div><div style="flex:1;font-size:7.5pt">PERATURAN MENTERI KEUANGAN REPUBLIK INDONESIA NOMOR 113/PMK.05/2012 TENTANG PERJALANAN DINAS JABATAN DALAM NEGERI BAGI PEJABAT NEGARA, PEGAWAI NEGERI DAN PEGAWAI TIDAK TETAP</div></div><h4>RINCIAN BIAYA PERJALANAN DINAS</h4>Yang bertanda tangan di bawah ini :' + id([['Nama', p.nama], ['NIP / NPWP', p.nip], ['Jabatan', p.jabatan]]) + '<p>Berdasarkan Surat Perjalanan Dinas (SPD) Nomor ' + h(p.noSpd || '........................') + ' Tanggal ' + (p.tglSpd ? tgl(p.tglSpd) : '........................') + '<br>dengan ini saya menyatakan dengan sesungguhnya bahwa :</p><p>1. Biaya perjalanan dinas di bawah ini meliputi :</p><table style="margin:6px 0"><tr><th style="width:36px;background:none!important">No</th><th style="background:none!important">Uraian</th><th style="width:150px;background:none!important">Jumlah</th></tr>' + [['Tiket', t], ['Perjalanan Darat', d], ['Uang Harian / Uang Saku', p.harian], ['Penginapan', p.inap]].map(function (r, i) { return '<tr><td style="text-align:center">' + (i + 1) + '</td><td>' + r[0] + '</td><td class="angka">Rp. ' + n0(r[1]) + '</td></tr>'; }).join('') + '<tr><td colspan="2" style="text-align:center"><b>Jumlah</b></td><td class="angka"><b>Rp. ' + n0(jml) + '</b></td></tr></table><p>2. Jumlah uang tersebut pada angka 1 di atas benar-benar dikeluarkan untuk pelaksanaan perjalanan dinas dimaksud dan apabila di kemudian hari terdapat kelebihan atas pembayaran, saya bersedia untuk menyetorkan kelebihan tersebut ke Kas Negara.</p><p>Demikian pernyataan ini saya buat dengan sebenarnya, untuk dipergunakan sebagaimana mestinya.</p><div class="ttd"><div>Mengetahui / Menyetujui :<br>Pejabat Pembuat Komitmen<br><br><br>' + h(k.ppk.nama || '') + '<br>NIP ' + h(k.ppk.nip || '') + '</div><div>Jakarta,<br>Pelaksana SPD,<br><br><br>' + h(p.nama) + '</div></div><div style="border-top:4px double #000;margin-top:10px"></div><h4>SURAT PERNYATAAN TANGGUNG JAWAB MUTLAK</h4>Yang bertanda tangan di bawah ini :' + id([['Nama', p.nama], ['NIP / NIK / NPWP', p.nip], ['Jabatan', p.jabatan], ['Institusi / Lembaga', p.institusi]]) + '<p>Menyatakan dengan sesungguhnya bahwa :<br>1. Biaya transportasi yang digunakan untuk menghadiri kegiatan Direktorat Pembelajaran dan Kemahasiswaan, pada:</p>' + id([['Tanggal', rentang(k.mulai, k.selesai)], ['di', k.tempat], ['Tiket Rp.', n0(t)], ['Perjalanan Darat Rp.', n0(d)], ['Sejumlah Rp.', n0(t + d)]]) + '<p style="padding-left:28px">adalah yang sah dan benar.</p><p>2. Jika di kemudian hari ternyata biaya tersebut tidak benar, saya bersedia mengembalikan secara pribadi dan menyetorkan ke Kas Negara sebesar nilai yang dinyatakan tidak sah dan tidak berlaku.</p><p>Demikian pernyataan ini saya buat dengan sebenar-benarnya.</p><div class="ttd"><div></div><div>Jakarta,<br>Yang menyatakan<br><br><br>' + h(p.nama) + '</div></div></div>';
+}
+function cNominatif(k) {
+  var U = ['tiket', 'darat', 'harian', 'inap', 'honor', 'pajak'], tot = {}, net = function (p) { return Number(p.tiket) + Number(p.darat) + Number(p.harian) + Number(p.inap) + Number(p.honor) - Number(p.pajak); }; U.forEach(function (c) { tot[c] = k.pelaksana.reduce(function (s, p) { return s + Number(p[c]); }, 0); });
+  return '<div class="hal rapat"><h4>DAFTAR NOMINATIF PEMBAYARAN KEGIATAN</h4><table class="polos" style="margin-bottom:10px">' + [['Nama Kegiatan', k.judul], ['Tanggal', rentang(k.mulai, k.selesai)], ['Tempat', k.tempat], ['Kode Output', k.output], ['Sumber Dana', k.sumberDana]].map(function (r) { return '<tr><td style="width:100px">' + r[0] + '</td><td style="width:8px">:</td><td>' + h(r[1]) + '</td></tr>'; }).join('') + '</table><table><tr><th>No</th><th>Nama / NIP</th><th>Institusi</th><th>Tiket</th><th>Darat</th><th>Uang harian</th><th>Penginapan</th><th>Honor</th><th>Pajak</th><th>Diterima</th><th style="width:60px">TTD</th></tr>' + k.pelaksana.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + h(p.nama) + '<br>' + h(p.nip) + '</td><td>' + h(p.institusi) + '</td>' + U.map(function (c) { return '<td class="angka">' + n0(p[c]) + '</td>'; }).join('') + '<td class="angka"><b>' + n0(net(p)) + '</b></td><td></td></tr>'; }).join('') + '<tr><td colspan="3"><b>Jumlah</b></td>' + U.map(function (c) { return '<td class="angka"><b>' + n0(tot[c]) + '</b></td>'; }).join('') + '<td class="angka"><b>' + n0(k.pelaksana.reduce(function (s, p) { return s + net(p); }, 0)) + '</b></td><td></td></tr></table><div class="ttd" style="margin-top:20px"><div>Mengetahui,<br>Pejabat Pembuat Komitmen<br><br><br><br>' + h(k.ppk.nama || '') + '<br>NIP ' + h(k.ppk.nip || '') + '</div><div>Jakarta,<br>Bendahara Pengeluaran Pembantu<br><br><br><br>' + h((k.verif.BPP || {}).nama || '') + '<br>NIP ' + h((k.verif.BPP || {}).nip || '') + '</div></div></div>';
+}
+
+window.addEventListener('hashchange', jalan);
+if (S.token) { isi.innerHTML = '<div class="muat">Memuat data…</div>'; muat().then(jalan).catch(function (e) { if (S.token) gagalMuat(e); else jalan(); }); } else jalan();
+})();
