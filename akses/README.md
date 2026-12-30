@@ -8,6 +8,7 @@ Satu halaman berisi tautan ke aplikasi yang memerlukan login:
 |---|---|---|
 | Pemantauan Realisasi Anggaran | Keuangan | `/tu-belmawa/realisasi-anggaran/` |
 | Dashboard Kepegawaian | Kepegawaian | `/dashboard-kepegawaian/` |
+| SIKEU Belmawa | Keuangan | `/sikeu-belmawa/` |
 | SIKEU BAPOMI | Keuangan | `/sikeu-bapomi/` |
 | Layanan TU Belmawa | Layanan TU | `/tu-belmawa/` |
 | Generator Proposal (KAK) | Dokumen | `/tu-belmawa/kak/` |

@@ -42,6 +42,17 @@ window.AKSES_LAYANAN = [
     tingkat: 'rahasia'
   },
   {
+    id: 'sikeu',
+    nama: 'SIKEU Belmawa',
+    ket: 'Keuangan satker: RAB dan LPJ perjalanan dinas, hotel, SBM, UP/TUP/KKP, pengeluaran operasional, pajak, dan rekonsiliasi bank.',
+    kategori: 'Keuangan',
+    ikon: 'dompet',
+    url: 'https://bmnbelmawa.github.io/sikeu-belmawa/',
+    cadangan: '',     // isi alamat /exec Apps Script "App Keuangan" bila ingin tautan cadangan
+    login: 'Akun SIKEU sesuai peran (pengusul, PPK, BPP, BP, KPA, staf keuangan)',
+    tingkat: 'rahasia'
+  },
+  {
     id: 'bapomi',
     nama: 'SIKEU BAPOMI',
     ket: 'Keuangan BAPOMI: iuran anggota dan pengurus, pengeluaran, laporan periode, dan rekonsiliasi bank.',
