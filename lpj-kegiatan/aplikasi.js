@@ -17,7 +17,7 @@ var BISA_KEMBALI = { BPP: 'PIC untuk diperbaiki', OLAH: 'BPP', CEKBAYAR: 'Staf K
 
 /* ---------- keadaan ---------- */
 function gudang(k, v) { try { if (v === undefined) return sessionStorage.getItem('lpj_' + k) || ''; if (v) sessionStorage.setItem('lpj_' + k, v); else sessionStorage.removeItem('lpj_' + k); } catch (e) { ingat[k] = v; } return ingat[k] || ''; }
-var ingat = {}, S = { token: gudang('token'), kode: gudang('kode'), aku: null, data: null, saring: { q: '', substansi: '', status: '', tahap: '', sumber: '' }, hal: 1 };
+var ingat = {}, S = { token: gudang('token'), kode: gudang('kode'), aku: null, data: null, saring: { q: '', substansi: '', status: '', tahap: '', sumber: '' }, hal: 1, pok: null, pokUbah: {}, pokSaring: { q: '', tim: '', pj: '', st: '' } };
 try { localStorage.removeItem('lpj_unit'); } catch (e) {}
 
 /* ---------- server ---------- */
@@ -33,7 +33,7 @@ function panggil(fn, arg, tok) {
 function petugas(fn, arg) {
   return panggil(fn, arg, S.token).catch(function (e) { if (/^Sesi berakhir/.test(e.message)) { lupaSesi(); location.hash = '#/masuk'; } throw e; });
 }
-function lupaSesi() { S.token = ''; S.aku = null; S.data = null; S.form = null; gudang('token', ''); menu(); }
+function lupaSesi() { S.pok = null; S.pokUbah = {}; S.token = ''; S.aku = null; S.data = null; S.form = null; gudang('token', ''); menu(); }
 function pesan(t, err) { var d = document.createElement('div'); d.textContent = t; if (err) d.className = 'err'; $('#pesan').appendChild(d); setTimeout(function () { d.remove(); }, err ? 7000 : 3500); }
 function kerja(btn, janji) { // kunci tombol selama proses
   var t = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = 'Memproses…'; }
@@ -127,6 +127,7 @@ function menu() {
     m = [['antrean', 'Antrean saya', n], ['kegiatan', 'Kegiatan'], ['dashboard', 'Dashboard']];
     if (!S.data || S.data.hotel) m.push(['akomodasi', 'Akomodasi']);
     if (punya('ADMIN', 'KPA', 'BP', 'BPP', 'PPK', 'STAF')) m.push(['beririsan', 'Perjalanan beririsan']);
+    if (punya('ADMIN', 'KPA', 'BP', 'BPP', 'PPK', 'STAF', 'PENGUSUL')) m.push(['pok', 'Tarikan POK']);
     m.push(['perencanaan', 'Perencanaan']);
     if (punya('PENGUSUL', 'ADMIN')) m.splice(1, 0, ['daftar', 'Register kegiatan'], ['hotel', 'Pesan hotel']);
     if (punya('ADMIN')) m.push(['atur', 'Pengaturan']);
@@ -416,6 +417,97 @@ function dlgHotel(x) {
   [['h4', 'fileInvoice'], ['h5', 'fileBayar'], ['h6', 'fileBupot']].forEach(function (c) { F[c[1]] = kotakFile($('#' + c[0]), js(x[c[1]]), function () { return { token: S.token }; }, { baca: !ed, auth: auth }); });
   if (!ed) $$('form [name]', w).forEach(function (i) { i.disabled = true; });
   $('form', w).onsubmit = function (e) { e.preventDefault(); var a = ambil(this); a.id = x.id; kerja($('.pri', this), function () { return Promise.resolve().then(function () { for (var c in F) a[c] = F[c].nilai(); return petugas('hotel', a); }); }).then(function () { dlg.close(); pesan('Pesanan disimpan.'); return muat().then(masih(RUTE.akomodasi)); }).catch(diam); };
+}
+
+/* ---------- tarikan POK dan pemetaan ---------- */
+function muatPok(th) { return petugas('pok', { tahun: th || '' }).then(function (d) { d.baris = d.baris.map(function (r) { var o = {}; d.kolom.forEach(function (c, i) { o[c] = r[i]; }); ['pagu', 'blokir', 'real'].forEach(function (c) { o[c] = Number(o[c]) || 0; }); return o; }); return (S.pok = d); }); }
+RUTE.pok = function (th) {
+  if (S.pok && (!th || S.pok.tahun === th)) return halamanPok();
+  isi.innerHTML = '<div class="muat">Memuat POK' + (th ? ' TA ' + h(th) : '') + '…</div>';
+  muatPok(/^20\d\d$/.test(th || '') ? th : '').then(masih(halamanPok)).catch(masih(gagalMuat));
+}; RUTE.pok.petugas = 1;
+function halamanPok() {
+  var D = S.pok, th = D.tahun, U = S.pokUbah[th] || (S.pokUbah[th] = {}), f = S.pokSaring, peta = {}, tim = {}, sub = [], cari = {}, akhir = D.tarikan[0], semua = punya('ADMIN', 'KPA', 'BP', 'BPP', 'PPK', 'STAF'), buka1 = {};
+  D.peta.forEach(function (m) { peta[m.kode] = m; }); D.pj.forEach(function (p) { tim[p.nama] = p.tim; });
+  D.baris.forEach(function (b) {
+    var o = cari[b.kode]; if (!o) { sub.push(o = cari[b.kode] = { kode: b.kode, keg: b.keg, kegNm: b.kegNm, ro: b.ro, roNm: b.roNm, kmpNm: b.kmpNm, nama: b.skmpNm && !/^tanpa sub/i.test(b.skmpNm) ? b.skmpNm : b.kmpNm, pagu: 0, real: 0, blokir: 0, item: [] }); }
+    o.pagu += b.pagu; o.real += b.real; o.blokir += b.blokir; o.item.push(b);
+  });
+  function pjDari(o) { return U[o.kode] !== undefined ? U[o.kode] : (peta[o.kode] || {}).pj || ''; }
+  function stDari(o) { return U[o.kode] !== undefined ? 'UBAH' : !(peta[o.kode] || {}).pj ? 'BELUM' : peta[o.kode].status; }
+  function timDari(pj) { return pj ? tim[pj] || 'Tim kerja belum ditentukan' : ''; }
+  function pct(a, b) { return b ? (Math.floor(a / b * 10000) / 100).toLocaleString('id-ID') + '%' : '–'; }
+  function tot(d, c) { return d.reduce(function (s, x) { return s + x[c]; }, 0); }
+  var kepala = '<div class="kepala"><div><h1>Tarikan POK TA ' + h(th) + '</h1><p>' + (akhir ? 'Posisi ' + tgl(akhir.posisi) + ' dari dashboard realisasi anggaran, ditarik ' + tgl(akhir.waktu.slice(0, 10)) + ' oleh ' + h(akhir.oleh) + '.' : 'Belum ada tarikan untuk tahun anggaran ini.') + '</p></div><div class="baris">' + (sub.length ? '<button class="btn" id="csv">Unduh CSV</button>' : '') + (D.ubah ? '<button class="btn emas" id="tarik">Tarik POK</button>' : '') + '</div></div>' +
+    '<div class="tahun" role="group" aria-label="Tahun anggaran">' + D.daftarTahun.map(function (t) { return '<button type="button" data-th="' + h(t.t) + '"' + (t.t === th ? ' aria-pressed="true"' : ' aria-pressed="false"') + '><b>TA ' + h(t.t) + '</b><span>' + (t.posisi ? 'Posisi ' + tgl(t.posisi, 1) : 'Belum ditarik') + '</span></button>'; }).join('') + '</div>';
+  if (!sub.length) {
+    isi.innerHTML = kepala + '<div class="panel"><p class="kosong">' + (!akhir ? (D.ubah ? 'Unggah FA Detail TA ' + h(th) + ' di dashboard realisasi anggaran, lalu tekan Tarik POK.' : 'POK TA ' + h(th) + ' belum ditarik oleh admin.') : semua ? 'Tidak ada anggaran dalam lingkup akun Anda.' : 'Belum ada anggaran yang ditetapkan untuk ' + h(S.aku.nama) + ' pada TA ' + h(th) + '.') + '</p></div>';
+    return pasangKepala();
+  }
+  isi.innerHTML = kepala + '<div class="ringkas" id="rk"></div>' + (semua ? '<div class="panel" id="rt"></div>' : '') +
+    '<div class="panel"><h2>' + (D.ubah ? 'Pemetaan per sub komponen' : 'Anggaran per sub komponen') + '</h2>' + (D.ubah ? '<p class="redup kecil" style="margin:-6px 0 14px;max-width:80ch">Pilih penanggung jawab substansi; tim kerja mengikuti. Usulan sistem baru terlihat oleh pengusul setelah ditetapkan.</p>' : '') +
+    '<div class="saring pokf"><input id="q" type="search" placeholder="Cari kode, komponen, akun, atau item" aria-label="Cari" value="' + h(f.q) + '">' + (semua ? '<select data-f="tim" aria-label="Tim kerja">' + opsi(D.pj.map(function (p) { return p.tim; }).filter(function (x, i, a) { return a.indexOf(x) === i; }), f.tim, 'Semua tim kerja') + '</select><select data-f="pj" aria-label="Penanggung jawab">' + opsi(D.pj.map(function (p) { return [p.nama, pjRingkas(p.nama)]; }), f.pj, 'Semua penanggung jawab') + '</select><select data-f="st" aria-label="Status pemetaan">' + opsi([['BELUM', 'Belum dipetakan'], ['USULAN', 'Usulan'], ['TETAP', 'Ditetapkan'], ['UBAH', 'Belum disimpan']], f.st, 'Semua status') + '</select>' : '') + '</div><div id="t"></div></div>' +
+    (D.tarikan.length && semua ? '<div class="panel"><h2>Riwayat tarikan TA ' + h(th) + '</h2><ul class="log">' + D.tarikan.map(function (t) { return '<li>Posisi ' + tgl(t.posisi) + (t.pagu ? ', pagu ' + rp(t.pagu) + ', realisasi ' + rp(t.real) + ', ' + h(t.item) + ' item' : '') + '<small>Ditarik ' + h(t.waktu) + ' oleh ' + h(t.oleh) + '</small>' + daftarUbah(t.perubahan) + '</li>'; }).join('') + '</ul></div>' : '') + (D.ubah ? '<div class="bilahsimpan" id="bs" hidden></div>' : '');
+  function daftarUbah(u) { return u && u.length ? '<details><summary>' + u.length + ' sub komponen berubah pagunya</summary><div class="gulir"><table><thead><tr><th>Sub komponen</th><th class="angka">Semula</th><th class="angka">Menjadi</th><th class="angka">Selisih</th></tr></thead><tbody>' + u.map(function (x) { return '<tr><td>' + h(x.k) + '<br><small class="redup">' + h(x.n) + '</small></td><td class="angka">' + (x.a === null ? 'Baru' : rp(x.a)) + '</td><td class="angka">' + (x.b === null ? 'Dihapus' : rp(x.b)) + '</td><td class="angka">' + ((x.b || 0) - (x.a || 0)).toLocaleString('id-ID') + '</td></tr>'; }).join('') + '</tbody></table></div></details>' : ''; }
+  function ringkasan() {
+    var p = tot(sub, 'pagu'), r = tot(sub, 'real'), n = { BELUM: 0, USULAN: 0, TETAP: 0, UBAH: 0 }; sub.forEach(function (o) { n[stDari(o)]++; });
+    $('#rk').innerHTML = '<div><b>' + singkat(p) + '</b><span>pagu, ' + D.baris.length + ' item</span></div><div><b>' + singkat(r) + '</b><span>realisasi, ' + pct(r, p) + '</span></div><div><b>' + singkat(p - r) + '</b><span>sisa anggaran</span></div>' +
+      (semua ? '<div><b' + (n.BELUM ? ' style="color:var(--err)"' : '') + '>' + n.TETAP + ' dari ' + sub.length + '</b><span>sub komponen ditetapkan' + (n.USULAN ? ', ' + n.USULAN + ' usulan' : '') + (n.BELUM ? ', ' + n.BELUM + ' belum dipetakan' : '') + '</span></div>' : '<div><b>' + sub.length + '</b><span>sub komponen</span></div>');
+    if (semua) {
+      var g = {}, urut = []; D.pj.forEach(function (x) { if (urut.indexOf(x.tim) < 0) urut.push(x.tim); });
+      sub.forEach(function (o) { var pj = pjDari(o), t = timDari(pj) || 'Belum dipetakan'; if (urut.indexOf(t) < 0) urut.push(t); var a = g[t] || (g[t] = { semua: [], pj: {} }); a.semua.push(o); if (pj) (a.pj[pj] = a.pj[pj] || []).push(o); });
+      var sel = function (d) { var a = tot(d, 'pagu'), b = tot(d, 'real'); return '<td class="angka" data-l="Sub komponen">' + d.length + '</td><td class="angka" data-l="Pagu">' + rp(a) + '</td><td class="angka" data-l="Realisasi">' + rp(b) + '</td><td class="angka" data-l="Sisa">' + rp(a - b) + '</td><td class="angka" data-l="Serapan">' + pct(b, a) + '</td>'; };
+      $('#rt').innerHTML = '<h2>Rekap per tim kerja dan penanggung jawab</h2>' + (n.USULAN || n.UBAH ? '<p class="redup kecil" style="margin:-6px 0 10px">Sudah menghitung usulan dan perubahan yang belum ditetapkan.</p>' : '') + '<div class="gulir"><table class="kartu"><thead><tr><th>Tim kerja / penanggung jawab</th><th class="angka">Sub komponen</th><th class="angka">Pagu</th><th class="angka">Realisasi</th><th class="angka">Sisa</th><th class="angka">Serapan</th></tr></thead><tbody>' +
+        urut.filter(function (t) { return g[t]; }).map(function (t) { var a = g[t], k = Object.keys(a.pj); return '<tr class="tim"><td>' + h(t) + '</td>' + sel(a.semua) + '</tr>' + (t === 'Subbagian Tata Usaha' ? '' : k.map(function (x) { return '<tr><td class="anak">' + h(pjRingkas(x)) + '</td>' + sel(a.pj[x]) + '</tr>'; }).join('')); }).join('') + '<tr class="tim jml"><td>Jumlah</td>' + sel(sub) + '</tr></tbody></table></div>';
+    }
+  }
+  function saring() { var q = f.q.toLowerCase(); return sub.filter(function (o) { var pj = pjDari(o); return (!semua || ((!f.tim || timDari(pj) === f.tim) && (!f.pj || pj === f.pj) && (!f.st || stDari(o) === f.st))) && (!q || (o.kode + ' ' + o.roNm + ' ' + o.kmpNm + ' ' + o.nama + ' ' + o.item.map(function (b) { return b.akun + ' ' + b.akunNm + ' ' + b.item; }).join(' ')).toLowerCase().indexOf(q) >= 0); }); }
+  function tagPeta(o) { var s = stDari(o), m = peta[o.kode] || {}; return s === 'UBAH' ? '<span class="tag warn">Belum disimpan</span>' : s === 'BELUM' ? '<span class="tag err">Belum dipetakan</span>' : s === 'USULAN' ? '<span class="tag warn">Usulan</span><br><small class="redup">' + h(m.dasar) + '</small>' : '<span class="tag ok" title="' + h((m.oleh || '') + ' ' + (m.waktu || '')) + '">Ditetapkan</span>'; }
+  function selPeta(o) { var pj = pjDari(o); return (D.ubah ? '<select data-k="' + h(o.kode) + '" aria-label="Penanggung jawab ' + h(o.kode) + '">' + opsi(D.pj.map(function (p) { return [p.nama, pjRingkas(p.nama)]; }), pj, 'Pilih penanggung jawab') + '</select>' : h(pj ? pjRingkas(pj) : '–')) + (pj ? '<small class="redup tk">' + h(timDari(pj)) + '</small>' : ''); }
+  function rinci(o) { var a = {}; o.item.forEach(function (b) { (a[b.akun] = a[b.akun] || []).push(b); }); return '<tr class="rinci"><td colspan="' + (semua ? 6 : 4) + '"><table><thead><tr><th>Akun dan item</th><th class="angka">Pagu</th><th class="angka">Realisasi</th><th class="angka">Sisa</th></tr></thead><tbody>' + Object.keys(a).sort().map(function (k) { var d = a[k]; return '<tr class="tim"><td>' + h(k) + ' ' + h(d[0].akunNm) + '</td><td class="angka">' + rp(tot(d, 'pagu')) + '</td><td class="angka">' + rp(tot(d, 'real')) + '</td><td class="angka">' + rp(tot(d, 'pagu') - tot(d, 'real')) + '</td></tr>' + d.map(function (b) { return '<tr><td class="anak">' + h(String(b.item).replace(/^\d+\.\s*/, '')) + (b.blokir ? ' <span class="tag warn">Blokir ' + rp(b.blokir) + '</span>' : '') + '</td><td class="angka">' + rp(b.pagu) + '</td><td class="angka">' + rp(b.real) + '</td><td class="angka">' + rp(b.pagu - b.real) + '</td></tr>'; }).join(''); }).join('') + '</tbody></table></td></tr>'; }
+  function g() {
+    var d = saring(), ro = '';
+    $('#t').innerHTML = d.length ? '<p class="redup kecil" style="margin-bottom:8px">' + d.length + ' sub komponen, pagu ' + rp(tot(d, 'pagu')) + '</p><div class="gulir"><table class="kartu pok"><thead><tr><th>Sub komponen</th><th class="angka">Pagu</th><th class="angka">Realisasi</th><th class="angka">Sisa</th>' + (semua ? '<th>Penanggung jawab dan tim kerja</th><th>Status</th>' : '') + '</tr></thead><tbody>' + d.map(function (o) {
+      var kr = o.keg + o.ro, k = '';
+      if (kr !== ro) { ro = kr; k = '<tr class="ro"><td colspan="' + (D.ubah ? 4 : semua ? 6 : 4) + '"><b>' + h(o.keg.split('.').pop() + '.' + o.ro) + '</b> ' + h(o.roNm) + '</td>' + (D.ubah ? '<td colspan="2"><select data-ro="' + h(kr) + '" aria-label="Petakan seluruh ' + h(o.ro) + '">' + opsi(D.pj.map(function (p) { return [p.nama, pjRingkas(p.nama)]; }), '', 'Isi semua di RO ini…') + '</select></td>' : '') + '</tr>'; }
+      return k + '<tr><td><button class="judul" data-b="' + h(o.kode) + '" aria-expanded="' + !!buka1[o.kode] + '">' + h(o.nama) + '</button><small class="redup">' + h(o.kode) + (o.nama !== o.kmpNm ? ' · ' + h(o.kmpNm) : '') + '</small></td><td class="angka" data-l="Pagu">' + rp(o.pagu) + '</td><td class="angka" data-l="Realisasi">' + rp(o.real) + '</td><td class="angka" data-l="Sisa">' + rp(o.pagu - o.real) + '</td>' + (semua ? '<td class="petak">' + selPeta(o) + '</td><td>' + tagPeta(o) + '</td>' : '') + '</tr>' + (buka1[o.kode] ? rinci(o) : '');
+    }).join('') + '</tbody></table></div>' : '<p class="kosong">Tidak ada sub komponen yang cocok.</p>';
+    $$('[data-b]', $('#t')).forEach(function (b) { b.onclick = function () { buka1[b.dataset.b] = !buka1[b.dataset.b]; g(); var x = $$('[data-b]', $('#t')).filter(function (y) { return y.dataset.b === b.dataset.b; })[0]; if (x) x.focus(); }; });
+    $$('[data-k]', $('#t')).forEach(function (s) { s.onchange = function () { set(cari[s.dataset.k], s.value); var y = window.scrollY; segar(); window.scrollTo(0, y); }; });
+    $$('[data-ro]', $('#t')).forEach(function (s) { s.onchange = function () { if (!s.value) return; d.forEach(function (o) { if (o.keg + o.ro === s.dataset.ro) set(o, s.value); }); segar(); }; });
+  }
+  function set(o, v) { var m = peta[o.kode] || {}; if (v === (m.pj || '') && (m.status === 'TETAP' || !v)) delete U[o.kode]; else U[o.kode] = v; }
+  function segar() { ringkasan(); g(); bilah(); }
+  function bilah() {
+    if (!D.ubah) return; var n = Object.keys(U).length, us = sub.filter(function (o) { return stDari(o) === 'USULAN'; }), b = $('#bs'); b.hidden = !n && !us.length;
+    b.innerHTML = '<span>' + (n ? n + ' perubahan belum disimpan' : us.length + ' usulan menunggu penetapan') + '</span>' + (n ? '<button class="btn gelap" id="bB">Batalkan</button><button class="btn emas" id="bS">Simpan pemetaan</button>' : '<button class="btn emas" id="bU">Tetapkan semua usulan</button>');
+    if (n) { $('#bB').onclick = function () { S.pokUbah[th] = U = {}; segar(); }; $('#bS').onclick = function () { simpan(this, Object.keys(U).filter(function (k) { return cari[k]; }).map(function (k) { return { kode: k, pj: U[k] }; })); }; }
+    else if (us.length) $('#bU').onclick = function () { simpan(this, us.map(function (o) { return { kode: o.kode, pj: peta[o.kode].pj }; })); };
+  }
+  function simpan(btn, arr) { kerja(btn, function () { return petugas('petaPok', { tahun: th, isi: arr }); }).then(function (x) { S.pokUbah[th] = {}; pesan(x.n + ' sub komponen TA ' + th + ' ditetapkan.'); return muatPok(th).then(masih(halamanPok)); }).catch(diam); }
+  function pasangKepala() {
+    $$('[data-th]').forEach(function (b) { b.onclick = function () { if (b.dataset.th === th) return; if (location.hash === '#/pok/' + b.dataset.th) RUTE.pok(b.dataset.th); else location.hash = '#/pok/' + b.dataset.th; }; });
+    if ($('#tarik')) $('#tarik').onclick = function () { dlgTarik(th); };
+  }
+  pasangKepala(); segar();
+  $('#q').oninput = function () { f.q = this.value; g(); }; $$('[data-f]').forEach(function (s) { s.onchange = function () { f[s.dataset.f] = s.value; g(); }; });
+  $('#csv').onclick = function () { unduhCsv('POK TA ' + th + ' posisi ' + akhir.posisi, [['Tahun anggaran', 'tahun'], ['Kode', 'kode'], ['RO', 'roNm'], ['Komponen', 'kmpNm'], ['Sub komponen', 'skmpNm'], ['Akun', 'akun'], ['Nama akun', 'akunNm'], ['Item', 'item'], ['Pagu', 'pagu'], ['Blokir', 'blokir'], ['Realisasi', 'real'], ['Sisa', 'sisa'], ['Tim kerja', 'tim'], ['Penanggung jawab', 'pj'], ['Status pemetaan', 'st']], [].concat.apply([], saring().map(function (o) { var pj = pjDari(o), st = { BELUM: 'Belum dipetakan', USULAN: 'Usulan', TETAP: 'Ditetapkan', UBAH: 'Belum disimpan' }[stDari(o)]; return o.item.map(function (b) { return Object.assign({}, b, { tahun: th, sisa: b.pagu - b.real, pj: pj, tim: timDari(pj), st: st }); }); }))); };
+}
+function dlgTarik(th) {
+  var w = buka('Tarik POK', '<div class="muat">Membaca dashboard realisasi anggaran…</div>');
+  petugas('pokSumber').then(function (r) {
+    var ini = +hariIni().slice(0, 4), T = {}; [ini, ini + 1, +th].forEach(function (t) { T[t] = []; }); r.periode.forEach(function (p) { (T[p.tahun] = T[p.tahun] || []).push(p); });
+    w.innerHTML = '<form style="display:grid;gap:16px">' + isian('Tahun anggaran', 'tahun', { opsi: Object.keys(T).sort().map(function (t) { return [t, 'TA ' + t + (T[t].length ? '' : ' (belum ada data)')]; }), v: th, wajib: 1 }) + '<div id="pr"></div></form>';
+    var s = $('[name=tahun]', w), gp = function () {
+      var t = s.value, a = r.tarikan[t];
+      $('#pr', w).innerHTML = !T[t] || !T[t].length ? '<div class="kotak warn" style="margin:0">FA Detail TA ' + h(t) + ' belum diunggah di <a href="https://bmnbelmawa.github.io/tu-belmawa/realisasi-anggaran/" target="_blank" rel="noopener">dashboard realisasi anggaran</a>. Unggah di sana dahulu, lalu tarik di sini.</div>' :
+        isian('Posisi data', 'periode', { opsi: T[t].map(function (p) { return [p.id, tgl(p.posisi) + ' · pagu ' + singkat(p.pagu) + ' · ' + p.item + ' item']; }), v: T[t][0].id, wajib: 1 }) + '<p class="redup kecil" style="margin:12px 0">' + (a ? 'Tarikan TA ' + h(t) + ' yang ada (posisi ' + tgl(a.posisi) + ') akan diganti. Pemetaannya dipertahankan.' : 'Tarikan pertama untuk TA ' + h(t) + '.') + ' Data tahun anggaran lain tidak berubah.</p><button class="btn emas">Tarik POK TA ' + h(t) + '</button>';
+    }; s.onchange = gp; gp();
+    $('form', w).onsubmit = function (e) { e.preventDefault(); var a = ambil(this); if (!a.periode) return; kerja($('.emas', this), function () { return petugas('tarikPok', a); }).then(function (x) {
+      dlg.close(); S.pok = null; pesan('POK TA ' + x.tahun + ' ditarik: ' + x.item + ' item, ' + x.sub + ' sub komponen.' + (x.pernah ? ' ' + (x.ubah.length ? x.ubah.length + ' sub komponen berubah pagunya.' : 'Pagu tidak berubah.') : ''));
+      if (location.hash === '#/pok/' + x.tahun) RUTE.pok(x.tahun); else location.hash = '#/pok/' + x.tahun;
+    }).catch(diam); };
+  }).catch(function (e) { w.innerHTML = '<div class="kotak err">' + h(e.message) + '</div>'; });
 }
 
 /* ---------- pengaturan ---------- */
