@@ -8,11 +8,11 @@ function h(s) { return String(s === null || s === undefined ? '' : s).replace(/[
 
 /* ---------- alur ---------- */
 var ALUR = { SUSUN: ['Penyusunan LPJ', 'PIC'], BPP: ['Verifikasi LPJ', 'BPP'], PERBAIKAN: ['Perbaikan dokumen LPJ', 'PIC'], OLAH: ['Pengolahan data pembayaran', 'STAF'], CEKBAYAR: ['Verifikasi data pembayaran', 'BPP'],
-  BP: ['Validasi dan persetujuan bayar BP', 'BP'], TRANSFER: ['Unggah bukti transfer', 'BPP'], BERKAS: ['Pemberkasan dokumen LPJ', 'STAF'], TATA: ['Penatausahaan dokumen LPJ', 'BPP'], SAH: ['Pengesahan dokumen LPJ', 'PPK'], SELESAI: ['Selesai', ''], BATAL: ['Dibatalkan', ''] };
-var URUT = ['SUSUN', 'BPP', 'OLAH', 'BP', 'TRANSFER', 'BERKAS', 'TATA', 'SAH'];
+  BP: ['Validasi dan persetujuan bayar BP', 'BP'], TRANSFER: ['Unggah bukti transfer', 'BPP'], BERKAS: ['Pemberkasan dan penatausahaan LPJ', 'STAF'], TATA: ['Penatausahaan dokumen LPJ', 'BPP'], SAH: ['Pengesahan dokumen LPJ', 'PPK'], SELESAI: ['Selesai', ''], BATAL: ['Dibatalkan', ''] };
+var URUT = ['SUSUN', 'BPP', 'OLAH', 'BP', 'TRANSFER', 'BERKAS', 'SAH'], LAMA = ['CEKBAYAR', 'TATA']; // LAMA: tahap yang sudah dihapus, masih dikenali untuk berkas dan riwayat lama
 var DOKUMEN = ['Surat Undangan', 'Surat Tugas', 'Proposal Kegiatan', 'Notula (Laporan) Kegiatan', 'Daftar Hadir', 'SK Pembayaran Honorarium', 'Paparan Narasumber', 'Form Biodata Narasumber', 'Rincian Biaya Perjalanan Dinas / SPTJM', 'SPPD', 'Invoice Tiket (Jika Ada)', 'Invoice Hotel (Jika Ada)'];
 var PERAN = { ADMIN: 'Administrator', PENGUSUL: 'Pengusul', KPA: 'KPA / Pimpinan', PPK: 'PPK', BPP: 'BPP', BP: 'Bendahara Pengeluaran', STAF: 'Staf Keuangan', PIC: 'PIC Kegiatan', HOTEL: 'PIC Hotel' };
-var SETUJU = { BPP: 'LPJ sesuai, teruskan ke pembayaran', OLAH: 'Kirim data pembayaran ke BP', CEKBAYAR: 'Data benar, teruskan ke BP', BP: 'Tetapkan realisasi dan setujui pembayaran', TRANSFER: 'Simpan bukti transfer', BERKAS: 'Pemberkasan selesai', TATA: 'Penatausahaan selesai', SAH: 'Sahkan dokumen LPJ' };
+var SETUJU = { BPP: 'LPJ sesuai, teruskan ke pembayaran', OLAH: 'Kirim data pembayaran ke BP', CEKBAYAR: 'Data benar, teruskan ke BP', BP: 'Tetapkan realisasi dan setujui pembayaran', TRANSFER: 'Simpan bukti transfer', BERKAS: 'Pemberkasan dan penatausahaan selesai', TATA: 'Penatausahaan selesai', SAH: 'Sahkan dokumen LPJ' };
 var BISA_KEMBALI = { BPP: 'PIC untuk diperbaiki', OLAH: 'tahap verifikasi LPJ', CEKBAYAR: 'pengolahan data', BP: 'BPP/Staf Keuangan' };
 function pemegang(t) { var p = ALUR[t][1]; return p === 'BPP' || p === 'STAF' ? 'BPP/Staf Keuangan' : PERAN[p] || ''; } // BPP setara dengan staf keuangan
 
@@ -227,7 +227,7 @@ RUTE[''] = function () {
     '<div class="panel"><h2>Lengkapi atau pantau LPJ</h2><p class="redup" style="margin-top:4px">Untuk PIC. Masukkan kode registrasi yang diterima dari pengusul, tanpa perlu masuk.</p><form class="kodeform" id="fk"><input name="kode" aria-label="Kode registrasi" placeholder="Contoh: KG27-XXXXXXXX" autocomplete="off" required><button class="btn pri">Buka</button></form><p class="kecil redup" id="kontak" style="margin-top:14px"></p></div></div>' +
     '<section class="panel" style="margin-top:16px"><h2 style="margin-bottom:16px">Alur pertanggungjawaban</h2><ol class="alur">' +
     [['PIC Kegiatan', 'Menyusun dan mengirim dokumen LPJ', 'H+3 hari kerja'], ['BPP/Staf Keuangan', 'Memverifikasi LPJ', '2 hari kerja; perbaikan PIC 1 hari'], ['BPP/Staf Keuangan', 'Mengolah data pembayaran', '2 hari kerja'],
-     ['Bendahara Pengeluaran', 'Menetapkan realisasi, membebankan ke GUP/TUP/LS, dan menyetujui pembayaran', '1 hari kerja'], ['BPP/Staf Keuangan', 'Bukti transfer, pemberkasan, penatausahaan', ''], ['PPK', 'Mengesahkan dokumen LPJ', '']]
+     ['Bendahara Pengeluaran', 'Menetapkan realisasi, membebankan ke GUP/TUP/LS, dan menyetujui pembayaran', '1 hari kerja'], ['BPP/Staf Keuangan', 'Bukti transfer, lalu pemberkasan dan penatausahaan', ''], ['PPK', 'Mengesahkan dokumen LPJ', '']]
       .map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span>' + (x[2] ? '<span class="sla">' + x[2] + '</span>' : '') + '</li>'; }).join('') + '</ol></section>';
   $('#fk').onsubmit = function (e) { e.preventDefault(); S.kode = this.kode.value.trim().toUpperCase(); gudang('kode', S.kode); location.hash = '#/lpj'; };
   info().then(function (i) { if ($('#kontak')) { $('#kontak').textContent = 'Narahubung: ' + i.kontak; $('#hr').textContent = i.hari; } }).catch(function (e) { if ($('#kontak')) $('#kontak').textContent = e.message; });
@@ -279,8 +279,7 @@ var PETUNJUK = {
     ['l', 'BP', 'Menetapkan realisasi, beban, dan persetujuan bayar', '', '1 hari kerja'],
     ['t', 'Disetujui BP?', 'Ya', ['Tidak', 'Perbaiki data pembayaran sesuai catatan BP.', '', 'Kembali ke olah data pembayaran']],
     ['a', 'Unggah bukti transfer', 'Isi tanggal transfer. PIC menerima kabar lewat email bila emailnya diisi.', ['antrean', 'Antrean saya']],
-    ['a', 'Berkaskan dokumen LPJ', 'Susun dokumen lengkap, lalu tekan Pemberkasan selesai.', ['antrean', 'Antrean saya']],
-    ['a', 'Tatausahakan dokumen LPJ', '', ['antrean', 'Antrean saya']],
+    ['a', 'Berkaskan dan tatausahakan dokumen LPJ', 'Susun dokumen lengkap, catat penatausahaannya, lalu tekan Pemberkasan dan penatausahaan selesai.', ['antrean', 'Antrean saya']],
     ['s', 'Berkas diteruskan ke PPK untuk disahkan']],
     ingat: ['Tidak ada pemeriksaan ulang antara BPP dan staf keuangan. Pemeriksa berikutnya adalah BP.', 'Nilai realisasi akhir dan beban GUP/TUP/LS hanya ditetapkan BP.', 'Bila petugas pengolah ditentukan, pengolahan dan pemberkasan hanya masuk ke antrean orang itu.', 'Tanggal terima, akomodasi, dan keterangan dapat diperbaiki dari halaman kegiatan.'] },
   BP: { nama: 'Bendahara Pengeluaran', ket: 'Memeriksa hasil kerja BPP/Staf Keuangan, menetapkan realisasi, dan membebankannya pada GUP, TUP, atau LS.', langkah: [
@@ -348,9 +347,9 @@ function gambarAlur(P) {
 function bolehRute(r) { return { daftar: ['PENGUSUL', 'ADMIN'], hotel: ['PENGUSUL', 'ADMIN'], realisasi: ['ADMIN', 'BP', 'KPA'], atur: ['ADMIN'], akomodasi: ['ADMIN', 'KPA', 'BP', 'BPP', 'HOTEL', 'STAF', 'PENGUSUL'] }[r] ? punya.apply(null, { daftar: ['PENGUSUL', 'ADMIN'], hotel: ['PENGUSUL', 'ADMIN'], realisasi: ['ADMIN', 'BP', 'KPA'], atur: ['ADMIN'], akomodasi: ['ADMIN', 'KPA', 'BP', 'BPP', 'HOTEL', 'STAF', 'PENGUSUL'] }[r]) : awal() !== '#/akomodasi'; }
 /** Diagram jalur (swimlane) seluruh alur. Kotak: [kolom, jalur, baris teks, batas waktu, putus-putus]. */
 function gambarJalur(tautan) {
-  var J = [['PENGUSUL', 'Pengusul / PIC'], ['BPP', 'BPP / Staf Keuangan'], ['BP', 'Bendahara Pengeluaran'], ['PPK', 'PPK'], ['HOTEL', 'Petugas Hotel']], K0 = 128, LK = 111, TJ = 96, B = 94, T = 54, o = '';
-  var N = [[0, 0, ['Register', 'kegiatan']], [1, 0, ['Pesan hotel', '(bila perlu)'], '', 1], [2, 0, ['Susun dan', 'kirim LPJ'], 'H+{hari} hk'], [3, 1, ['Verifikasi', 'LPJ'], '2 hk'], [3, 0, ['Perbaikan', 'dokumen'], '1 hk', 2], [4, 1, ['Olah data', 'pembayaran'], '2 hk'], [5, 2, ['Realisasi dan', 'beban'], '1 hk'], [6, 1, ['Unggah bukti', 'transfer']], [7, 1, ['Pemberkasan', 'dokumen']], [8, 1, ['Penata-', 'usahaan']], [9, 3, ['Pengesahan', 'LPJ']], [2, 4, ['Pesan, catat', 'tagihan'], '', 1]];
-  var x = function (k) { return K0 + k * LK + 6; }, y = function (j) { return j * TJ + 16; }, cx = function (k) { return x(k) + B / 2; }, cy = function (j) { return y(j) + T / 2; }, W = K0 + 10 * LK + 2, H = J.length * TJ, c0 = tautan ? '' : 'c'; // id penanda di cetakan harus berbeda dari yang di layar
+  var J = [['PENGUSUL', 'Pengusul / PIC'], ['BPP', 'BPP / Staf Keuangan'], ['BP', 'Bendahara Pengeluaran'], ['PPK', 'PPK'], ['HOTEL', 'Petugas Hotel']], K0 = 128, LK = 124, TJ = 96, B = 104, T = 54, o = '';
+  var N = [[0, 0, ['Register', 'kegiatan']], [1, 0, ['Pesan hotel', '(bila perlu)'], '', 1], [2, 0, ['Susun dan', 'kirim LPJ'], 'H+{hari} hk'], [3, 1, ['Verifikasi', 'LPJ'], '2 hk'], [3, 0, ['Perbaikan', 'dokumen'], '1 hk', 2], [4, 1, ['Olah data', 'pembayaran'], '2 hk'], [5, 2, ['Realisasi dan', 'beban'], '1 hk'], [6, 1, ['Unggah bukti', 'transfer']], [7, 1, ['Pemberkasan,', 'penatausahaan']], [8, 3, ['Pengesahan', 'LPJ']], [2, 4, ['Pesan, catat', 'tagihan'], '', 1]];
+  var x = function (k) { return K0 + k * LK + 6; }, y = function (j) { return j * TJ + 16; }, cx = function (k) { return x(k) + B / 2; }, cy = function (j) { return y(j) + T / 2; }, W = K0 + 9 * LK - 2, H = J.length * TJ, c0 = tautan ? '' : 'c'; // id penanda di cetakan harus berbeda dari yang di layar
   J.forEach(function (q, j) {
     var t = '<rect x="0" y="' + j * TJ + '" width="' + W + '" height="' + TJ + '" fill="' + (j % 2 ? '#fff' : '#f5f9ff') + '"/><rect x="0" y="' + j * TJ + '" width="' + (K0 - 8) + '" height="' + TJ + '" fill="#e4edfb"/><text x="12" y="' + (cy(j) + (q[1].length > 15 ? -3 : 5)) + '" class="jl">' + (q[1].length > 15 ? q[1].replace(/^(BPP \/|Bendahara) (.*)$/, '$1<tspan x="12" dy="17">$2</tspan>') : q[1]) + '</text>';
     o += tautan && (S.aku || !j) ? '<a href="#/petunjuk/' + q[0] + '" aria-label="Petunjuk ' + q[1] + '">' + t + '</a>' : t;
@@ -361,13 +360,13 @@ function gambarJalur(tautan) {
   g('M' + (x(0) + B) + ' ' + cy(0) + 'H' + (x(1) - 3)); g('M' + (x(1) + B) + ' ' + cy(0) + 'H' + (x(2) - 3));
   g('M' + (cx(2)) + ' ' + (y(0) + T) + 'V' + cy(1) + 'H' + (x(3) - 3));
   g('M' + (cx(3) - 14) + ' ' + y(1) + 'V' + (y(0) + T + 3), 'gk'); g('M' + (cx(3) + 14) + ' ' + (y(0) + T) + 'V' + (y(1) - 3), 'gk');
-  [3, 6, 7].forEach(function (k) { g('M' + (x(k) + B) + ' ' + cy(1) + 'H' + (x(k + 1) - 3)); });
-  naik(4, 1, 5, 2); naik(5, 2, 6, 1); naik(8, 1, 9, 3);
+  [3, 6].forEach(function (k) { g('M' + (x(k) + B) + ' ' + cy(1) + 'H' + (x(k + 1) - 3)); });
+  naik(4, 1, 5, 2); naik(5, 2, 6, 1); naik(7, 1, 8, 3);
   g('M' + x(5) + ' ' + cy(2) + 'H' + cx(4) + 'V' + (y(1) + T + 3), 'gk');
   g('M' + cx(1) + ' ' + (y(0) + T) + 'V' + cy(4) + 'H' + (x(2) - 3), 'gp'); g('M' + (x(2) + B) + ' ' + cy(4) + 'H' + cx(5) + 'V' + (y(2) + T + 3), 'gp');
   N.forEach(function (n) {
     var k = n[4], X = x(n[0]), Y = y(n[1]);
-    o += '<rect x="' + X + '" y="' + Y + '" width="' + B + '" height="' + T + '" rx="11" class="' + (k === 2 ? 'nk' : k ? 'np' : n[0] === 9 ? 'ns' : 'n') + '"/>' + n[2].map(function (t, i) { return '<text x="' + (X + B / 2) + '" y="' + (Y + (n[3] ? 17 : 24) + i * 14) + '" class="nt' + (n[0] === 9 ? ' pt' : '') + '">' + t + '</text>'; }).join('') + (n[3] ? '<text x="' + (X + B / 2) + '" y="' + (Y + 47) + '" class="nw">' + n[3].replace('{hari}', '<tspan class="hr">3</tspan>') + '</text>' : '');
+    o += '<rect x="' + X + '" y="' + Y + '" width="' + B + '" height="' + T + '" rx="11" class="' + (k === 2 ? 'nk' : k ? 'np' : n[0] === 8 ? 'ns' : 'n') + '"/>' + n[2].map(function (t, i) { return '<text x="' + (X + B / 2) + '" y="' + (Y + (n[3] ? 17 : 24) + i * 14) + '" class="nt' + (n[0] === 8 ? ' pt' : '') + '">' + t + '</text>'; }).join('') + (n[3] ? '<text x="' + (X + B / 2) + '" y="' + (Y + 47) + '" class="nw">' + n[3].replace('{hari}', '<tspan class="hr">3</tspan>') + '</text>' : '');
   });
   return '<svg class="jalurs" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Alur LPJ dari register kegiatan oleh pengusul, verifikasi dan pengolahan oleh BPP atau staf keuangan, penetapan BP, sampai pengesahan PPK"><defs><marker id="pg' + c0 + '" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5d6b85"/></marker><marker id="pk' + c0 + '" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c9352f"/></marker></defs>' + o + '</svg>';
 }
@@ -448,7 +447,7 @@ function panelHotelKeg(k) {
     return '<div class="hk"><b>' + h(x.hotel) + '</b><small class="redup">' + rentang(x.mulai, x.selesai, 1) + ' · ' + h(x.kamar) + '</small><div class="baris"><span>Tagihan <b>' + (Number(x.tagihan) ? rp(x.tagihan) : 'belum ada') + '</b></span>' + (x.cara === 'EXCLUDE' && Number(x.realisasi) ? '<span>Realisasi <b>' + rp(x.realisasi) + '</b></span>' : '') + '</div>' + sebutCara(x) + (x.cara === 'EXCLUDE' && Number(x.tagihan) && punya('BP', 'ADMIN') ? ' <button class="btn mini" data-rh="' + h(x.id) + '">' + (Number(x.realisasi) ? 'Ubah realisasi' : 'Tetapkan realisasi') + '</button>' : '') + '</div>'; }).join('') + '</div>';
 }
 function kepalaKegiatan(k) {
-  var kini = k.tahap === 'PERBAIKAN' ? 1 : k.tahap === 'CEKBAYAR' ? 2 : URUT.indexOf(k.tahap), sel = k.tahap === 'SELESAI', lewat = k.batas && k.batas < hariIni() && !sel;
+  var kini = k.tahap === 'PERBAIKAN' ? 1 : k.tahap === 'CEKBAYAR' ? 2 : k.tahap === 'TATA' ? 5 : URUT.indexOf(k.tahap), sel = k.tahap === 'SELESAI', lewat = k.batas && k.batas < hariIni() && !sel;
   return '<div class="kepala"><div><h1>' + h(k.judul) + '</h1><p>' + rentang(k.mulai, k.selesai) + ' · ' + h(k.tempat) + '</p></div></div>' +
     (k.catatan && k.tahap !== 'SELESAI' ? '<div class="kotak warn"><b>Catatan terakhir:</b> ' + h(k.catatan) + '</div>' : '') +
     (k.tumpang && k.tumpang.length ? '<div class="kotak err"><b>Perjalanan beririsan.</b> Uang harian/uang saku dan transpor hanya dapat diklaim pada salah satu kegiatan.<ul style="margin:6px 0 0;padding-left:20px">' + k.tumpang.map(function (t) { return '<li>' + h(t.nama) + ' juga tercatat di “' + h(t.judul) + '” (' + rentang(t.mulai, t.selesai, 1) + ')</li>'; }).join('') + '</ul></div>' : '') +
@@ -523,7 +522,7 @@ function halamanKegiatan(k, mode) {
   if ($('#bReal')) $('#bReal').onclick = function () { dlgRealisasi(k, ulang); };
   if ($('#bUbah')) $('#bUbah').onclick = function () { dlgUbah(k, b('ubah'), ulang); };
   if ($('#bPindah')) $('#bPindah').onclick = function () {
-    var w = buka('Pindahkan tahap', '<form class="isian">' + isian('Tahap tujuan', 'ke', { opsi: Object.keys(ALUR).filter(function (t) { return t !== 'CEKBAYAR'; }).map(function (t) { return [t, ALUR[t][0]]; }), wajib: 1, penuh: 1 }) + isian('Alasan', 'catatan', { panjang: 1, wajib: 1, penuh: 1, bantu: 'Tercatat di riwayat kegiatan.' }) + '<div class="penuh"><button class="btn pri">Pindahkan</button></div></form>');
+    var w = buka('Pindahkan tahap', '<form class="isian">' + isian('Tahap tujuan', 'ke', { opsi: Object.keys(ALUR).filter(function (t) { return LAMA.indexOf(t) < 0; }).map(function (t) { return [t, ALUR[t][0]]; }), wajib: 1, penuh: 1 }) + isian('Alasan', 'catatan', { panjang: 1, wajib: 1, penuh: 1, bantu: 'Tercatat di riwayat kegiatan.' }) + '<div class="penuh"><button class="btn pri">Pindahkan</button></div></form>');
     $('form', w).onsubmit = function (e) { e.preventDefault(); var a = ambil(this); a.id = k.id; kerja($('.pri', this), function () { return petugas('pindah', a); }).then(function () { dlg.close(); return muat().then(ulang); }).catch(diam); };
   };
 }
@@ -587,7 +586,7 @@ function tersaring() { var f = S.saring, q = f.q.toLowerCase(); return S.data.ba
 RUTE.kegiatan = function () {
   var f = S.saring, B = 25;
   isi.innerHTML = '<div class="kepala"><div><h1>Rekapitulasi kegiatan</h1><p id="jml"></p></div><div class="baris">' + pilihTahun() + '<button class="btn" id="csv">Unduh CSV</button></div></div><div class="panel"><div class="saring"><input id="q" type="search" placeholder="Cari kegiatan, PIC, PJ, output, atau tempat" aria-label="Cari" value="' + h(f.q) + '">' +
-    [['substansi', 'Semua substansi', S.data.ref.substansi], ['status', 'Semua status LPJ', [['TEPAT WAKTU', 'Tepat waktu'], ['TERLAMBAT', 'Terlambat'], ['BELUM DISAMPAIKAN', 'Belum disampaikan'], ['BELUM, LEWAT TENGGAT', 'Belum, lewat tenggat'], ['TANGGAL BELUM DICATAT', 'Tanggal terima kosong'], ['BATAL', 'Batal']]], ['tahap', 'Semua posisi', Object.keys(ALUR).filter(function (t) { return t !== 'CEKBAYAR'; }).map(function (t) { return [t, ALUR[t][0]]; })], ['sumber', 'Semua sumber dana', S.data.ref.sumber]].map(function (x) { return '<select data-s="' + x[0] + '" aria-label="' + x[1] + '">' + opsi(x[2], f[x[0]], x[1]) + '</select>'; }).join('') + '</div><div id="t"></div></div>';
+    [['substansi', 'Semua substansi', S.data.ref.substansi], ['status', 'Semua status LPJ', [['TEPAT WAKTU', 'Tepat waktu'], ['TERLAMBAT', 'Terlambat'], ['BELUM DISAMPAIKAN', 'Belum disampaikan'], ['BELUM, LEWAT TENGGAT', 'Belum, lewat tenggat'], ['TANGGAL BELUM DICATAT', 'Tanggal terima kosong'], ['BATAL', 'Batal']]], ['tahap', 'Semua posisi', Object.keys(ALUR).filter(function (t) { return LAMA.indexOf(t) < 0; }).map(function (t) { return [t, ALUR[t][0]]; })], ['sumber', 'Semua sumber dana', S.data.ref.sumber]].map(function (x) { return '<select data-s="' + x[0] + '" aria-label="' + x[1] + '">' + opsi(x[2], f[x[0]], x[1]) + '</select>'; }).join('') + '</div><div id="t"></div></div>';
   function g() {
     var d = tersaring(), n = Math.max(1, Math.ceil(d.length / B)); S.hal = Math.min(S.hal, n);
     $('#jml').textContent = d.length.toLocaleString('id-ID') + ' kegiatan · RAB ' + rp(jumlah(d, 'rab')) + ' · realisasi ' + rp(jumlah(d, 'realisasi') + jumlah(d, 'realHotel'));
@@ -647,7 +646,7 @@ RUTE.dashboard = function () {
   function kel(c) { var o = {}; d.forEach(function (k) { (o[k[c] || 'Belum ditentukan'] = o[k[c] || 'Belum ditentukan'] || []).push(k); }); return o; }
   function telatBatas(x) { return x.filter(function (k) { return k.batas && k.batas < ini && k.tahap !== 'SELESAI'; }).length; }
   var tepat = cacah(d, 'TEPAT WAKTU'), telat = cacah(d, 'TERLAMBAT'), lewat = telatBatas(d), pct = persen;
-  var S1 = kel('substansi'), T = kel('tahap'), P = kel('pj'), aktif = URUT.concat('PERBAIKAN', 'CEKBAYAR').filter(function (t) { return T[t]; }), mx = Math.max.apply(null, [1].concat(aktif.map(function (t) { return T[t].length; })));
+  var S1 = kel('substansi'), T = kel('tahap'), P = kel('pj'), aktif = URUT.concat('PERBAIKAN', LAMA).filter(function (t) { return T[t]; }), mx = Math.max.apply(null, [1].concat(aktif.map(function (t) { return T[t].length; })));
   var urutS = Object.keys(WARNA_SUB).filter(function (x) { return S1[x]; }).concat(Object.keys(S1).filter(function (x) { return !WARNA_SUB[x]; }));
   var bln = BLN.map(function (_, i) { var x = d.filter(function (k) { return +k.mulai.slice(5, 7) === i + 1; }); return { n: x.length, a: jumlah(x, 'rab'), b: jumlah(x, 'realisasi') }; }), puncak = Math.max.apply(null, [1].concat(bln.map(function (x) { return Math.max(x.a, x.b); })));
   var dasar = Math.pow(10, Math.floor(Math.log(puncak / 4) / Math.LN10)), langkah = [1, 2, 2.5, 5, 10].map(function (x) { return x * dasar; }).filter(function (x) { return x * 4 >= puncak; })[0] || puncak / 4, mb = langkah * Math.ceil(puncak / langkah), garis = []; for (var g = 0; g <= mb + 1; g += langkah) garis.push(g);
