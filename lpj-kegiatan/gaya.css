@@ -83,10 +83,14 @@ dialog{border:0;border-radius:22px;box-shadow:0 24px 60px rgba(3,15,40,.35);padd
 .cek{display:flex;flex-wrap:wrap;gap:8px 16px}.cek label{display:flex;gap:6px;align-items:center;font-size:14px}
 .tautan{list-style:none;margin:0;padding:0}.tautan li{border-top:1px solid #eef2f8}.tautan li:first-child{border:0}.tautan a{display:flex;justify-content:space-between;gap:12px;padding:13px 0;font-weight:600;text-decoration:none}.tautan a:hover{text-decoration:underline}
 .antre{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;color:var(--ink);margin-bottom:16px}
+.jh{min-width:130px}.jh .jalur{margin:7px 0 2px}.jalur-l{display:flex;gap:3px;font-size:12px;color:var(--muted);line-height:1.3}.jalur-l span{flex:1}.jalur-l .ya{color:var(--ink);font-weight:600}form.isian h3.penuh{padding-top:12px;border-top:1px solid var(--line)}
+#pesan[popover]{border:0;padding:0;margin:0;background:none;overflow:visible;inset:auto auto 20px 50%;width:auto;height:auto;max-width:none}
+dialog h2{overflow-wrap:anywhere;min-width:0}dialog header .btn,dialog h2+.btn{flex:none}@media (max-width:560px){.jalur-l{font-size:10.5px;gap:5px}}
 /* terbilang */
 .wuang{display:block;position:relative}.terb{display:block;font-size:13px;font-weight:600;color:var(--navy2);margin-top:5px;line-height:1.4}.terb:empty{display:none}
-.wuang input:focus+.terb{position:absolute;left:0;right:0;bottom:calc(100% + 10px);margin:0;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 10px 30px rgba(3,15,40,.3);z-index:6}
-.wuang input:focus+.terb:not(:empty)::after{content:"";position:absolute;left:22px;top:100%;border:7px solid transparent;border-top-color:var(--navy)}
+.wuang input:focus+.terb{visibility:hidden}.terb.pop{display:none}
+.wuang input:focus~.pop:not(:empty){display:block;position:absolute;left:0;right:0;bottom:calc(100% + 10px);margin:0;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 10px 30px rgba(3,15,40,.3);z-index:6}
+.wuang input:focus~.pop:not(:empty)::after{content:"";position:absolute;left:22px;top:100%;border:7px solid transparent;border-top-color:var(--navy)}
 .nominal{background:var(--soft);border-radius:14px;padding:16px 18px;margin:14px 0}.nominal b{display:block;font:800 28px/1.25 var(--hd);color:var(--indigo)}.nominal span{font-weight:600}
 /* tarikan POK */
 .tahun{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.tahun button{border:0;background:#fff;border-radius:14px;box-shadow:var(--sh);padding:9px 18px;text-align:left;cursor:pointer;min-width:150px}.tahun button:hover{background:var(--lembut)}.tahun b{display:block;font:800 17px/1.3 var(--hd);color:var(--indigo)}.tahun span{font-size:13px;color:var(--muted)}.tahun [aria-pressed=true]{background:var(--amber)}.tahun [aria-pressed=true] b,.tahun [aria-pressed=true] span{color:#3d2a00}
