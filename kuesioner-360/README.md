@@ -12,6 +12,7 @@ Staf / admin ──► bmnbelmawa.github.io/tu-belmawa/kuesioner-360/   (tampila
 
 - **Tanpa bilah Google** dan lebih cepat dibuka. Fitur sama persis dengan versi Apps Script: token, formulir, dashboard hasil staf, halaman admin (Pengaturan, Pegawai & Token).
 - **Petunjuk pengisian** bisa dibuka dari tombol di layar token, tombol **Petunjuk** di header, atau langsung lewat **https://bmnbelmawa.github.io/tu-belmawa/kuesioner-360/?petunjuk** (cocok untuk dibagikan saat sosialisasi).
+- **Kirim token via WhatsApp**: isi kolom **No. HP** di tab *Pegawai & Token* (boleh saat kuesioner dibuka; tombol *Simpan No. HP saja* tidak mengubah token). Tombol **Kirim WA** membuka `wa.me/<nomor>` berisi pesan token, tinggal tekan kirim. Nomor hanya dikirim ke halaman admin (perlu sandi), tidak pernah ke staf.
 - **Keamanan tetap di server.** Hanya `apiInfo`, `apiMasuk`, `apiKirim`, `apiAdmin`, dan `apiAdminAksi` yang dapat dipanggil. Token dan sandi admin diperiksa di Apps Script. Fungsi seperti `setupAwal` ditolak.
 - **Tidak ada data di repositori ini.** Nama pegawai, token, jawaban, dan sandi hanya ada di Google Sheet/Apps Script. Code.gs sengaja tidak disimpan di sini karena repositori ini publik.
 
