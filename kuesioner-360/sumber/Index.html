@@ -727,8 +727,9 @@ function renderAdmin() {
     kpi('green', 'check', 'Penilaian terkirim', totS + ' / ' + totT, `<span class="chip ok">${Math.round(pct)}%</span> dari seluruh tugas`, true) +
     kpi('blue', 'users', 'Staf selesai semua', selesai + ' / ' + p.length, 'penilai') +
     kpi('amber', 'clock', 'Belum mulai', belum, belum ? 'perlu diingatkan' : '<span class="chip ok">semua sudah mulai</span>') + '</div>';
-  h += p.length ? `<div class="card"><div class="hd"><h3>Progres per penilai</h3><span class="small muted">jumlah terkirim, bukan isi</span></div><div class="bd" style="padding:0;overflow:auto"><table class="t"><thead><tr><th>Nama</th><th>Jabatan</th><th style="width:32%">Progres</th><th>Status</th></tr></thead><tbody>` +
-    p.map(x => `<tr><td><b>${esc(x.nama)}</b></td><td class="small">${esc(x.jabatan)}</td><td><div class="bar"><span style="width:${x.tugas ? x.selesai / x.tugas * 100 : 0}%"></span></div><span class="small muted">${x.selesai} / ${x.tugas}</span></td><td><span class="chip ${x.status === 'Selesai' ? 'ok' : x.status === 'Sebagian' ? 'gold' : 'warn'}">${esc(x.status)}</span></td></tr>`).join('') + '</tbody></table></div></div>'
+  h += p.length ? `<div class="card"><div class="hd"><h3>Progres per penilai</h3><span class="small muted">jumlah terkirim, bukan isi</span></div><div class="bd" style="padding:0;overflow:auto"><table class="t"><thead><tr><th>Nama</th><th>Jabatan</th><th style="width:30%">Progres</th><th>Status</th><th></th></tr></thead><tbody>` +
+    p.map(x => `<tr><td><b>${esc(x.nama)}</b></td><td class="small">${esc(x.jabatan)}</td><td><div class="bar"><span style="width:${x.tugas ? x.selesai / x.tugas * 100 : 0}%"></span></div><span class="small muted">${x.selesai} / ${x.tugas}</span></td><td><span class="chip ${x.status === 'Selesai' ? 'ok' : x.status === 'Sebagian' ? 'gold' : 'warn'}">${esc(x.status)}</span></td><td style="text-align:right;white-space:nowrap">${x.status === 'Selesai' || ADM.status !== 'BUKA' ? '' : `<a class="btn sm wa" href="${esc(waLink(x, pesanIngat(x)))}" target="_blank" rel="noopener" title="${x.hp ? 'Kirim pengingat ke ' + esc(tampilHp(x.hp)) : 'No. HP belum diisi: pilih kontak di WhatsApp'}">${IKON_WA} Ingatkan</a>`}</td></tr>`).join('') + '</tbody></table></div>' +
+    (ADM.status === 'BUKA' && p.some(x => x.status !== 'Selesai') ? `<p class="hint" style="padding:10px 16px 14px;margin:0">Tombol <b>Ingatkan</b> membuka WhatsApp ke staf yang belum selesai dengan pesan pengingat (berisi sisa penilaian, tautan, dan tokennya).${p.some(x => x.status !== 'Selesai' && !x.hp) ? ' Staf tanpa No. HP: WhatsApp akan meminta Anda memilih kontak; isi nomornya di tab <b>Pegawai &amp; Token</b>.' : ''}</p>` : '') + '</div>'
     : '<div class="card"><div class="bd"><div class="notice warn">Token penilai belum dibuat. Buka tab <b>Pegawai &amp; Token</b> untuk membuatnya.</div></div></div>';
   $('a-progres').innerHTML = h;
 
@@ -893,7 +894,15 @@ function normHpJs(v) {
   return d;
 }
 function tampilHp(hp) { const d = normHpJs(hp); return d.indexOf('62') === 0 ? '0' + d.slice(2) : d; }
-function waLink(x) { const d = normHpJs(x.hp); return 'https://wa.me/' + (d.length >= 10 ? d : '') + '?text=' + encodeURIComponent(pesanToken(x)); }
+function waLink(x, teks) { const d = normHpJs(x.hp); return 'https://wa.me/' + (d.length >= 10 ? d : '') + '?text=' + encodeURIComponent(teks || pesanToken(x)); }
+function pesanIngat(x) {
+  const sisa = Math.max(0, x.tugas - x.selesai);
+  return `Yth. ${x.nama},\n\nMengingatkan pengisian Kuesioner Penilaian 360° Subbag TU (${ADM.pengaturan.periode}). ` +
+    (x.selesai ? `Bapak/Ibu sudah mengisi ${x.selesai} dari ${x.tugas} penilaian; tersisa ${sisa} lagi.` : `Bapak/Ibu belum mulai mengisi (${x.tugas} penilaian).`) + '\n' +
+    (ADM.pengaturan.batas ? `Batas pengisian: ${ADM.pengaturan.batas}\n` : '') +
+    (ADM.url ? `\nTautan: ${ADM.url}\n` : '\n') + `Token pribadi: ${x.token}\n` +
+    `\nJawaban tetap anonim. Terima kasih atas partisipasinya.`;
+}
 const IKON_WA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3z"/></svg>';
 function simpanHp(btn) {
   const hp = {}, salah = [];
