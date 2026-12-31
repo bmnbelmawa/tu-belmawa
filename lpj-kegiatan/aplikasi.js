@@ -7,14 +7,15 @@ var isi = $('#isi'), dlg = $('#dlg');
 function h(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
 /* ---------- alur ---------- */
-var ALUR = { SUSUN: ['Penyusunan LPJ', 'PIC'], BPP: ['Verifikasi LPJ', 'BPP'], PERBAIKAN: ['Perbaikan dokumen LPJ', 'PIC'], OLAH: ['Pengolahan data pembayaran', 'STAF'], CEKBAYAR: ['Verifikasi data pembayaran', 'BPP'],
-  BP: ['Validasi dan persetujuan bayar BP', 'BP'], TRANSFER: ['Unggah bukti transfer', 'BPP'], BERKAS: ['Pemberkasan dan penatausahaan LPJ', 'STAF'], TATA: ['Penatausahaan dokumen LPJ', 'BPP'], SAH: ['Pengesahan dokumen LPJ', 'PPK'], SELESAI: ['Selesai', ''], BATAL: ['Dibatalkan', ''] };
-var URUT = ['SUSUN', 'BPP', 'OLAH', 'BP', 'TRANSFER', 'BERKAS', 'SAH'], LAMA = ['CEKBAYAR', 'TATA']; // LAMA: tahap yang sudah dihapus, masih dikenali untuk berkas dan riwayat lama
+var ALUR = { SUSUN: ['Penyusunan LPJ', 'PIC'], PERIKSA: ['Pemeriksaan kelengkapan LPJ', 'STAF'], PERBAIKAN: ['Perbaikan dokumen LPJ', 'PIC'], AJUKAN: ['Pengajuan pembayaran ke BP', 'BPP'],
+  BP: ['Pemeriksaan dan pembayaran oleh BP', 'BP'], BERKAS: ['Pemberkasan dokumen LPJ', 'STAF'], SAH: ['Pengesahan LPJ', 'PPK'], SELESAI: ['Selesai', ''], BATAL: ['Dibatalkan', ''],
+  BPP: ['Verifikasi LPJ', 'BPP'], OLAH: ['Pengolahan data pembayaran', 'STAF'], CEKBAYAR: ['Verifikasi data pembayaran', 'BPP'], TRANSFER: ['Unggah bukti transfer', 'BPP'], TATA: ['Penatausahaan dokumen LPJ', 'BPP'] };
+var URUT = ['SUSUN', 'PERIKSA', 'AJUKAN', 'BP', 'BERKAS', 'SAH'], LAMA = ['BPP', 'OLAH', 'CEKBAYAR', 'TRANSFER', 'TATA']; // LAMA: hanya untuk membaca riwayat sebelum alur 31 Desember 2026
 var DOKUMEN = ['Surat Undangan', 'Surat Tugas', 'Proposal Kegiatan', 'Notula (Laporan) Kegiatan', 'Daftar Hadir', 'SK Pembayaran Honorarium', 'Paparan Narasumber', 'Form Biodata Narasumber', 'Rincian Biaya Perjalanan Dinas / SPTJM', 'SPPD', 'Invoice Tiket (Jika Ada)', 'Invoice Hotel (Jika Ada)'];
-var PERAN = { ADMIN: 'Administrator', PENGUSUL: 'Pengusul', KPA: 'KPA / Pimpinan', PPK: 'PPK', BPP: 'BPP', BP: 'Bendahara Pengeluaran', STAF: 'Staf Keuangan', PIC: 'PIC Kegiatan', HOTEL: 'PIC Hotel' };
-var SETUJU = { BPP: 'LPJ sesuai, teruskan ke pembayaran', OLAH: 'Kirim data pembayaran ke BP', CEKBAYAR: 'Data benar, teruskan ke BP', BP: 'Tetapkan realisasi dan setujui pembayaran', TRANSFER: 'Simpan bukti transfer', BERKAS: 'Pemberkasan dan penatausahaan selesai', TATA: 'Penatausahaan selesai', SAH: 'Sahkan dokumen LPJ' };
-var BISA_KEMBALI = { BPP: 'PIC untuk diperbaiki', OLAH: 'tahap verifikasi LPJ', CEKBAYAR: 'pengolahan data', BP: 'BPP/Staf Keuangan' };
-function pemegang(t) { var p = ALUR[t][1]; return p === 'BPP' || p === 'STAF' ? 'BPP/Staf Keuangan' : PERAN[p] || ''; } // BPP setara dengan staf keuangan
+var PERAN = { ADMIN: 'Administrator', PENGUSUL: 'Pengusul', KPA: 'KPA / Pimpinan', PPK: 'PPK', BPP: 'BPP', BP: 'Bendahara Pengeluaran', STAF: 'Staf Keuangan (PUMK)', PIC: 'PIC Kegiatan', HOTEL: 'PIC Hotel' };
+var SETUJU = { PERIKSA: 'LPJ lengkap, serahkan ke BPP', AJUKAN: 'Ajukan pembayaran ke BP', BP: 'Simpan pembayaran', BERKAS: 'Pemberkasan selesai', SAH: 'Sahkan LPJ' };
+var BISA_KEMBALI = { PERIKSA: 'PIC untuk diperbaiki', AJUKAN: 'PUMK', BP: 'BPP' };
+function pemegang(t) { return PERAN[ALUR[t][1]] || ''; }
 
 /* ---------- keadaan ---------- */
 function gudang(k, v) { try { if (v === undefined) return sessionStorage.getItem('lpj_' + k) || ''; if (v) sessionStorage.setItem('lpj_' + k, v); else sessionStorage.removeItem('lpj_' + k); } catch (e) { ingat[k] = v; } return ingat[k] || ''; }
@@ -168,7 +169,7 @@ function punya() { var a = arguments; return !!S.aku && S.aku.peran.some(functio
 function menu() {
   var r = location.hash.split('/')[1] || '', m = [['', 'Beranda'], ['daftar', 'Register kegiatan'], ['lpj', 'Lengkapi LPJ'], ['hotel', 'Pesan hotel'], ['format', 'Format LPJ'], ['petunjuk', 'Petunjuk']];
   if (S.aku) {
-    var n = S.data ? S.data.baris.filter(function (k) { return k.antre; }).length : 0;
+    var n = S.data ? S.data.baris.filter(function (k) { return k.antre || k.tunjuk; }).length : 0;
     m = [['dashboard', 'Dashboard'], ['antrean', 'Antrean saya', n], ['kegiatan', 'Kegiatan']];
     if (punya('ADMIN', 'BP', 'KPA')) m.push(['realisasi', 'Realisasi']);
     var baruH = S.data && S.data.hotel && punya('HOTEL') ? S.data.hotel.filter(function (x) { return x.status === 'Menunggu'; }).length : 0;
@@ -226,8 +227,8 @@ RUTE[''] = function () {
     '<div class="depan"><div class="panel"><h2>Daftarkan kegiatan</h2><p class="redup" style="margin-top:4px">Setelah surat undangan atau surat tugas terbit dan pagu tersedia. Memerlukan akun pengusul.</p><div class="baris"><a class="btn pri" href="#/daftar">Register kegiatan</a><a class="btn" href="#/hotel">Pesan hotel</a><a class="btn" href="#/format">Format LPJ</a></div></div>' +
     '<div class="panel"><h2>Lengkapi atau pantau LPJ</h2><p class="redup" style="margin-top:4px">Untuk PIC. Masukkan kode registrasi yang diterima dari pengusul, tanpa perlu masuk.</p><form class="kodeform" id="fk"><input name="kode" aria-label="Kode registrasi" placeholder="Contoh: KG27-XXXXXXXX" autocomplete="off" required><button class="btn pri">Buka</button></form><p class="kecil redup" id="kontak" style="margin-top:14px"></p></div></div>' +
     '<section class="panel" style="margin-top:16px"><h2 style="margin-bottom:16px">Alur pertanggungjawaban</h2><ol class="alur">' +
-    [['PIC Kegiatan', 'Menyusun dan mengirim dokumen LPJ', 'H+3 hari kerja'], ['BPP/Staf Keuangan', 'Memverifikasi LPJ', '2 hari kerja; perbaikan PIC 1 hari'], ['BPP/Staf Keuangan', 'Mengolah data pembayaran', '2 hari kerja'],
-     ['Bendahara Pengeluaran', 'Menetapkan realisasi, membebankan ke GUP/TUP/LS, dan menyetujui pembayaran', '1 hari kerja'], ['BPP/Staf Keuangan', 'Bukti transfer, lalu pemberkasan dan penatausahaan', ''], ['PPK', 'Mengesahkan dokumen LPJ', '']]
+    [['Pengusul', 'Mendaftarkan kegiatan', ''], ['Bendahara Pengeluaran', 'Menunjuk staf keuangan sebagai PUMK', ''], ['Pengusul/PIC', 'Menyusun dan mengunggah LPJ', 'H+3 hari kerja'], ['PUMK', 'Memeriksa kelengkapan LPJ', '2 hari kerja; perbaikan PIC 1 hari'],
+     ['BPP', 'Mengajukan pembayaran ke BP', '2 hari kerja'], ['Bendahara Pengeluaran', 'Memeriksa, membayar, dan mengunggah bukti pembayaran', '1 hari kerja'], ['Staf Keuangan', 'Memberkaskan dokumen', ''], ['PPK', 'Mengesahkan LPJ', '']]
       .map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span>' + (x[2] ? '<span class="sla">' + x[2] + '</span>' : '') + '</li>'; }).join('') + '</ol></section>';
   $('#fk').onsubmit = function (e) { e.preventDefault(); S.kode = this.kode.value.trim().toUpperCase(); gudang('kode', S.kode); location.hash = '#/lpj'; };
   info().then(function (i) { if ($('#kontak')) { $('#kontak').textContent = 'Narahubung: ' + i.kontak; $('#hr').textContent = i.hari; } }).catch(function (e) { if ($('#kontak')) $('#kontak').textContent = e.message; });
@@ -242,22 +243,19 @@ RUTE.format = function () {
 /* ---------- petunjuk penggunaan: diagram alur per peran ----------
  * Langkah: m mulai, a aksi peran ini (menu = [rute, nama]), l langkah peran lain, t keputusan (tidak = cabang), s selesai.
  * Ubah isi di sini bila ALUR di server berubah. */
-var LAINNYA = { BPP: 'BPP/Staf Keuangan', BP: 'Bendahara Pengeluaran', PPK: 'PPK', PIC: 'PIC Kegiatan', HOTEL: 'Petugas Hotel', PENGUSUL: 'Pengusul' };
+var LAINNYA = { BPP: 'BPP', STAF: 'PUMK / Staf Keuangan', BP: 'Bendahara Pengeluaran', PPK: 'PPK', PIC: 'PIC Kegiatan', HOTEL: 'Petugas Hotel', PENGUSUL: 'Pengusul' };
 var PETUNJUK = {
-  PENGUSUL: { nama: 'Pengusul', ket: 'Akun penanggung jawab (PJ) yang mendaftarkan kegiatan dan memesan hotel.', langkah: [
+  PENGUSUL: { nama: 'Pengusul', ket: 'Akun penanggung jawab (PJ) atau PIC substansi yang mengajukan kegiatan dan LPJ-nya.', langkah: [
     ['m', 'Surat undangan atau surat tugas terbit dan pagu tersedia'],
-    ['a', 'Masuk dengan akun PJ', 'Ganti sandi saat pertama kali masuk.'],
-    ['a', 'Register kegiatan', 'Pilih output sesuai kewenangan, isi PIC dan kontaknya, periksa terbilang jumlah RAB, lalu unggah RAB yang sudah ditandatangani.', ['daftar', 'Register kegiatan']],
+    ['a', 'Ajukan kegiatan', 'Pilih output sesuai kewenangan, isi PIC dan kontaknya, periksa terbilang jumlah RAB, lalu unggah RAB yang sudah ditandatangani.', ['daftar', 'Register kegiatan']],
     ['a', 'Teruskan kode registrasi ke PIC', 'Kode muncul setelah kegiatan terdaftar dan dikirim ke email PIC bila emailnya diisi. Kode hanya untuk PIC.'],
-    ['t', 'Perlu hotel?', 'Ya', ['Tidak', 'Langsung ke pelaksanaan dan LPJ.', '', '', 1]],
-    ['a', 'Pesan hotel untuk kegiatan itu', 'Pilih kegiatannya agar nama, tanggal, dan RO/KRO terisi. Jangan mendaftarkan hotel sebagai kegiatan sendiri.', ['hotel', 'Pesan hotel']],
-    ['l', 'HOTEL', 'Memesan hotel dan mencatat tagihan', 'Kemajuannya terlihat di menu Akomodasi.'],
-    ['a', 'Kirim surat final dan presensi hotel', 'Setelah kegiatan, satu kali untuk setiap pesanan.', ['hotel', 'Pesan hotel']],
-    ['a', 'Lengkapi dan kirim LPJ', 'Dikerjakan PIC dengan kode registrasi, atau oleh akun PJ dari halaman kegiatan.', ['kegiatan', 'Kegiatan'], 'H+{hari} hari kerja'],
-    ['l', 'BPP', 'Memverifikasi LPJ', '', '2 hari kerja'],
-    ['t', 'LPJ sesuai?', 'Ya', ['Tidak', 'Perbaiki sesuai catatan dan kirim ulang.', '1 hari kerja', 'Kembali ke verifikasi LPJ']],
+    ['l', 'BP', 'Menunjuk staf keuangan sebagai PUMK', 'BP dan BPP menerima pemberitahuan kegiatan baru. Nama PUMK tampil di halaman kegiatan.'],
+    ['t', 'Perlu hotel?', 'Tidak', ['Ya', 'Pesan lewat menu Pesan hotel dan pilih kegiatannya. Jangan mendaftarkan hotel sebagai kegiatan sendiri.', '', '', 1]],
+    ['a', 'Susun dan unggah LPJ', 'Dikerjakan PIC dengan kode registrasi, atau oleh akun PJ dari halaman kegiatan.', ['kegiatan', 'Kegiatan'], 'H+{hari} hari kerja'],
+    ['l', 'STAF', 'Memeriksa kelengkapan LPJ', '', '2 hari kerja'],
+    ['t', 'LPJ lengkap?', 'Ya', ['Tidak', 'Perbaiki sesuai catatan PUMK dan kirim ulang.', '1 hari kerja', 'Kembali diperiksa PUMK']],
     ['s', 'Pantau pembayaran sampai LPJ disahkan', ['kegiatan', 'Kegiatan']]],
-    ingat: ['Satu output dipakai satu PJ. Bila perlu memakai output PJ lain di akhir periode, minta izin khusus kepada admin.', 'Kegiatan dan hotel yang terlihat hanya milik PJ Anda.'] },
+    ingat: ['Satu output dipakai satu PJ. Bila perlu memakai output PJ lain di akhir periode, minta izin khusus kepada admin.', 'Kegiatan dan hotel yang terlihat hanya milik PJ Anda.', 'LPJ dapat disusun walaupun PUMK belum ditunjuk.'] },
   PIC: { nama: 'PIC Kegiatan', ket: 'Pelaksana kegiatan yang menyusun LPJ dengan kode registrasi, tanpa perlu akun.', langkah: [
     ['m', 'Menerima kode registrasi dari pengusul'],
     ['a', 'Buka halaman LPJ', 'Masukkan kode registrasi di halaman depan.', ['lpj', 'Lengkapi LPJ']],
@@ -266,40 +264,49 @@ var PETUNJUK = {
     ['t', 'Ada peringatan perjalanan beririsan?', 'Tidak', ['Ya', 'Uang harian dan transpor hanya boleh diklaim pada salah satu kegiatan. Perbaiki datanya.', '', 'Kembali ke pelaksana dan biaya']],
     ['a', 'Cetak formulir yang diperlukan', 'Rincian biaya, SPTJM, dan daftar nominatif terisi otomatis. Unggah kembali setelah ditandatangani.'],
     ['a', 'Kirim LPJ', 'Dapat dikirim setelah kegiatan dilaksanakan.', null, 'H+{hari} hari kerja'],
-    ['l', 'BPP', 'Memverifikasi LPJ', '', '2 hari kerja'],
-    ['t', 'LPJ sesuai?', 'Ya', ['Tidak', 'Perbaiki sesuai catatan dan kirim ulang.', '1 hari kerja', 'Kembali ke verifikasi LPJ']],
-    ['s', 'Pembayaran ditransfer dan LPJ disahkan']],
-    ingat: ['Pengingat, permintaan perbaikan, dan kabar transfer dikirim ke email PIC bila emailnya diisi.', 'Jangan membagikan kode registrasi, karena siapa pun yang memegangnya dapat mengubah LPJ.'] },
-  BPP: { nama: 'BPP / Staf Keuangan', ket: 'BPP dan staf keuangan setara: memverifikasi LPJ, mengolah pembayaran, dan menatausahakan dokumen.', langkah: [
-    ['m', 'LPJ masuk ke antrean'],
-    ['a', 'Periksa 12 dokumen dan data pelaksana', 'Perhatikan alasan dokumen yang ditandai “Tidak ada” dan peringatan perjalanan beririsan.', ['antrean', 'Antrean saya'], '2 hari kerja'],
-    ['t', 'LPJ sesuai?', 'Ya', ['Tidak', 'Kembalikan ke PIC dengan catatan yang jelas.', 'Perbaikan 1 hari kerja', 'PIC mengirim ulang']],
-    ['a', 'Tetapkan akomodasi dan petugas pengolah', 'Include: hotel di dalam realisasi kegiatan. Exclude: hotel dibebankan sendiri oleh BP. Petugas boleh dikosongkan agar siapa pun dapat mengolah.'],
-    ['a', 'Olah data pembayaran', 'Periksa pelaksana dan biaya, lalu isi nilai realisasi yang diajukan. Bila melebihi RAB, tulis alasannya. Kirim langsung ke BP.', ['antrean', 'Antrean saya'], '2 hari kerja'],
-    ['l', 'BP', 'Menetapkan realisasi, beban, dan persetujuan bayar', '', '1 hari kerja'],
-    ['t', 'Disetujui BP?', 'Ya', ['Tidak', 'Perbaiki data pembayaran sesuai catatan BP.', '', 'Kembali ke olah data pembayaran']],
-    ['a', 'Unggah bukti transfer', 'Isi tanggal transfer. PIC menerima kabar lewat email bila emailnya diisi.', ['antrean', 'Antrean saya']],
-    ['a', 'Berkaskan dan tatausahakan dokumen LPJ', 'Susun dokumen lengkap, catat penatausahaannya, lalu tekan Pemberkasan dan penatausahaan selesai.', ['antrean', 'Antrean saya']],
+    ['l', 'STAF', 'Memeriksa kelengkapan LPJ', '', '2 hari kerja'],
+    ['t', 'LPJ lengkap?', 'Ya', ['Tidak', 'Perbaiki sesuai catatan PUMK dan kirim ulang.', '1 hari kerja', 'Kembali diperiksa PUMK']],
+    ['s', 'Pembayaran diproses BP dan LPJ disahkan PPK']],
+    ingat: ['Pengingat, permintaan perbaikan, dan kabar pembayaran dikirim ke email PIC bila emailnya diisi.', 'Jangan membagikan kode registrasi, karena siapa pun yang memegangnya dapat mengubah LPJ.'] },
+  BP: { nama: 'Bendahara Pengeluaran', ket: 'Menunjuk PUMK, memeriksa pengajuan BPP, memproses pembayaran, dan membebankannya pada GUP, TUP, atau LS.', langkah: [
+    ['m', 'Pemberitahuan kegiatan baru diterima'],
+    ['a', 'Tunjuk staf keuangan sebagai PUMK', 'Dapat dilakukan untuk beberapa kegiatan sekaligus. PUMK dapat diganti dari halaman kegiatan.', ['antrean', 'Antrean saya']],
+    ['l', 'STAF', 'Memeriksa kelengkapan LPJ', '', '2 hari kerja'],
+    ['l', 'BPP', 'Mengajukan pembayaran ke BP', '', '2 hari kerja'],
+    ['a', 'Periksa pengajuan pembayaran', 'Bandingkan nilainya dengan RAB, rincian pelaksana, dan biaya hotel.', ['antrean', 'Antrean saya'], '1 hari kerja'],
+    ['t', 'Pengajuan benar?', 'Ya', ['Tidak', 'Kembalikan ke BPP dengan catatan.', '', 'BPP mengajukan ulang']],
+    ['a', 'Proses pembayaran dan unggah buktinya', 'Tetapkan nilai realisasi, pilih beban GUP, TUP, atau LS sampai nomornya, isi tanggal, dan unggah bukti pembayaran. Bila melebihi RAB, tulis alasannya.'],
+    ['t', 'Ada hotel exclude?', 'Tidak', ['Ya', 'Tetapkan realisasi dan beban hotel di menu Realisasi setelah tagihannya diisi petugas hotel.', '', '', 1]],
+    ['s', 'Berkas diteruskan ke staf keuangan untuk diberkaskan']],
+    ingat: ['Realisasi LPJ yang sudah selesai masih dapat dimutakhirkan di menu Realisasi.', 'Setiap perubahan nilai, beban, dan PUMK tercatat di riwayat.', 'Peran BP tidak dapat digabung dengan BPP atau Staf Keuangan dalam satu akun.', 'Nomor GUP, TUP, atau LS baru ditambahkan oleh admin.'] },
+  BPP: { nama: 'BPP', ket: 'Menerima LPJ yang lengkap dari PUMK dan mengajukan pembayarannya ke BP, sesuai kewenangan substansinya.', langkah: [
+    ['m', 'Pemberitahuan kegiatan baru di substansi Anda diterima'],
+    ['a', 'Pantau kegiatan baru', 'Daftarnya ada di bawah antrean, beserta nama PUMK-nya.', ['antrean', 'Antrean saya']],
+    ['l', 'STAF', 'Memeriksa kelengkapan LPJ dan menyerahkannya ke BPP', '', '2 hari kerja'],
+    ['a', 'Periksa LPJ dan biayanya', 'Cocokkan rincian pelaksana dengan RAB.', ['antrean', 'Antrean saya'], '2 hari kerja'],
+    ['t', 'Dapat diajukan?', 'Ya', ['Tidak', 'Kembalikan ke PUMK dengan catatan.', '', 'PUMK memeriksa ulang']],
+    ['a', 'Tetapkan akomodasi dan nilai yang diajukan', 'Include: hotel di dalam nilai kegiatan. Exclude: hotel dibebankan sendiri oleh BP. Bila melebihi RAB, tulis alasannya.'],
+    ['a', 'Ajukan pembayaran ke BP', 'Bila BP menolak, berkas kembali ke antrean Anda beserta catatannya.'],
+    ['s', 'BP memproses pembayaran']],
+    ingat: ['Nilai realisasi akhir dan beban GUP/TUP/LS ditetapkan BP.', 'Kewenangan substansi diatur admin di Pengaturan. Bila belum diatur, semua substansi terlihat.', 'Tanggal terima, akomodasi, dan keterangan dapat diperbaiki dari halaman kegiatan.'] },
+  STAF: { nama: 'PUMK / Staf Keuangan', ket: 'Staf keuangan yang ditunjuk BP sebagai PUMK untuk memeriksa kelengkapan LPJ dan memberkaskan dokumen.', langkah: [
+    ['m', 'Ditunjuk BP sebagai PUMK'],
+    ['l', 'PIC', 'Menyusun dan mengirim LPJ', '', 'H+{hari} hari kerja'],
+    ['a', 'Periksa 12 dokumen dan data pelaksana', 'Perhatikan alasan dokumen yang ditandai “Tidak ada” dan peringatan perjalanan beririsan. Data pelaksana dapat Anda perbaiki.', ['antrean', 'Antrean saya'], '2 hari kerja'],
+    ['t', 'LPJ lengkap?', 'Ya', ['Tidak', 'Kembalikan ke PIC dengan catatan yang jelas.', 'Perbaikan 1 hari kerja', 'PIC mengirim ulang']],
+    ['a', 'Serahkan LPJ ke BPP'],
+    ['l', 'BPP', 'Mengajukan pembayaran ke BP', '', '2 hari kerja'],
+    ['l', 'BP', 'Memproses pembayaran dan mengunggah buktinya', '', '1 hari kerja'],
+    ['a', 'Berkaskan dokumen', 'Susun dokumen lengkap, lalu tekan Pemberkasan selesai.', ['antrean', 'Antrean saya']],
     ['s', 'Berkas diteruskan ke PPK untuk disahkan']],
-    ingat: ['Tidak ada pemeriksaan ulang antara BPP dan staf keuangan. Pemeriksa berikutnya adalah BP.', 'Nilai realisasi akhir dan beban GUP/TUP/LS hanya ditetapkan BP.', 'Bila petugas pengolah ditentukan, pengolahan dan pemberkasan hanya masuk ke antrean orang itu.', 'Tanggal terima, akomodasi, dan keterangan dapat diperbaiki dari halaman kegiatan.'] },
-  BP: { nama: 'Bendahara Pengeluaran', ket: 'Memeriksa hasil kerja BPP/Staf Keuangan, menetapkan realisasi, dan membebankannya pada GUP, TUP, atau LS.', langkah: [
-    ['m', 'Data pembayaran dari BPP/Staf Keuangan masuk ke antrean'],
-    ['a', 'Periksa nilai yang diajukan', 'Bandingkan dengan RAB, rincian pelaksana, dan biaya hotel.', ['antrean', 'Antrean saya'], '1 hari kerja'],
-    ['t', 'Data benar?', 'Ya', ['Tidak', 'Kembalikan ke BPP/Staf Keuangan dengan catatan.', '', 'Data pembayaran diolah ulang']],
-    ['a', 'Tetapkan nilai realisasi', 'Bila melebihi RAB, tulis alasannya.'],
-    ['a', 'Pilih beban GUP, TUP, atau LS', 'Pilih sampai nomornya, misalnya GUP2 atau TUP10.2.'],
-    ['a', 'Setujui pembayaran', 'Berkas berpindah ke BPP/Staf Keuangan untuk unggah bukti transfer.'],
-    ['t', 'Ada hotel exclude?', 'Ya', ['Tidak', 'Tidak ada tindakan lagi untuk kegiatan ini.', '', '', 1]],
-    ['a', 'Tetapkan realisasi dan beban hotel', 'Hotel tampil sebagai baris sendiri setelah tagihannya diisi petugas hotel.', ['realisasi', 'Realisasi']],
-    ['s', 'Pantau rekap per nomor GUP, TUP, dan LS', ['realisasi', 'Realisasi']]],
-    ingat: ['Peran BP terpisah dari BPP dan staf keuangan, dan tidak dapat digabung dalam satu akun.', 'Realisasi LPJ yang sudah selesai masih dapat dimutakhirkan di menu Realisasi, termasuk beberapa kegiatan sekaligus.', 'Setiap perubahan nilai dan beban tercatat di riwayat.', 'Nomor GUP, TUP, atau LS baru ditambahkan oleh admin.'] },
-  PPK: { nama: 'PPK', ket: 'Mengesahkan dokumen LPJ yang sudah dibayar dan ditatausahakan.', langkah: [
-    ['m', 'Dokumen LPJ yang sudah ditatausahakan masuk ke antrean'],
-    ['a', 'Periksa dokumen LPJ', 'Buka kegiatan untuk melihat dokumen, realisasi, bukti transfer, dan riwayat verifikasinya.', ['antrean', 'Antrean saya']],
-    ['t', 'Dokumen sesuai?', 'Ya', ['Tidak', 'Sampaikan kepada BPP/Staf Keuangan. Admin memindahkan berkas ke tahap yang perlu diperbaiki.', '', 'Kembali ke antrean setelah diperbaiki']],
-    ['a', 'Sahkan dokumen LPJ', '', ['antrean', 'Antrean saya']],
+    ingat: ['Antrean hanya berisi kegiatan yang PUMK-nya Anda.', 'Bila berhalangan, minta BP mengganti PUMK dari halaman kegiatan.'] },
+  PPK: { nama: 'PPK', ket: 'Mengesahkan LPJ yang sudah dibayar dan diberkaskan.', langkah: [
+    ['m', 'LPJ yang sudah diberkaskan masuk ke antrean'],
+    ['a', 'Periksa LPJ', 'Buka kegiatan untuk melihat dokumen, realisasi, bukti pembayaran, dan riwayat pemeriksaannya.', ['antrean', 'Antrean saya']],
+    ['t', 'LPJ sesuai?', 'Ya', ['Tidak', 'Sampaikan kepada BP atau BPP. Admin memindahkan berkas ke tahap yang perlu diperbaiki.', '', 'Kembali ke antrean setelah diperbaiki']],
+    ['a', 'Sahkan LPJ', '', ['antrean', 'Antrean saya']],
     ['s', 'LPJ selesai']],
-    ingat: ['LPJ sudah diverifikasi BPP/Staf Keuangan dan BP. PPK mengesahkan di tahap akhir.', 'Menu Perjalanan beririsan menampilkan orang yang tercatat di dua kegiatan pada tanggal yang sama.'] },
+    ingat: ['LPJ sudah diperiksa PUMK, BPP, dan BP. PPK mengesahkan di tahap akhir.', 'Menu Perjalanan beririsan menampilkan orang yang tercatat di dua kegiatan pada tanggal yang sama.'] },
   HOTEL: { nama: 'Petugas Hotel', ket: 'Memesan hotel serta mencatat tagihan dan pembayarannya.', langkah: [
     ['m', 'Pesanan baru dari pengusul masuk'],
     ['a', 'Periksa pesanan', 'Cek tanggal, jumlah kamar, paket, dan surat undangan.', ['akomodasi', 'Akomodasi']],
@@ -324,12 +331,12 @@ var PETUNJUK = {
     ['m', 'Awal tahun anggaran atau ada perubahan POK'],
     ['a', 'Tarik POK', 'Unggah FA Detail di dashboard realisasi anggaran dahulu, lalu tarik per tahun anggaran.', ['pok', 'Tarikan POK']],
     ['a', 'Tetapkan penanggung jawab tiap sub komponen', 'Pengusul hanya dapat memilih output yang sudah ditetapkan untuknya.', ['pok', 'Tarikan POK']],
-    ['a', 'Siapkan akun', 'Akun pengusul per PJ, petugas hotel, BPP, BP, PPK, dan staf keuangan.', ['atur', 'Pengaturan']],
+    ['a', 'Siapkan akun', 'Akun pengusul per PJ, BP, BPP beserta kewenangan substansinya, staf keuangan, PPK, dan petugas hotel. Isi emailnya agar pemberitahuan sampai.', ['atur', 'Pengaturan']],
     ['a', 'Lengkapi pilihan formulir', 'Tambahkan nomor GUP, TUP, atau LS baru sebelum dipakai BP.', ['atur', 'Pengaturan']],
     ['t', 'Ada data atau tahap yang keliru?', 'Tidak', ['Ya', 'Buka kegiatannya, lalu pakai Perbaiki data atau Pindahkan tahap dengan alasan.', '', 'Tercatat di riwayat']],
     ['t', 'PJ perlu memakai output PJ lain?', 'Tidak', ['Ya', 'Beri izin khusus dengan alasan dan tanggal berakhir di Tarikan POK.', '', 'Berlaku sampai tanggalnya']],
     ['s', 'Pantau berkas yang lewat batas', ['dashboard', 'Dashboard']]],
-    ingat: ['Sandi akun baru hanya ditampilkan sekali saat dibuat. Sampaikan langsung kepada pemiliknya.', 'Admin tidak menggantikan verifikasi BPP/Staf Keuangan dan BP.'] }
+    ingat: ['Sandi akun baru hanya ditampilkan sekali saat dibuat. Sampaikan langsung kepada pemiliknya.', 'Admin tidak menggantikan pemeriksaan PUMK, BPP, dan BP.'] }
 };
 function gambarAlur(P) {
   var n = 0;
@@ -347,38 +354,38 @@ function gambarAlur(P) {
 function bolehRute(r) { return { daftar: ['PENGUSUL', 'ADMIN'], hotel: ['PENGUSUL', 'ADMIN'], realisasi: ['ADMIN', 'BP', 'KPA'], atur: ['ADMIN'], akomodasi: ['ADMIN', 'KPA', 'BP', 'BPP', 'HOTEL', 'STAF', 'PENGUSUL'] }[r] ? punya.apply(null, { daftar: ['PENGUSUL', 'ADMIN'], hotel: ['PENGUSUL', 'ADMIN'], realisasi: ['ADMIN', 'BP', 'KPA'], atur: ['ADMIN'], akomodasi: ['ADMIN', 'KPA', 'BP', 'BPP', 'HOTEL', 'STAF', 'PENGUSUL'] }[r]) : awal() !== '#/akomodasi'; }
 /** Diagram jalur (swimlane) seluruh alur. Kotak: [kolom, jalur, baris teks, batas waktu, putus-putus]. */
 function gambarJalur(tautan) {
-  var J = [['PENGUSUL', 'Pengusul / PIC'], ['BPP', 'BPP / Staf Keuangan'], ['BP', 'Bendahara Pengeluaran'], ['PPK', 'PPK'], ['HOTEL', 'Petugas Hotel']], K0 = 128, LK = 124, TJ = 96, B = 104, T = 54, o = '';
-  var N = [[0, 0, ['Register', 'kegiatan']], [1, 0, ['Pesan hotel', '(bila perlu)'], '', 1], [2, 0, ['Susun dan', 'kirim LPJ'], 'H+{hari} hk'], [3, 1, ['Verifikasi', 'LPJ'], '2 hk'], [3, 0, ['Perbaikan', 'dokumen'], '1 hk', 2], [4, 1, ['Olah data', 'pembayaran'], '2 hk'], [5, 2, ['Realisasi dan', 'beban'], '1 hk'], [6, 1, ['Unggah bukti', 'transfer']], [7, 1, ['Pemberkasan,', 'penatausahaan']], [8, 3, ['Pengesahan', 'LPJ']], [2, 4, ['Pesan, catat', 'tagihan'], '', 1]];
-  var x = function (k) { return K0 + k * LK + 6; }, y = function (j) { return j * TJ + 16; }, cx = function (k) { return x(k) + B / 2; }, cy = function (j) { return y(j) + T / 2; }, W = K0 + 9 * LK - 2, H = J.length * TJ, c0 = tautan ? '' : 'c'; // id penanda di cetakan harus berbeda dari yang di layar
+  var J = [['PENGUSUL', 'Pengusul / PIC'], ['BP', 'Bendahara Pengeluaran'], ['BPP', 'BPP'], ['STAF', 'PUMK / Staf Keuangan'], ['PPK', 'PPK'], ['HOTEL', 'Petugas Hotel']], K0 = 128, LK = 139, TJ = 92, B = 114, T = 54, o = '';
+  var N = [[0, 0, ['Mengajukan', 'kegiatan']], [1, 0, ['Pesan hotel', '(bila perlu)'], '', 1], [1, 1, ['Menunjuk', 'PUMK']], [2, 0, ['Menyusun dan', 'unggah LPJ'], 'H+{hari} hk'], [3, 3, ['Memeriksa', 'kelengkapan'], '2 hk'], [3, 0, ['Perbaikan', 'dokumen'], '1 hk', 2], [4, 2, ['Mengajukan', 'pembayaran'], '2 hk'], [5, 1, ['Membayar dan', 'unggah bukti'], '1 hk'], [6, 3, ['Memberkaskan', 'dokumen']], [7, 4, ['Mengesahkan', 'LPJ']], [2, 5, ['Pesan, catat', 'tagihan'], '', 1]];
+  var x = function (k) { return K0 + k * LK + 6; }, y = function (j) { return j * TJ + 16; }, cx = function (k) { return x(k) + B / 2; }, cy = function (j) { return y(j) + T / 2; }, W = K0 + 8 * LK - 4, H = J.length * TJ, c0 = tautan ? '' : 'c'; // id penanda di cetakan harus berbeda dari yang di layar
   J.forEach(function (q, j) {
-    var t = '<rect x="0" y="' + j * TJ + '" width="' + W + '" height="' + TJ + '" fill="' + (j % 2 ? '#fff' : '#f5f9ff') + '"/><rect x="0" y="' + j * TJ + '" width="' + (K0 - 8) + '" height="' + TJ + '" fill="#e4edfb"/><text x="12" y="' + (cy(j) + (q[1].length > 15 ? -3 : 5)) + '" class="jl">' + (q[1].length > 15 ? q[1].replace(/^(BPP \/|Bendahara) (.*)$/, '$1<tspan x="12" dy="17">$2</tspan>') : q[1]) + '</text>';
+    var t = '<rect x="0" y="' + j * TJ + '" width="' + W + '" height="' + TJ + '" fill="' + (j % 2 ? '#fff' : '#f5f9ff') + '"/><rect x="0" y="' + j * TJ + '" width="' + (K0 - 8) + '" height="' + TJ + '" fill="#e4edfb"/><text x="12" y="' + (cy(j) + (q[1].length > 15 ? -3 : 5)) + '" class="jl">' + (q[1].length > 15 ? q[1].replace(/^(PUMK \/|Bendahara) (.*)$/, '$1<tspan x="12" dy="17">$2</tspan>') : q[1]) + '</text>';
     o += tautan && (S.aku || !j) ? '<a href="#/petunjuk/' + q[0] + '" aria-label="Petunjuk ' + q[1] + '">' + t + '</a>' : t;
   });
   function g(d, c) { o += '<path d="' + d + '" class="' + (c || 'g') + '" marker-end="url(#' + (c === 'gk' ? 'pk' : 'pg') + (tautan ? '' : 'c') + ')"/>'; }
   // turun atau naik satu kolom ke kanan: keluar dari sisi kanan, masuk dari atas/bawah
   function naik(a, ja, b, jb) { g('M' + (x(a) + B) + ' ' + cy(ja) + 'H' + cx(b) + 'V' + (jb > ja ? y(jb) - 3 : y(jb) + T + 3)); }
-  g('M' + (x(0) + B) + ' ' + cy(0) + 'H' + (x(1) - 3)); g('M' + (x(1) + B) + ' ' + cy(0) + 'H' + (x(2) - 3));
-  g('M' + (cx(2)) + ' ' + (y(0) + T) + 'V' + cy(1) + 'H' + (x(3) - 3));
-  g('M' + (cx(3) - 14) + ' ' + y(1) + 'V' + (y(0) + T + 3), 'gk'); g('M' + (cx(3) + 14) + ' ' + (y(0) + T) + 'V' + (y(1) - 3), 'gk');
-  [3, 6].forEach(function (k) { g('M' + (x(k) + B) + ' ' + cy(1) + 'H' + (x(k + 1) - 3)); });
-  naik(4, 1, 5, 2); naik(5, 2, 6, 1); naik(7, 1, 8, 3);
-  g('M' + x(5) + ' ' + cy(2) + 'H' + cx(4) + 'V' + (y(1) + T + 3), 'gk');
-  g('M' + cx(1) + ' ' + (y(0) + T) + 'V' + cy(4) + 'H' + (x(2) - 3), 'gp'); g('M' + (x(2) + B) + ' ' + cy(4) + 'H' + cx(5) + 'V' + (y(2) + T + 3), 'gp');
+  g('M' + (x(0) + B) + ' ' + cy(0) + 'H' + (x(1) - 3), 'gp');
+  g('M' + cx(0) + ' ' + (y(0) + T) + 'V' + cy(1) + 'H' + (x(1) - 3)); // pemberitahuan ke BP
+  g('M' + (x(1) + B) + ' ' + cy(1) + 'H' + (cx(2) - 22) + 'V' + (y(0) + T + 3));
+  g('M' + (cx(2) + 22) + ' ' + (y(0) + T) + 'V' + cy(3) + 'H' + (x(3) - 3));
+  g('M' + (cx(3) - 14) + ' ' + y(3) + 'V' + (y(0) + T + 3), 'gk'); g('M' + (cx(3) + 10) + ' ' + (y(0) + T) + 'V' + (y(3) - 3), 'gk');
+  naik(3, 3, 4, 2); naik(4, 2, 5, 1); naik(5, 1, 6, 3); naik(6, 3, 7, 4);
+  g('M' + x(4) + ' ' + cy(2) + 'H' + (cx(3) + 36) + 'V' + (y(3) - 3), 'gk'); g('M' + x(5) + ' ' + cy(1) + 'H' + cx(4) + 'V' + (y(2) - 3), 'gk');
+  g('M' + (x(1) + B) + ' ' + cy(0) + 'h12V' + cy(5) + 'H' + (x(2) - 3), 'gp'); g('M' + (x(2) + B) + ' ' + cy(5) + 'H' + (cx(5) + 28) + 'V' + (y(1) + T + 3), 'gp');
   N.forEach(function (n) {
     var k = n[4], X = x(n[0]), Y = y(n[1]);
-    o += '<rect x="' + X + '" y="' + Y + '" width="' + B + '" height="' + T + '" rx="11" class="' + (k === 2 ? 'nk' : k ? 'np' : n[0] === 8 ? 'ns' : 'n') + '"/>' + n[2].map(function (t, i) { return '<text x="' + (X + B / 2) + '" y="' + (Y + (n[3] ? 17 : 24) + i * 14) + '" class="nt' + (n[0] === 8 ? ' pt' : '') + '">' + t + '</text>'; }).join('') + (n[3] ? '<text x="' + (X + B / 2) + '" y="' + (Y + 47) + '" class="nw">' + n[3].replace('{hari}', '<tspan class="hr">3</tspan>') + '</text>' : '');
+    o += '<rect x="' + X + '" y="' + Y + '" width="' + B + '" height="' + T + '" rx="11" class="' + (k === 2 ? 'nk' : k ? 'np' : n[0] === 7 ? 'ns' : 'n') + '"/>' + n[2].map(function (t, i) { return '<text x="' + (X + B / 2) + '" y="' + (Y + (n[3] ? 17 : 24) + i * 14) + '" class="nt' + (n[0] === 7 ? ' pt' : '') + '">' + t + '</text>'; }).join('') + (n[3] ? '<text x="' + (X + B / 2) + '" y="' + (Y + 47) + '" class="nw">' + n[3].replace('{hari}', '<tspan class="hr">3</tspan>') + '</text>' : '');
   });
-  return '<svg class="jalurs" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Alur LPJ dari register kegiatan oleh pengusul, verifikasi dan pengolahan oleh BPP atau staf keuangan, penetapan BP, sampai pengesahan PPK"><defs><marker id="pg' + c0 + '" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5d6b85"/></marker><marker id="pk' + c0 + '" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c9352f"/></marker></defs>' + o + '</svg>';
+  return '<svg class="jalurs" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Alur LPJ dari register kegiatan oleh pengusul, penunjukan PUMK oleh BP, pemeriksaan PUMK, pengajuan BPP, pembayaran BP, pemberkasan, sampai pengesahan PPK"><defs><marker id="pg' + c0 + '" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5d6b85"/></marker><marker id="pk' + c0 + '" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c9352f"/></marker></defs>' + o + '</svg>';
 }
 RUTE.petunjuk = function (p) {
-  var urut = S.aku ? ['PENGUSUL', 'PIC', 'BPP', 'BP', 'PPK', 'HOTEL', 'KPA', 'ADMIN'] : ['PENGUSUL', 'PIC'], sendiri = S.aku ? urut.filter(function (r) { return S.aku.peran.indexOf(r) >= 0 || r === 'BPP' && punya('STAF'); }) : [];
-  if (p === 'STAF') p = 'BPP';
+  var urut = S.aku ? ['PENGUSUL', 'PIC', 'BP', 'BPP', 'STAF', 'PPK', 'HOTEL', 'KPA', 'ADMIN'] : ['PENGUSUL', 'PIC'], sendiri = S.aku ? urut.filter(function (r) { return S.aku.peran.indexOf(r) >= 0; }) : [];
   if (p !== 'semua' && urut.indexOf(p) < 0) p = sendiri.length && sendiri[0] !== 'ADMIN' ? sendiri[0] : 'semua';
   var P = PETUNJUK[p], tab = [['semua', 'Alur lengkap']].concat(urut.map(function (r) { return [r, PETUNJUK[r].nama]; }));
   isi.innerHTML = '<div class="kepala"><div><h1>Petunjuk penggunaan</h1><p>' + (P ? h(P.ket) : 'Perjalanan LPJ dari pendaftaran sampai pengesahan. Pilih peran untuk melihat langkahnya.') + '</p></div><div class="baris"><button class="btn" id="cP">Cetak</button></div></div>' +
     '<div class="panel"><nav class="ptab" aria-label="Pilih peran">' + tab.map(function (t) { return '<a href="#/petunjuk/' + t[0] + '"' + (t[0] === p ? ' class="on" aria-current="true"' : '') + '>' + h(t[1]) + (sendiri.indexOf(t[0]) >= 0 ? '<small>peran Anda</small>' : '') + '</a>'; }).join('') + '</nav>' +
     (P ? '<div class="pl">' + gambarAlur(P) + '<aside><h3>Yang perlu diingat</h3><ul>' + P.ingat.map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul><h3>Arti bentuk</h3><ul class="pa"><li><i class="k1"></i>Langkah Anda</li><li><i class="k2"></i>Langkah peran lain</li><li><i class="k3"></i>Keputusan</li><li><i class="k4"></i>Perlu perbaikan atau tindakan</li></ul></aside></div>'
-      : '<div class="gulir">' + gambarJalur(true) + '</div><ul class="pa datar"><li><i class="g1"></i>Alur utama</li><li><i class="g2"></i>Dikembalikan untuk diperbaiki</li><li><i class="g3"></i>Hotel, bila ada</li><li>hk = hari kerja</li></ul><p class="redup kecil" style="margin-top:10px">BPP dan staf keuangan setara, jadi langkah di jalurnya dapat dikerjakan salah satunya. BP berperan terpisah sebagai pemeriksa berikutnya. Setiap perpindahan tercatat di riwayat kegiatan.</p>') + '</div>';
+      : '<div class="gulir">' + gambarJalur(true) + '</div><ul class="pa datar"><li><i class="g1"></i>Alur utama</li><li><i class="g2"></i>Dikembalikan untuk diperbaiki</li><li><i class="g3"></i>Hotel, bila ada</li><li>hk = hari kerja</li></ul><p class="redup kecil" style="margin-top:10px">BP dan BPP menerima pemberitahuan saat kegiatan didaftarkan. LPJ dapat disusun sambil menunggu penunjukan PUMK. Setiap perpindahan tercatat di riwayat kegiatan.</p>') + '</div>';
   var on = $('.ptab .on'); if (on && on.parentNode.scrollWidth > on.parentNode.clientWidth) on.parentNode.scrollLeft = on.offsetLeft - 20;
   var hari = function (w) { if (S.info) $$('.hr', w).forEach(function (e) { e.textContent = S.info.hari; }); };
   info().then(function () { hari(isi); }).catch(diam);
@@ -436,7 +443,7 @@ RUTE.lpj = function () {
 function pisah(k) { var ada = {}; return (k.hotel || []).reduce(function (s, x) { if (x.cara === 'EXCLUDE') return s + (Number(x.realisasi) || 0); if (x.cara !== 'TERCATAT' || ada[x.idTercatat]) return s; ada[x.idTercatat] = 1; return s + (Number(x.nilaiTercatat) || 0); }, 0); }
 function termasuk(k) { return (k.hotel || []).reduce(function (s, x) { return s + (x.cara === 'INCLUDE' ? Number(x.tagihan) || 0 : 0); }, 0); }
 function sebutCara(x) {
-  return x.cara === 'INCLUDE' ? '<span class="tag">Termasuk realisasi kegiatan</span>' : x.cara === 'TERCATAT' ? '<span class="tag ok">Tercatat di kegiatan ' + h(x.idTercatat) + '</span>' : x.cara === 'EXCLUDE' ? (Number(x.realisasi) ? '<span class="tag ok">Dibebankan ke ' + h(x.sumberDana) + '</span>' : Number(x.tagihan) ? '<span class="tag warn">Menunggu penetapan BP</span>' : '<span class="tag">Menunggu tagihan</span>') : '<span class="tag warn">Include/exclude belum ditetapkan</span>';
+  return x.cara === 'INCLUDE' ? '<span class="tag">Termasuk realisasi kegiatan</span>' : x.cara === 'TERCATAT' ? '<span class="tag ok">Tercatat di kegiatan ' + h(x.idTercatat) + '</span>' : x.cara === 'EXCLUDE' ? (Number(x.realisasi) ? '<span class="tag ok">Dibebankan ke ' + h(x.sumberDana) + '</span>' : Number(x.tagihan) ? '<span class="tag warn">Menunggu penetapan BP</span>' : '<span class="tag">Menunggu tagihan</span>') : '<span class="tag warn">Include/exclude belum ditetapkan BPP</span>';
 }
 function hotelBeban(x) { return { id: x.id, hotel: 1, no: x.no, judul: 'Hotel ' + String(x.hotel).replace(/^hotel\s+/i, ''), rab: x.tagihan, realisasi: x.realisasi, sumberDana: rapiBeban(x.sumberDana), asliBeban: x.sumberDana }; }
 function rapiBeban(s) { var t = String(s || '').replace(/\s+/g, '').replace(',', '.').toUpperCase(); return !s || S.data.ref.sumber.indexOf(t) < 0 ? s || '' : t; }
@@ -447,7 +454,7 @@ function panelHotelKeg(k) {
     return '<div class="hk"><b>' + h(x.hotel) + '</b><small class="redup">' + rentang(x.mulai, x.selesai, 1) + ' · ' + h(x.kamar) + '</small><div class="baris"><span>Tagihan <b>' + (Number(x.tagihan) ? rp(x.tagihan) : 'belum ada') + '</b></span>' + (x.cara === 'EXCLUDE' && Number(x.realisasi) ? '<span>Realisasi <b>' + rp(x.realisasi) + '</b></span>' : '') + '</div>' + sebutCara(x) + (x.cara === 'EXCLUDE' && Number(x.tagihan) && punya('BP', 'ADMIN') ? ' <button class="btn mini" data-rh="' + h(x.id) + '">' + (Number(x.realisasi) ? 'Ubah realisasi' : 'Tetapkan realisasi') + '</button>' : '') + '</div>'; }).join('') + '</div>';
 }
 function kepalaKegiatan(k) {
-  var kini = k.tahap === 'PERBAIKAN' ? 1 : k.tahap === 'CEKBAYAR' ? 2 : k.tahap === 'TATA' ? 5 : URUT.indexOf(k.tahap), sel = k.tahap === 'SELESAI', lewat = k.batas && k.batas < hariIni() && !sel;
+  var kini = k.tahap === 'PERBAIKAN' ? 1 : URUT.indexOf(k.tahap), sel = k.tahap === 'SELESAI', lewat = k.batas && k.batas < hariIni() && !sel;
   return '<div class="kepala"><div><h1>' + h(k.judul) + '</h1><p>' + rentang(k.mulai, k.selesai) + ' · ' + h(k.tempat) + '</p></div></div>' +
     (k.catatan && k.tahap !== 'SELESAI' ? '<div class="kotak warn"><b>Catatan terakhir:</b> ' + h(k.catatan) + '</div>' : '') +
     (k.tumpang && k.tumpang.length ? '<div class="kotak err"><b>Perjalanan beririsan.</b> Uang harian/uang saku dan transpor hanya dapat diklaim pada salah satu kegiatan.<ul style="margin:6px 0 0;padding-left:20px">' + k.tumpang.map(function (t) { return '<li>' + h(t.nama) + ' juga tercatat di “' + h(t.judul) + '” (' + rentang(t.mulai, t.selesai, 1) + ')</li>'; }).join('') + '</ul></div>' : '') +
@@ -460,11 +467,11 @@ function halamanKegiatan(k, mode) {
   var nav = NAV, ulang = function () { if (nav !== NAV) return; return (mode === 'pic' ? panggil('lihat', { kode: S.kode }) : petugas('detail', { id: k.id })).then(function (n) { if (nav === NAV) { halamanKegiatan(n, mode); window.scrollTo(0, 0); } }); };
   isi.innerHTML = (mode === 'pic' ? '<p style="margin-bottom:10px"><button class="btn mini" id="lain">Buka kode lain</button></p>' : '<p style="margin-bottom:10px"><button class="btn mini" onclick="history.back()">Kembali</button></p>') + kepalaKegiatan(k) +
     '<div class="dua"><div>' + (b('putus') ? '<div class="panel" id="pPutus"></div>' : '') + '<div class="panel" id="pDok"></div><div class="panel" id="pPel"></div></div><div><div class="panel"><h3>Data kegiatan</h3><dl class="data">' +
-    [['Nomor', k.no + ' / TA ' + k.tahun], k.kode ? ['Kode registrasi', k.kode] : null, ['Substansi', k.substansi], ['Pengusul', k.pj], k.pjNama ? ['Penanggung jawab', k.pjNama] : null, ['PIC', k.pic], ['Kontak PIC', null, kontakHtml(k.kontakPic)], ['Output', k.output], ['RAB', rp(k.rab)], ['Realisasi', k.realisasi ? rp(k.realisasi) + (Number(k.rab) ? ' (' + Math.round(k.realisasi / k.rab * 100) + '%)' : '') : '–'], ['Tenggat LPJ', tgl(k.tenggat)], ['Diterima BPP', tgl(k.terima)], ['Dibebankan pada', k.sumberDana || '–'], pisah(k) ? ['Hotel terpisah', rp(pisah(k))] : null, pisah(k) ? ['Total biaya kegiatan', rp(pisah(k) + (Number(k.realisasi) || 0))] : null, ['Akomodasi', { INCLUDE: 'Termasuk (include)', EXCLUDE: 'Tidak termasuk (exclude)' }[k.akomodasi] || '–'], ['Petugas pengolah', k.staf || '–'], ['Tanggal transfer', tgl(k.tglBayar)], k.ketPic ? ['Keterangan PIC', k.ketPic] : null, k.ketBpp ? ['Keterangan BPP', k.ketBpp] : null].filter(Boolean).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + (x[2] || h(x[1])) + '</dd>'; }).join('') +
-    '<dt>File RAB</dt><dd id="dRab"></dd><dt>Bukti transfer</dt><dd id="dTrf"></dd></dl>' + (b('realisasi') && !b('putus') ? '<div class="baris" style="margin-top:14px"><button class="btn mini" id="bReal">Mutakhirkan realisasi</button></div>' : '') + (b('ubah') || b('ubahBpp') ? '<div class="baris" style="margin-top:14px"><button class="btn mini" id="bUbah">Perbaiki data</button>' + (b('pindah') ? '<button class="btn mini" id="bPindah">Pindahkan tahap</button>' : '') + '</div>' : '') + '</div>' +
+    [['Nomor', k.no + ' / TA ' + k.tahun], k.kode ? ['Kode registrasi', k.kode] : null, ['Substansi', k.substansi], ['Pengusul', k.pj], k.pjNama ? ['Penanggung jawab', k.pjNama] : null, ['PIC', k.pic], ['Kontak PIC', null, kontakHtml(k.kontakPic)], ['Output', k.output], ['RAB', rp(k.rab)], ['Realisasi', k.realisasi ? rp(k.realisasi) + (Number(k.rab) ? ' (' + Math.round(k.realisasi / k.rab * 100) + '%)' : '') : '–'], ['Tenggat LPJ', tgl(k.tenggat)], ['LPJ diterima', tgl(k.terima)], ['Dibebankan pada', k.sumberDana || '–'], pisah(k) ? ['Hotel terpisah', rp(pisah(k))] : null, pisah(k) ? ['Total biaya kegiatan', rp(pisah(k) + (Number(k.realisasi) || 0))] : null, ['Akomodasi', { INCLUDE: 'Termasuk (include)', EXCLUDE: 'Tidak termasuk (exclude)' }[k.akomodasi] || '–'], ['PUMK', null, h(k.staf || 'Belum ditunjuk') + (b('tunjuk') ? ' <button class="btn mini" id="bTunjuk">' + (k.staf ? 'Ganti' : 'Tunjuk') + '</button>' : '')], ['Tanggal pembayaran', tgl(k.tglBayar)], k.ketPic ? ['Keterangan PIC', k.ketPic] : null, k.ketBpp ? ['Keterangan BPP', k.ketBpp] : null].filter(Boolean).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + (x[2] || h(x[1])) + '</dd>'; }).join('') +
+    '<dt>File RAB</dt><dd id="dRab"></dd><dt>Bukti pembayaran</dt><dd id="dTrf"></dd></dl>' + (b('realisasi') && !b('putus') ? '<div class="baris" style="margin-top:14px"><button class="btn mini" id="bReal">Mutakhirkan realisasi</button></div>' : '') + (b('ubah') || b('ubahBpp') ? '<div class="baris" style="margin-top:14px"><button class="btn mini" id="bUbah">Perbaiki data</button>' + (b('pindah') ? '<button class="btn mini" id="bPindah">Pindahkan tahap</button>' : '') + '</div>' : '') + '</div>' +
     panelHotelKeg(k) +
     '<div class="panel"><h3>Cetak</h3><div class="baris"><button class="btn mini" id="cV">Lembar verifikasi</button><button class="btn mini" id="cR">Rincian biaya dan SPTJM</button><button class="btn mini" id="cN">Daftar nominatif</button></div></div>' +
-    '<div class="panel"><h3>Riwayat</h3>' + (k.riwayat.length ? '<ul class="log">' + k.riwayat.slice().reverse().map(function (r) { return '<li><b>' + h({ daftar: 'Kegiatan didaftarkan', setuju: (ALUR[r.dari] || [r.dari])[0] + ': selesai', kembali: (ALUR[r.dari] || [r.dari])[0] + ': dikembalikan', ubah: 'Data diperbaiki', realisasi: 'Realisasi dimutakhirkan', pindah: 'Dipindahkan ke ' + (ALUR[r.ke] || [r.ke])[0] }[r.putusan] || r.putusan) + '</b>' + (r.catatan && r.putusan !== 'ubah' ? '<div>' + h(r.catatan) + '</div>' : '') + '<small>' + h(r.oleh) + ' · ' + tgl(r.waktu.slice(0, 10), 1) + ' ' + h(r.waktu.slice(11)) + '</small></li>'; }).join('') + '</ul>' : '<p class="redup kecil">Data hasil impor Rekap 2026, belum ada riwayat di aplikasi.</p>') + '</div></div></div>';
+    '<div class="panel"><h3>Riwayat</h3>' + (k.riwayat.length ? '<ul class="log">' + k.riwayat.slice().reverse().map(function (r) { return '<li><b>' + h({ daftar: 'Kegiatan didaftarkan', setuju: (ALUR[r.dari] || [r.dari])[0] + ': selesai', kembali: (ALUR[r.dari] || [r.dari])[0] + ': dikembalikan', ubah: 'Data diperbaiki', realisasi: 'Realisasi dimutakhirkan', tunjuk: 'PUMK ditunjuk', pindah: 'Dipindahkan ke ' + (ALUR[r.ke] || [r.ke])[0] }[r.putusan] || r.putusan) + '</b>' + (r.catatan && r.putusan !== 'ubah' ? '<div>' + h(r.catatan) + '</div>' : '') + '<small>' + h(r.oleh) + ' · ' + tgl(r.waktu.slice(0, 10), 1) + ' ' + h(r.waktu.slice(11)) + '</small></li>'; }).join('') + '</ul>' : '<p class="redup kecil">Data hasil impor Rekap 2026, belum ada riwayat di aplikasi.</p>') + '</div></div></div>';
   kotakFile($('#dRab'), k.fileRab, auth, { baca: 1 }); kotakFile($('#dTrf'), k.fileTransfer, auth, { baca: 1 });
   if ($('#lain')) $('#lain').onclick = function () { S.kode = ''; gudang('kode', ''); RUTE.lpj(); };
   $('#cV').onclick = function () { cetak(cVerifikasi(k)); };
@@ -519,6 +526,7 @@ function halamanKegiatan(k, mode) {
   }
   if (b('putus')) panelPutus(k, auth, ulang);
   $$('[data-rh]').forEach(function (t) { t.onclick = function () { var x = k.hotel.filter(function (q) { return q.id === t.dataset.rh; })[0]; dlgRealisasi(hotelBeban(x), ulang); }; });
+  if ($('#bTunjuk')) $('#bTunjuk').onclick = function () { dlgTunjuk(k, ulang); };
   if ($('#bReal')) $('#bReal').onclick = function () { dlgRealisasi(k, ulang); };
   if ($('#bUbah')) $('#bUbah').onclick = function () { dlgUbah(k, b('ubah'), ulang); };
   if ($('#bPindah')) $('#bPindah').onclick = function () {
@@ -541,13 +549,12 @@ function infoHotel(k) { var t = termasuk(k), l = pisah(k); return (t ? ' Harus s
 function panelPutus(k, auth, ulang) {
   var t = k.tahap, p = $('#pPutus'), tot = k.pelaksana.reduce(function (s, x) { return s + ['tiket', 'darat', 'harian', 'inap', 'honor'].reduce(function (a, c) { return a + Number(x[c]); }, 0); }, 0), R = S.data.ref, tf;
   p.style.borderTop = '4px solid var(--gold)';
-  p.innerHTML = '<h2>Tindakan Anda: ' + h(ALUR[t][0]) + '</h2><form class="isian">' +
-    (t === 'BPP' ? isian('Akomodasi', 'akomodasi', { opsi: [['INCLUDE', 'Termasuk (include)'], ['EXCLUDE', 'Tidak termasuk (exclude)']], v: k.akomodasi, wajib: k.hotel && k.hotel.length, kosong: k.hotel && k.hotel.length ? 'Pilih' : 'Tidak ada akomodasi', bantu: k.hotel && k.hotel.length ? k.hotel.length + ' pesanan hotel tertaut. Termasuk berarti biayanya di dalam realisasi kegiatan; tidak termasuk berarti dibebankan sendiri oleh BP.' : '' }) + isian('Petugas pengolah pembayaran', 'staf', { opsi: R.staf, v: k.staf, kosong: 'Semua BPP/Staf Keuangan' }) : '') +
-    (t === 'OLAH' ? isian('Nilai realisasi yang diajukan (Rp)', 'realisasi', { uang: 1, wajib: 1, v: k.realisasi || tot || '', bantu: 'RAB ' + rp(k.rab) + '. Total biaya pelaksana ' + rp(tot) + '.' + infoHotel(k) + ' Nilai akhirnya ditetapkan BP.' }) : '') +
-    (t === 'BP' ? isian('Nilai realisasi (Rp)', 'realisasi', { uang: 1, wajib: 1, v: k.realisasi || tot || '', bantu: 'RAB ' + rp(k.rab) + '. Total biaya pelaksana ' + rp(tot) + '.' + infoHotel(k) }) + isianBeban(k.sumberDana, true) : '') +
-    (t === 'TRANSFER' ? isian('Tanggal transfer', 'tglBayar', { tipe: 'date', wajib: 1, v: hariIni() }) + '<div><label class="f"><span class="wajib">Bukti transfer</span></label><div id="fT"></div></div>' : '') +
+  p.innerHTML = '<h2>Tindakan Anda: ' + h(ALUR[t][0]) + '</h2>' + (t === 'PERIKSA' ? '<p class="redup kecil" style="margin-bottom:12px">Periksa ' + DOKUMEN.length + ' dokumen dan data pelaksana di bawah. Data pelaksana masih dapat Anda perbaiki.</p>' : '') + '<form class="isian">' +
+    (t === 'AJUKAN' ? isian('Akomodasi', 'akomodasi', { opsi: [['INCLUDE', 'Termasuk (include)'], ['EXCLUDE', 'Tidak termasuk (exclude)']], v: k.akomodasi, wajib: k.hotel && k.hotel.length, kosong: k.hotel && k.hotel.length ? 'Pilih' : 'Tidak ada akomodasi', bantu: k.hotel && k.hotel.length ? k.hotel.length + ' pesanan hotel tertaut. Termasuk berarti biayanya di dalam realisasi kegiatan; tidak termasuk berarti dibebankan sendiri oleh BP.' : '' }) : '') +
+    (t === 'AJUKAN' ? isian('Nilai pembayaran yang diajukan (Rp)', 'realisasi', { uang: 1, wajib: 1, v: k.realisasi || tot || '', bantu: 'RAB ' + rp(k.rab) + '. Total biaya pelaksana ' + rp(tot) + '.' + infoHotel(k) + ' Nilai akhirnya ditetapkan BP.' }) : '') +
+    (t === 'BP' ? isian('Nilai realisasi (Rp)', 'realisasi', { uang: 1, wajib: 1, v: k.realisasi || tot || '', bantu: 'RAB ' + rp(k.rab) + '. Total biaya pelaksana ' + rp(tot) + '.' + infoHotel(k) }) + isianBeban(k.sumberDana, true) + isian('Tanggal pembayaran', 'tglBayar', { tipe: 'date', wajib: 1, v: k.tglBayar || hariIni() }) + '<div><label class="f"><span class="wajib">Bukti pembayaran</span></label><div id="fT"></div></div>' : '') +
     isian('Catatan', 'catatan', { panjang: 1, penuh: 1, bantu: BISA_KEMBALI[t] ? 'Wajib diisi bila berkas dikembalikan.' : '' }) + '<div class="penuh baris"><button class="btn emas">' + h(SETUJU[t]) + '</button>' + (BISA_KEMBALI[t] ? '<button type="button" class="btn bahaya" id="bTidak">Kembalikan ke ' + h(BISA_KEMBALI[t]) + '</button>' : '') + '</div></form>';
-  if (t === 'TRANSFER') tf = kotakFile($('#fT'), k.fileTransfer, function () { return { token: S.token }; }, { terima: '.pdf,.jpg,.jpeg,.png', auth: auth });
+  if (t === 'BP') tf = kotakFile($('#fT'), k.fileTransfer, function () { return { token: S.token }; }, { terima: '.pdf,.jpg,.jpeg,.png', auth: auth });
   function kirim(btn, putusan) {
     var a = ambil($('form', p)); a.id = k.id; a.tahap = t; a.putusan = putusan;
     kerja(btn, function () { return Promise.resolve().then(function () { if (tf) a.fileTransfer = tf.nilai(); return petugas('putus', a); }); }).then(function (r) { pesan(putusan === 'setuju' ? 'Tersimpan. Berkas masuk tahap: ' + ALUR[r.tahap][0] + '.' : 'Berkas dikembalikan.'); return muat().then(ulang); }).catch(diam);
@@ -557,7 +564,7 @@ function panelPutus(k, auth, ulang) {
 }
 function dlgUbah(k, penuh, ulang) {
   var R = S.data.ref, w = buka('Perbaiki data', '<form class="isian">' + (penuh ? isian('Substansi', 'substansi', { opsi: R.substansi, v: k.substansi, wajib: 1 }) + isian('Pengusul', 'pj', { opsi: R.pj, v: k.pj, wajib: 1 }) + isian('PIC', 'pic', { opsi: R.pic, v: k.pic, wajib: 1 }) + isian('Kontak PIC', 'kontakPic', { tipe: 'tel', v: telp(k.kontakPic) }) + isian('Output', 'output', { opsi: R.output, v: k.output, wajib: 1 }) + isian('Nama kegiatan', 'judul', { v: k.judul, wajib: 1, penuh: 1 }) + isian('Tanggal mulai', 'mulai', { tipe: 'date', v: k.mulai, wajib: 1 }) + isian('Tanggal selesai', 'selesai', { tipe: 'date', v: k.selesai, wajib: 1 }) + isian('Tempat', 'tempat', { v: k.tempat, wajib: 1 }) + isian('RAB (Rp)', 'rab', { uang: 1, v: k.rab, wajib: 1 }) : '') +
-    isian('Tanggal diterima BPP', 'terima', { tipe: 'date', v: k.terima }) + (penuh ? isianBeban(k.sumberDana) : '') + isian('Akomodasi', 'akomodasi', { opsi: ['INCLUDE', 'EXCLUDE'], v: k.akomodasi, kosong: 'Tidak ada akomodasi' }) + (penuh ? isian('Realisasi (Rp)', 'realisasi', { uang: 1, v: k.realisasi }) : '') + isian('Keterangan BPP', 'ketBpp', { v: k.ketBpp, penuh: 1 }) + '<div class="penuh"><button class="btn pri">Simpan perbaikan</button></div></form>');
+    isian('Tanggal LPJ diterima', 'terima', { tipe: 'date', v: k.terima }) + (penuh ? isianBeban(k.sumberDana) : '') + isian('Akomodasi', 'akomodasi', { opsi: ['INCLUDE', 'EXCLUDE'], v: k.akomodasi, kosong: 'Tidak ada akomodasi' }) + (penuh ? isian('Realisasi (Rp)', 'realisasi', { uang: 1, v: k.realisasi }) : '') + isian('Keterangan BPP', 'ketBpp', { v: k.ketBpp, penuh: 1 }) + '<div class="penuh"><button class="btn pri">Simpan perbaikan</button></div></form>');
   $('form', w).onsubmit = function (e) { e.preventDefault(); var a = ambil(this); a.id = k.id; kerja($('.pri', this), function () { return petugas('ubah', a); }).then(function () { dlg.close(); S.data = null; pesan('Data diperbaiki.'); return muat().then(ulang); }).catch(diam); };
 }
 
@@ -577,10 +584,40 @@ function tabel(d, antre) {
   return '<div class="gulir"><table class="kartu"><thead><tr><th>No</th><th>Kegiatan</th><th>Tanggal</th><th class="angka">RAB</th><th class="angka">Realisasi</th><th>Penyampaian LPJ</th><th>Posisi berkas</th></tr></thead><tbody>' + d.map(function (k) { return '<tr class="klik" data-id="' + h(k.id) + '"><td class="redup">' + h(k.no) + '</td><td><button class="judul">' + h(k.judul) + '</button><small class="redup">' + h(k.output) + ' · ' + h(pjRingkas(k.pj)) + ' · PIC ' + h(k.pic) + '</small></td><td data-l="Tanggal" style="white-space:nowrap">' + rentang(k.mulai, k.selesai, 1) + '</td><td class="angka" data-l="RAB">' + rp(k.rab) + '</td><td class="angka" data-l="Realisasi">' + rp(k.realisasi) + (Number(k.realHotel) ? '<br><small class="redup">+ hotel ' + rp(k.realHotel) + '</small>' : '') + '</td><td>' + tagStatus(k.status) + '</td><td>' + tagTahap(k) + '</td></tr>'; }).join('') + '</tbody></table></div>';
 }
 function pasangBaris(w) { $$('tr.klik', w).forEach(function (r) { r.onclick = function () { location.hash = '#/detail/' + r.dataset.id; }; }); }
+/** BP menunjuk staf keuangan sebagai PUMK untuk satu atau beberapa kegiatan. */
+function opsiPumk(v) { return opsi(S.data.ref.staf, v, 'Pilih staf keuangan'); }
+function dlgTunjuk(k, ulang) {
+  var w = buka(k.staf ? 'Ganti PUMK' : 'Tunjuk PUMK', '<p><b>' + h(k.judul) + '</b></p>' + (S.data.ref.staf.length ? '<form class="isian" style="margin-top:12px"><label class="f penuh"><span class="wajib">Staf keuangan</span><select name="staf" required>' + opsiPumk(k.staf) + '</select></label><div class="penuh"><button class="btn emas">Simpan</button></div></form>' : '<div class="kotak warn" style="margin-top:12px">Belum ada akun Staf Keuangan. Minta admin membuatnya di Pengaturan.</div>'));
+  if ($('form', w)) $('form', w).onsubmit = function (e) { e.preventDefault(); var a = ambil(this); kerja($('.emas', this), function () { return petugas('tunjuk', { isi: [k.id], staf: a.staf }); }).then(function () { dlg.close(); pesan(a.staf + ' ditunjuk sebagai PUMK.'); return muat().then(ulang); }).catch(diam); };
+}
+function panelTunjuk() {
+  var d = S.data.baris.filter(function (k) { return k.tunjuk; }).sort(function (a, b) { return (a.tahap === 'SUSUN') - (b.tahap === 'SUSUN') || (a.mulai < b.mulai ? -1 : 1); }); if (!d.length) return;
+  var w = document.createElement('div'), ada = S.data.ref.staf.length; w.className = 'panel'; w.style.marginTop = '16px';
+  w.innerHTML = '<h2>Tunjuk PUMK</h2><p class="redup kecil" style="margin:4px 0 12px">' + d.length + ' kegiatan belum memiliki PUMK. LPJ baru dapat diperiksa setelah PUMK ditunjuk.</p>' + (ada ? '<div class="massal"><label><input type="checkbox" id="tS"> Pilih semua</label><span class="sp"></span><select id="tP" aria-label="Staf keuangan">' + opsiPumk('') + '</select><button class="btn emas" id="tB">Tunjuk yang dipilih</button></div>' : '<div class="kotak warn">Belum ada akun Staf Keuangan. Minta admin membuatnya di Pengaturan.</div>') +
+    '<div class="gulir"><table class="kartu real"><thead><tr>' + (ada ? '<th></th>' : '') + '<th>Kegiatan</th><th>Tanggal</th><th>Substansi</th><th>Posisi berkas</th></tr></thead><tbody>' + d.map(function (k) { return '<tr>' + (ada ? '<td><input type="checkbox" data-t="' + h(k.id) + '" aria-label="Pilih kegiatan nomor ' + h(k.no) + '"></td>' : '') + '<td><a class="jdl" href="#/detail/' + h(k.id) + '">' + h(k.judul) + '</a><small class="redup">No. ' + h(k.no) + ' · ' + h(k.output) + ' · PIC ' + h(k.pic) + (k.staf ? ' · semula ' + h(k.staf) : '') + '</small></td><td data-l="Tanggal" style="white-space:nowrap">' + rentang(k.mulai, k.selesai, 1) + '</td><td data-l="Substansi">' + h(kapital(k.substansi)) + '</td><td>' + tagTahap(k) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  isi.appendChild(w); if (!ada) return;
+  $('#tS', w).onchange = function () { var c = this.checked; $$('[data-t]', w).forEach(function (x) { x.checked = c; }); };
+  $('#tB', w).onclick = function () {
+    var id = $$('[data-t]:checked', w).map(function (x) { return x.dataset.t; }), st = $('#tP', w).value;
+    if (!id.length) return pesan('Centang kegiatan yang akan diberi PUMK.', true);
+    if (!st) return pesan('Pilih staf keuangannya.', true);
+    if (id.length > 200) return pesan('Tunjuk paling banyak 200 kegiatan sekaligus.', true);
+    kerja(this, function () { return petugas('tunjuk', { isi: id, staf: st }); }).then(function (r) { pesan(st + ' ditunjuk sebagai PUMK untuk ' + r.n + ' kegiatan.'); return muat().then(masih(RUTE.antrean)); }).catch(diam);
+  };
+}
+/** Pemberitahuan kegiatan baru untuk BPP sesuai substansinya, dan BP. */
+function kegiatanBaru() { var b = new Date(S.data.hariIni + 'T00:00:00Z'); b.setUTCDate(b.getUTCDate() - 14); b = b.toISOString().slice(0, 10); return punya('BPP', 'BP') ? S.data.baris.filter(function (k) { return k.asal === 'APLIKASI' && k.tahap !== 'BATAL' && String(k.dibuat).slice(0, 10) >= b; }).sort(function (x, y) { return x.dibuat < y.dibuat ? 1 : -1; }) : []; }
+function panelBaru() {
+  var d = kegiatanBaru(); if (!punya('BPP', 'BP')) return;
+  var w = document.createElement('div'); w.className = 'panel'; w.style.marginTop = '16px';
+  w.innerHTML = '<h2>Kegiatan baru didaftarkan</h2><p class="redup kecil" style="margin:4px 0 12px">Dalam 14 hari terakhir, sesuai kewenangan Anda.</p>' + (d.length ? '<div class="gulir"><table class="kartu real"><thead><tr><th>Didaftarkan</th><th>Kegiatan</th><th>Tanggal</th><th class="angka">RAB</th><th>PUMK</th></tr></thead><tbody>' + d.map(function (k) { return '<tr><td data-l="Didaftarkan" style="white-space:nowrap">' + tgl(String(k.dibuat).slice(0, 10), 1) + '</td><td><a class="jdl" href="#/detail/' + h(k.id) + '">' + h(k.judul) + '</a><small class="redup">' + h(kapital(k.substansi)) + ' · ' + h(pjRingkas(k.pj)) + ' · PIC ' + h(k.pic) + '</small></td><td data-l="Tanggal" style="white-space:nowrap">' + rentang(k.mulai, k.selesai, 1) + '</td><td class="angka" data-l="RAB">' + rp(k.rab) + '</td><td data-l="PUMK">' + (k.staf ? h(k.staf) : '<span class="tag warn">Belum ditunjuk</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="kosong">Belum ada kegiatan baru.</p>');
+  isi.appendChild(w);
+}
 RUTE.antrean = function () {
   var d = S.data.baris.filter(function (k) { return k.antre; }).sort(function (a, b) { return (a.batas || '9') < (b.batas || '9') ? -1 : 1; }), l = d.filter(function (k) { return k.batas && k.batas < S.data.hariIni; }).length;
-  isi.innerHTML = '<div class="kepala"><div><h1>Antrean saya</h1><p>' + (d.length ? d.length + ' berkas menunggu tindakan Anda' + (l ? ', ' + l + ' sudah lewat batas' : '') + '. Diurutkan dari batas terdekat.' : 'Semua berkas sudah Anda tangani.') + '</p></div>' + pilihTahun() + '</div><div class="panel" id="t">' + tabel(d, true) + '</div>';
-  pasangTahun(); pasangBaris(isi);
+  isi.innerHTML = '<div class="kepala"><div><h1>Antrean saya</h1><p>' + (d.length ? d.length + ' berkas menunggu tindakan Anda' + (l ? ', ' + l + ' sudah lewat batas' : '') + '. Diurutkan dari batas terdekat.' : 'Tidak ada berkas LPJ yang menunggu Anda.') + '</p></div>' + pilihTahun() + '</div><div class="panel" id="t">' + tabel(d, true) + '</div>';
+  pasangTahun(); pasangBaris(isi); panelTunjuk(); panelBaru();
+  if (!d.length && isi.querySelectorAll('.panel').length > 1) { $('#t').remove(); $('.panel').style.marginTop = 0; } // daftar kosong tidak menutupi yang perlu dikerjakan
 }; RUTE.antrean.petugas = 1;
 function tersaring() { var f = S.saring, q = f.q.toLowerCase(); return S.data.baris.filter(function (k) { return (!q || (k.judul + ' ' + k.pic + ' ' + k.pj + ' ' + k.output + ' ' + k.tempat + ' ' + k.no).toLowerCase().indexOf(q) >= 0) && (!f.substansi || k.substansi === f.substansi) && (!f.status || k.status === f.status) && (!f.tahap || k.tahap === f.tahap) && (!f.sumber || k.sumberDana === f.sumber); }); }
 RUTE.kegiatan = function () {
@@ -594,7 +631,7 @@ RUTE.kegiatan = function () {
     pasangBaris($('#t')); if ($('#hb')) { $('#hb').onclick = function () { S.hal--; g(); }; $('#hn').onclick = function () { S.hal++; g(); }; }
   }
   $('#q').oninput = function () { f.q = this.value; S.hal = 1; g(); }; $$('[data-s]').forEach(function (s) { s.onchange = function () { f[s.dataset.s] = s.value; S.hal = 1; g(); }; });
-  $('#csv').onclick = function () { unduhCsv('Rekap Kegiatan TA ' + S.data.tahun, [['No', 'no'], ['Substansi', 'substansi'], ['Pengusul', 'pj'], ['PIC', 'pic'], ['Output', 'output'], ['Judul', 'judul'], ['Mulai', 'mulai'], ['Selesai', 'selesai'], ['Tempat', 'tempat'], ['RAB', 'rab'], ['Diterima', 'terima'], ['Status', 'status'], ['Tenggat', 'tenggat'], ['Akomodasi', 'akomodasi'], ['Sumber dana', 'sumberDana'], ['Realisasi', 'realisasi'], ['Hotel terpisah', 'realHotel'], ['Posisi', 'tahap'], ['Tanggal transfer', 'tglBayar']], tersaring()); };
+  $('#csv').onclick = function () { unduhCsv('Rekap Kegiatan TA ' + S.data.tahun, [['No', 'no'], ['Substansi', 'substansi'], ['Pengusul', 'pj'], ['PIC', 'pic'], ['Output', 'output'], ['Judul', 'judul'], ['Mulai', 'mulai'], ['Selesai', 'selesai'], ['Tempat', 'tempat'], ['RAB', 'rab'], ['Diterima', 'terima'], ['Status', 'status'], ['Tenggat', 'tenggat'], ['Akomodasi', 'akomodasi'], ['Sumber dana', 'sumberDana'], ['Realisasi', 'realisasi'], ['Hotel terpisah', 'realHotel'], ['Posisi', 'tahap'], ['Tanggal pembayaran', 'tglBayar']], tersaring()); };
   pasangTahun(); g();
 }; RUTE.kegiatan.petugas = 1;
 function jumlah(d, c) { return d.reduce(function (s, k) { return s + Number(k[c] || 0); }, 0); }
@@ -646,12 +683,12 @@ RUTE.dashboard = function () {
   function kel(c) { var o = {}; d.forEach(function (k) { (o[k[c] || 'Belum ditentukan'] = o[k[c] || 'Belum ditentukan'] || []).push(k); }); return o; }
   function telatBatas(x) { return x.filter(function (k) { return k.batas && k.batas < ini && k.tahap !== 'SELESAI'; }).length; }
   var tepat = cacah(d, 'TEPAT WAKTU'), telat = cacah(d, 'TERLAMBAT'), lewat = telatBatas(d), pct = persen;
-  var S1 = kel('substansi'), T = kel('tahap'), P = kel('pj'), aktif = URUT.concat('PERBAIKAN', LAMA).filter(function (t) { return T[t]; }), mx = Math.max.apply(null, [1].concat(aktif.map(function (t) { return T[t].length; })));
+  var S1 = kel('substansi'), T = kel('tahap'), P = kel('pj'), aktif = URUT.concat('PERBAIKAN').filter(function (t) { return T[t]; }), mx = Math.max.apply(null, [1].concat(aktif.map(function (t) { return T[t].length; })));
   var urutS = Object.keys(WARNA_SUB).filter(function (x) { return S1[x]; }).concat(Object.keys(S1).filter(function (x) { return !WARNA_SUB[x]; }));
   var bln = BLN.map(function (_, i) { var x = d.filter(function (k) { return +k.mulai.slice(5, 7) === i + 1; }); return { n: x.length, a: jumlah(x, 'rab'), b: jumlah(x, 'realisasi') }; }), puncak = Math.max.apply(null, [1].concat(bln.map(function (x) { return Math.max(x.a, x.b); })));
   var dasar = Math.pow(10, Math.floor(Math.log(puncak / 4) / Math.LN10)), langkah = [1, 2, 2.5, 5, 10].map(function (x) { return x * dasar; }).filter(function (x) { return x * 4 >= puncak; })[0] || puncak / 4, mb = langkah * Math.ceil(puncak / langkah), garis = []; for (var g = 0; g <= mb + 1; g += langkah) garis.push(g);
-  var antre = S.data.baris.filter(function (k) { return k.antre; }).length, lama = d.filter(function (k) { return k.batas && k.batas < ini && k.tahap !== 'SELESAI'; }).sort(function (a, b) { return a.batas < b.batas ? -1 : 1; }).slice(0, 4);
-  isi.innerHTML = '<div class="kepala"><div><h1>Dashboard LPJ kegiatan</h1><p>Posisi per ' + tgl(ini) + ', sesuai kewenangan akun Anda.</p></div>' + pilihTahun() + '</div>' + (antre ? '<div class="kotak info antre"><span><b>' + antre + ' berkas</b> menunggu tindakan Anda.</span><a class="btn mini" href="#/antrean">Buka antrean</a></div>' : '') +
+  var antre = S.data.baris.filter(function (k) { return k.antre; }).length, nTunjuk = S.data.baris.filter(function (k) { return k.tunjuk; }).length, nBaru = kegiatanBaru().length, lama = d.filter(function (k) { return k.batas && k.batas < ini && k.tahap !== 'SELESAI'; }).sort(function (a, b) { return a.batas < b.batas ? -1 : 1; }).slice(0, 4);
+  isi.innerHTML = '<div class="kepala"><div><h1>Dashboard LPJ kegiatan</h1><p>Posisi per ' + tgl(ini) + ', sesuai kewenangan akun Anda.</p></div>' + pilihTahun() + '</div>' + (antre || nTunjuk || nBaru ? '<div class="kotak info antre"><span>' + [antre ? '<b>' + antre + ' berkas</b> menunggu tindakan Anda' : '', nTunjuk ? '<b>' + nTunjuk + ' kegiatan</b> belum memiliki PUMK' : '', nBaru ? '<b>' + nBaru + ' kegiatan baru</b> didaftarkan dalam 14 hari terakhir' : ''].filter(Boolean).join(', ') + '.</span><a class="btn mini" href="#/antrean">Buka antrean</a></div>' : '') +
     '<div class="ringkas dash"><div><b id="k1">' + d.length.toLocaleString('id-ID') + '</b><span>kegiatan terdaftar</span></div><div><b id="k2">' + pct(tepat, tepat + telat) + '</b><span>LPJ tepat waktu (' + tepat.toLocaleString('id-ID') + ' dari ' + (tepat + telat).toLocaleString('id-ID') + ')</span></div><div><b id="k3">' + singkat(real) + '</b><span>realisasi, ' + pct(real, rab) + ' dari RAB ' + singkat(rab) + '</span></div><div><b id="k4"' + (lewat ? ' style="color:var(--err)"' : '') + '>' + lewat + '</b><span>berkas lewat batas waktu</span></div></div>' +
     '<div class="tiga"><div class="panel anim"><h3>Ketepatan penyampaian LPJ</h3><div id="d1"></div><p class="bantu">Dari ' + (tepat + telat).toLocaleString('id-ID') + ' LPJ yang sudah diterima.' + (d.length - tepat - telat ? ' ' + (d.length - tepat - telat).toLocaleString('id-ID') + ' kegiatan belum menyampaikan atau tanpa tanggal terima.' : '') + '</p></div>' +
     '<div class="panel anim"><div class="baris" style="justify-content:space-between"><h3>Sebaran per substansi</h3><div class="ruas" role="group" aria-label="Ukuran">' + [['rab', 'RAB'], ['realisasi', 'Realisasi'], ['n', 'Kegiatan']].map(function (x, i) { return '<button type="button" data-u="' + x[0] + '" aria-pressed="' + !i + '">' + x[1] + '</button>'; }).join('') + '</div></div><div id="d2"></div></div>' +
@@ -812,7 +849,7 @@ RUTE.taut = function () {
     function hlm() { var d = saring(), j = Math.max(1, Math.ceil(d.length / 25)); hal = Math.min(hal, j); return { n: d.length, j: j, x: d.slice((hal - 1) * 25, hal * 25) }; }
     function g() {
       var p = hlm();
-      $('#t').innerHTML = p.n ? '<div class="gulir"><table class="kartu real"><thead><tr><th></th><th>Pesanan hotel</th><th class="angka">Tagihan</th><th>Kegiatan induk</th><th>Pencatatan biaya</th><th></th></tr></thead><tbody>' + p.x.map(function (u) { var k = KM[u.i], t = KM[u.t], x = u.x; return '<tr data-id="' + h(x.id) + '"><td><input type="checkbox" data-c aria-label="Pilih hotel nomor ' + h(x.no) + '"' + (u.pilih ? ' checked' : '') + (k || t ? '' : ' disabled') + '></td><td><b>' + h(x.kegiatan) + '</b><small class="redup">' + h(x.hotel) + ' · ' + rentang(x.mulai, x.selesai, 1) + ' · ' + h(x.output) + '</small></td><td class="angka" data-l="Tagihan">' + rp(x.tagihan) + '</td><td data-l="Kegiatan induk">' + (k ? h(k.judul) + '<small class="' + (k.output === x.output ? 'redup' : 'galat') + '">' + h(k.id) + ' · ' + rentang(k.mulai, k.selesai, 1) + ' · ' + h(k.output) + '</small>' : '<span class="redup">Belum ada</span>') + '</td><td data-l="Pencatatan biaya">' + (t ? 'Sudah tercatat di kegiatan ' + h(t.id) + '<small class="redup">' + h(t.judul) + '</small>' : k ? { INCLUDE: 'Termasuk realisasi kegiatan', EXCLUDE: 'Dibebankan sendiri oleh BP' }[k.akomodasi] || 'Menunggu penetapan include/exclude' : '–') + '</td><td><button class="btn mini" data-g>Ganti</button></td></tr>'; }).join('') + '</tbody></table></div>' + (p.j > 1 ? '<div class="halaman"><span class="redup kecil">Halaman ' + hal + ' dari ' + p.j + '</span><div class="baris"><button class="btn mini" id="hb"' + (hal < 2 ? ' disabled' : '') + '>Sebelumnya</button><button class="btn mini" id="hn"' + (hal >= p.j ? ' disabled' : '') + '>Berikutnya</button></div></div>' : '') : '<p class="kosong">' + (U.length ? 'Tidak ada pesanan yang cocok.' : 'Semua pesanan hotel sudah ditautkan ke kegiatan.') + '</p>';
+      $('#t').innerHTML = p.n ? '<div class="gulir"><table class="kartu real"><thead><tr><th></th><th>Pesanan hotel</th><th class="angka">Tagihan</th><th>Kegiatan induk</th><th>Pencatatan biaya</th><th></th></tr></thead><tbody>' + p.x.map(function (u) { var k = KM[u.i], t = KM[u.t], x = u.x; return '<tr data-id="' + h(x.id) + '"><td><input type="checkbox" data-c aria-label="Pilih hotel nomor ' + h(x.no) + '"' + (u.pilih ? ' checked' : '') + (k || t ? '' : ' disabled') + '></td><td><b>' + h(x.kegiatan) + '</b><small class="redup">' + h(x.hotel) + ' · ' + rentang(x.mulai, x.selesai, 1) + ' · ' + h(x.output) + '</small></td><td class="angka" data-l="Tagihan">' + rp(x.tagihan) + '</td><td data-l="Kegiatan induk">' + (k ? h(k.judul) + '<small class="' + (k.output === x.output ? 'redup' : 'galat') + '">' + h(k.id) + ' · ' + rentang(k.mulai, k.selesai, 1) + ' · ' + h(k.output) + '</small>' : '<span class="redup">Belum ada</span>') + '</td><td data-l="Pencatatan biaya">' + (t ? 'Sudah tercatat di kegiatan ' + h(t.id) + '<small class="redup">' + h(t.judul) + '</small>' : k ? { INCLUDE: 'Termasuk realisasi kegiatan', EXCLUDE: 'Dibebankan sendiri oleh BP' }[k.akomodasi] || 'Menunggu BPP menetapkan include/exclude' : '–') + '</td><td><button class="btn mini" data-g>Ganti</button></td></tr>'; }).join('') + '</tbody></table></div>' + (p.j > 1 ? '<div class="halaman"><span class="redup kecil">Halaman ' + hal + ' dari ' + p.j + '</span><div class="baris"><button class="btn mini" id="hb"' + (hal < 2 ? ' disabled' : '') + '>Sebelumnya</button><button class="btn mini" id="hn"' + (hal >= p.j ? ' disabled' : '') + '>Berikutnya</button></div></div>' : '') : '<p class="kosong">' + (U.length ? 'Tidak ada pesanan yang cocok.' : 'Semua pesanan hotel sudah ditautkan ke kegiatan.') + '</p>';
       if ($('#hb')) { $('#hb').onclick = function () { hal--; g(); }; $('#hn').onclick = function () { hal++; g(); }; }
       $('#cS').checked = p.x.length > 0 && p.x.every(function (u) { return u.pilih; });
       $$('#t tr[data-id]').forEach(function (tr, i) {
@@ -992,17 +1029,16 @@ RUTE.atur = function () {
   })).catch(masih(gagalMuat));
 }; RUTE.atur.petugas = 1;
 function dlgPengguna(u) {
-  var x = u || { peran: '', aktif: 'YA' }, pr = x.peran.split(','), w = buka(u ? 'Ubah pengguna' : 'Tambah pengguna', '<form class="isian">' + isian('Nama pengguna', 'user', { v: x.user, wajib: 1, attr: u ? 'readonly' : 'autocapitalize="none" autocomplete="off"' }) + isian('Nama akun', 'nama', { v: x.nama, wajib: 1, bantu: 'Nama PJ/unit untuk pengusul, atau nama orang untuk petugas.' }) + isian('Nama pejabat', 'pejabat', { v: x.pejabat, bantu: 'Tercetak di lembar verifikasi. Ganti di sini bila pejabat PJ berganti; akunnya tetap.' }) + isian('NIP pejabat', 'nip', { v: x.nip }) + isian('Email', 'email', { v: x.email, tipe: 'email', bantu: 'Untuk ringkasan antrean tiap pagi.' }) +
-    '<div class="penuh"><label class="f"><span class="wajib">Peran</span></label><div class="cek">' + Object.keys(PERAN).map(function (p) { return '<label><input type="checkbox" value="' + p + '"' + (pr.indexOf(p) >= 0 ? ' checked' : '') + '> ' + PERAN[p] + '</label>'; }).join('') + '</div></div>' + isian('Pengusul (PJ)', 'pj', { opsi: S.data.ref.pj, v: x.pj, kosong: 'Tidak ada', bantu: 'Wajib untuk peran Pengusul.' }) + isian('Status', 'aktif', { opsi: [['YA', 'Aktif'], ['TIDAK', 'Nonaktif']], v: x.aktif, wajib: 1 }) + isian('Lingkup output', 'output', { v: x.output, penuh: 1, bantu: 'Untuk PPK, BPP, dan Staf Keuangan. Awalan kode dipisah koma, misalnya 7726.QEJ, 7734. Kosong berarti semua.' }) + '<div class="penuh baris"><button class="btn pri">Simpan</button>' + (u ? '<button type="button" class="btn" id="rs">Reset sandi</button>' : '') + '</div></form>');
-  function kirim(b, reset) { var a = ambil($('form', w)); a.peran = $$('.cek input:checked', w).map(function (c) { return c.value; }).join(','); a.baru = !u; a.reset = reset; kerja(b, function () { return petugas('simpanPengguna', a); }).then(function (r) { if (r.sandi) { buka('Sandi sementara', '<p>Sampaikan kepada <b>' + h(a.nama) + '</b>. Sandi ini hanya ditampilkan sekali dan wajib diganti saat pertama masuk.</p><div class="kode-besar">' + h(r.sandi) + '</div><p class="redup">Nama pengguna: ' + h(a.user) + '</p>'); } else { dlg.close(); pesan('Pengguna disimpan.'); } muat().then(masih(RUTE.atur)).catch(diam); }).catch(diam); }
+  var x = u || { peran: '', aktif: 'YA' }, pr = x.peran.split(','), w = buka(u ? 'Ubah pengguna' : 'Tambah pengguna', '<form class="isian">' + isian('Nama pengguna', 'user', { v: x.user, wajib: 1, attr: u ? 'readonly' : 'autocapitalize="none" autocomplete="off"' }) + isian('Nama akun', 'nama', { v: x.nama, wajib: 1, bantu: 'Nama PJ/unit untuk pengusul, atau nama orang untuk petugas.' }) + isian('Nama pejabat', 'pejabat', { v: x.pejabat, bantu: 'Tercetak di lembar verifikasi. Ganti di sini bila pejabat PJ berganti; akunnya tetap.' }) + isian('NIP pejabat', 'nip', { v: x.nip }) + isian('Email', 'email', { v: x.email, tipe: 'email', bantu: 'Untuk pemberitahuan kegiatan baru dan ringkasan antrean tiap pagi.' }) +
+    '<div class="penuh"><label class="f"><span class="wajib">Peran</span></label><div class="cek" id="cPer">' + Object.keys(PERAN).map(function (p) { return '<label><input type="checkbox" value="' + p + '"' + (pr.indexOf(p) >= 0 ? ' checked' : '') + '> ' + PERAN[p] + '</label>'; }).join('') + '</div></div>' + isian('Pengusul (PJ)', 'pj', { opsi: S.data.ref.pj, v: x.pj, kosong: 'Tidak ada', bantu: 'Wajib untuk peran Pengusul.' }) + isian('Status', 'aktif', { opsi: [['YA', 'Aktif'], ['TIDAK', 'Nonaktif']], v: x.aktif, wajib: 1 }) + '<div class="penuh"><label class="f"><span>Kewenangan substansi</span></label><div class="cek" id="cSub">' + S.data.ref.substansi.map(function (p) { return '<label><input type="checkbox" value="' + h(p) + '"' + (String(x.substansi || '').split(',').indexOf(p) >= 0 ? ' checked' : '') + '> ' + h(kapital(p)) + '</label>'; }).join('') + '</div><small class="bantu">Untuk BPP dan PPK. Tidak dicentang berarti semua substansi.</small></div>' + isian('Lingkup output', 'output', { v: x.output, penuh: 1, bantu: 'Opsional, untuk PPK dan BPP. Awalan kode dipisah koma, misalnya 7726.QEJ, 7734. Kosong berarti semua.' }) + '<div class="penuh baris"><button class="btn pri">Simpan</button>' + (u ? '<button type="button" class="btn" id="rs">Reset sandi</button>' : '') + '</div></form>');
+  function kirim(b, reset) { var a = ambil($('form', w)); a.peran = $$('#cPer input:checked', w).map(function (c) { return c.value; }).join(','); a.substansi = $$('#cSub input:checked', w).map(function (c) { return c.value; }).join(','); a.baru = !u; a.reset = reset; kerja(b, function () { return petugas('simpanPengguna', a); }).then(function (r) { if (r.sandi) { buka('Sandi sementara', '<p>Sampaikan kepada <b>' + h(a.nama) + '</b>. Sandi ini hanya ditampilkan sekali dan wajib diganti saat pertama masuk.</p><div class="kode-besar">' + h(r.sandi) + '</div><p class="redup">Nama pengguna: ' + h(a.user) + '</p>'); } else { dlg.close(); pesan('Pengguna disimpan.'); } muat().then(masih(RUTE.atur)).catch(diam); }).catch(diam); }
   $('form', w).onsubmit = function (e) { e.preventDefault(); kirim($('.pri', w), false); }; if (u) $('#rs').onclick = function () { kirim(this, true); };
 }
 
 /* ---------- cetak (mengikuti format 2026) ---------- */
 function cetak(html) { $('#cetak').innerHTML = html; var im = $$('#cetak img'); Promise.all(im.map(function (i) { return i.decode ? i.decode().catch(diam) : 0; })).then(function () { window.print(); }); }
-function jabatanVerif(k) { return (k.verif.BPP || {}).sebagai === 'STAF' ? 'Staf Keuangan' : 'Bendahara Pengeluaran Pembantu'; }
 function cVerifikasi(k) {
-  var V = [['BPP', jabatanVerif(k) + (jabatanVerif(k) === 'Staf Keuangan' ? '' : ' (BPP)')], ['BP', 'Bendahara Pengeluaran (BP)']];
+  var V = [['STAF', 'Staf Keuangan (PUMK)'], ['BPP', 'Bendahara Pengeluaran Pembantu (BPP)'], ['BP', 'Bendahara Pengeluaran (BP)']];
   return '<div class="hal"><div class="kopc"><img src="logo.png" alt=""><div><span style="font-size:14pt">KEMENTERIAN PENDIDIKAN TINGGI, SAINS,<br>DAN TEKNOLOGI</span><br><b style="font-size:12pt">DIREKTORAT JENDERAL PENDIDIKAN TINGGI</b><br>Jalan Jenderal Sudirman, Senayan, Jakarta 10270<br>Telepon (021) 57946104, Pusat Panggilan ULT DIKTI 126<br>Laman www.kemdiktisaintek.go.id</div></div><h4>LEMBAR VERIFIKASI PEMBAYARAN PERJALANAN DINAS</h4><table class="polos" style="margin-bottom:14px">' + [['Nama Kegiatan', k.judul], ['Tanggal Kegiatan', rentang(k.mulai, k.selesai)], ['Tempat Kegiatan', k.tempat], ['Kode Output', k.output]].map(function (r) { return '<tr><td style="width:130px">' + r[0] + '</td><td style="width:10px">:</td><td>' + h(r[1]) + '</td></tr>'; }).join('') + '</table><table><tr><th style="width:36px">NO</th><th>URAIAN</th><th style="width:110px">CHECKLIST</th></tr>' + DOKUMEN.map(function (d, i) { var x = k.dokumen[i + 1] || {}; return '<tr><td style="text-align:center">' + (i + 1) + '.</td><td>' + h(d) + '</td><td style="text-align:center">' + (x.s === 'ada' ? '☑' : x.s === 'na' ? 'Tidak ada' : '☐') + '</td></tr>'; }).join('') + '</table><p style="margin:14px 0 6px">Telah diperiksa dan disetujui:</p><table><tr><th style="width:30px">NO</th><th style="width:24%">VERIFIKATOR</th><th style="width:20%">NAMA LENGKAP</th><th style="width:13%">TTD</th><th style="width:14%">TANGGAL</th><th>CATATAN</th></tr>' + V.map(function (v, i) { var x = k.verif[v[0]] || {}; return '<tr style="height:44px"><td>' + (i + 1) + '.</td><td>' + v[1] + '</td><td>' + h(x.nama) + '</td><td></td><td>' + (x.tgl ? tgl(x.tgl, 1) : '') + '</td><td>' + h(x.catatan) + '</td></tr>'; }).join('') + '</table></div>';
 }
 function n0(v) { return Number(v || 0).toLocaleString('id-ID'); }
@@ -1012,7 +1048,7 @@ function cRincian(k, p) {
 }
 function cNominatif(k) {
   var U = ['tiket', 'darat', 'harian', 'inap', 'honor', 'pajak'], tot = {}, net = function (p) { return Number(p.tiket) + Number(p.darat) + Number(p.harian) + Number(p.inap) + Number(p.honor) - Number(p.pajak); }; U.forEach(function (c) { tot[c] = k.pelaksana.reduce(function (s, p) { return s + Number(p[c]); }, 0); });
-  return '<div class="hal rapat"><h4>DAFTAR NOMINATIF PEMBAYARAN KEGIATAN</h4><table class="polos" style="margin-bottom:10px">' + [['Nama Kegiatan', k.judul], ['Tanggal', rentang(k.mulai, k.selesai)], ['Tempat', k.tempat], ['Kode Output', k.output], ['Sumber Dana', k.sumberDana]].map(function (r) { return '<tr><td style="width:100px">' + r[0] + '</td><td style="width:8px">:</td><td>' + h(r[1]) + '</td></tr>'; }).join('') + '</table><table><tr><th>No</th><th>Nama / NIP</th><th>Institusi</th><th>Tiket</th><th>Darat</th><th>Uang harian</th><th>Penginapan</th><th>Honor</th><th>Pajak</th><th>Diterima</th><th style="width:60px">TTD</th></tr>' + k.pelaksana.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + h(p.nama) + '<br>' + h(p.nip) + '</td><td>' + h(p.institusi) + '</td>' + U.map(function (c) { return '<td class="angka">' + n0(p[c]) + '</td>'; }).join('') + '<td class="angka"><b>' + n0(net(p)) + '</b></td><td></td></tr>'; }).join('') + '<tr><td colspan="3"><b>Jumlah</b></td>' + U.map(function (c) { return '<td class="angka"><b>' + n0(tot[c]) + '</b></td>'; }).join('') + '<td class="angka"><b>' + n0(k.pelaksana.reduce(function (s, p) { return s + net(p); }, 0)) + '</b></td><td></td></tr></table><div class="ttd" style="margin-top:20px"><div>Mengetahui,<br>Pejabat Pembuat Komitmen<br><br><br><br>' + h(k.ppk.nama || '') + '<br>NIP ' + h(k.ppk.nip || '') + '</div><div>Jakarta,<br>' + jabatanVerif(k) + '<br><br><br><br>' + h((k.verif.BPP || {}).nama || '') + '<br>NIP ' + h((k.verif.BPP || {}).nip || '') + '</div></div></div>';
+  return '<div class="hal rapat"><h4>DAFTAR NOMINATIF PEMBAYARAN KEGIATAN</h4><table class="polos" style="margin-bottom:10px">' + [['Nama Kegiatan', k.judul], ['Tanggal', rentang(k.mulai, k.selesai)], ['Tempat', k.tempat], ['Kode Output', k.output], ['Sumber Dana', k.sumberDana]].map(function (r) { return '<tr><td style="width:100px">' + r[0] + '</td><td style="width:8px">:</td><td>' + h(r[1]) + '</td></tr>'; }).join('') + '</table><table><tr><th>No</th><th>Nama / NIP</th><th>Institusi</th><th>Tiket</th><th>Darat</th><th>Uang harian</th><th>Penginapan</th><th>Honor</th><th>Pajak</th><th>Diterima</th><th style="width:60px">TTD</th></tr>' + k.pelaksana.map(function (p, i) { return '<tr><td>' + (i + 1) + '</td><td>' + h(p.nama) + '<br>' + h(p.nip) + '</td><td>' + h(p.institusi) + '</td>' + U.map(function (c) { return '<td class="angka">' + n0(p[c]) + '</td>'; }).join('') + '<td class="angka"><b>' + n0(net(p)) + '</b></td><td></td></tr>'; }).join('') + '<tr><td colspan="3"><b>Jumlah</b></td>' + U.map(function (c) { return '<td class="angka"><b>' + n0(tot[c]) + '</b></td>'; }).join('') + '<td class="angka"><b>' + n0(k.pelaksana.reduce(function (s, p) { return s + net(p); }, 0)) + '</b></td><td></td></tr></table><div class="ttd" style="margin-top:20px"><div>Mengetahui,<br>Pejabat Pembuat Komitmen<br><br><br><br>' + h(k.ppk.nama || '') + '<br>NIP ' + h(k.ppk.nip || '') + '</div><div>Jakarta,<br>Bendahara Pengeluaran Pembantu<br><br><br><br>' + h((k.verif.BPP || {}).nama || '') + '<br>NIP ' + h((k.verif.BPP || {}).nip || '') + '</div></div></div>';
 }
 
 window.addEventListener('hashchange', jalan);
