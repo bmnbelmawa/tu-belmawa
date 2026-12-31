@@ -176,7 +176,7 @@ main{position:relative;z-index:2;margin-top:-86px;padding-bottom:56px}
 /* ---------- hasil ---------- */
 .ab{display:grid;grid-template-columns:210px 1fr 100px;gap:12px;align-items:center;margin:10px 0;font-size:13.5px}
 .ab .bar{height:12px;overflow:visible}
-.ab .bar i{position:absolute;top:-5px;width:3px;height:22px;border-radius:2px;background:var(--gold);box-shadow:0 0 0 2px #fff}
+.ab .bar i{position:absolute;top:-5px;width:3px;height:22px;border-radius:2px;background:#f47230;box-shadow:0 0 0 2px #fff}
 .ab .val{text-align:right;font-size:13px}.ab .val b{font-size:14.5px;color:var(--em-dark)}
 .legend{display:flex;gap:16px;font-size:12px;color:var(--ink-2);margin-bottom:6px}
 .legend span:before{content:"";display:inline-block;width:14px;height:8px;margin-right:6px;vertical-align:middle;background:var(--em);border-radius:4px}
@@ -263,6 +263,71 @@ table.ed tr.off td{background:#f8fafc;color:var(--muted)}
   #phIn{padding:0 0 12px}.ph-crumb{color:#000;border-color:#999;background:none}#phSub{color:#333}
   main{margin-top:0}.card{box-shadow:none;border-color:#bbb;page-break-inside:avoid}
 }
+/* ===== grafik hasil ===== */
+.vz-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink-2)}
+.vz-legend span{display:inline-flex;align-items:center;gap:6px}
+.vz-legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.vz-legend i.ln{height:3px;border-radius:2px;width:16px}
+#vtip{position:fixed;z-index:200;pointer-events:none;background:#0f172a;color:#fff;font-size:12px;line-height:1.45;padding:7px 10px;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.25);max-width:280px;opacity:0;transition:opacity .08s}
+#vtip.on{opacity:1}
+[data-tip]{cursor:default}
+.vz-hero{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:center}
+.vz-hero .g{text-align:center}
+.vz-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vz-stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfdff}
+.vz-stat .l{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700}
+.vz-stat .v{font-size:20px;font-weight:800;color:var(--ink);margin-top:2px;line-height:1.2}
+.vz-stat .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.vz-two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:center}
+.vz-radar svg{width:100%;height:auto;display:block;max-width:480px;margin:0 auto}
+/* likert */
+.lk{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,1.1fr) 76px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.lk:last-child{border-bottom:0}
+.lk-l small{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
+.lk-b{display:flex;height:18px;border-radius:5px;overflow:hidden;background:#f1f5f9;gap:2px}
+.lk-b span{display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;min-width:0}
+.lk-v{text-align:right;line-height:1.2}
+.lk-v b{font-size:14px}
+.lk-v small{display:block;color:var(--muted);font-size:11px}
+.lk-grp{font-size:12px;font-weight:800;color:var(--em);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 2px}
+.lk-grp:first-child{margin-top:0}
+/* heatmap */
+table.hm{width:100%;border-collapse:separate;border-spacing:2px;font-size:12.5px}
+table.hm th{font-size:11px;color:var(--ink-2);font-weight:700;padding:6px 4px;text-align:center;vertical-align:bottom;cursor:pointer;user-select:none;line-height:1.25}
+table.hm th:first-child{text-align:left;padding-left:8px}
+table.hm th.on{color:var(--em)}
+table.hm th.on:after{content:" ▾"}
+table.hm td{padding:7px 4px;text-align:center;border-radius:5px;font-weight:700;font-variant-numeric:tabular-nums}
+table.hm td.nm{text-align:left;font-weight:600;background:none;padding-left:8px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+table.hm tr.row{cursor:pointer}
+table.hm tr.row:hover td.nm{color:var(--em);text-decoration:underline}
+table.hm tr.sel td.nm{color:var(--em)}
+.hm-scale{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
+.hm-scale .rmp{display:flex;height:10px;width:180px;border-radius:3px;overflow:hidden}
+.hm-scale .rmp i{flex:1}
+/* kategori */
+.kt{display:grid;grid-template-columns:110px 1fr 34px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
+.kt .tr{height:14px;background:#f1f5f9;border-radius:4px;overflow:hidden}
+.kt .tr span{display:block;height:100%;background:#257de0;border-radius:0 4px 4px 0}
+.kt b{text-align:right}
+/* daftar kekuatan */
+.rk{list-style:none;margin:0;padding:0}
+.rk li{display:grid;grid-template-columns:26px 1fr 46px;gap:10px;align-items:start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.rk li:last-child{border-bottom:0}
+.rk .no{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:800}
+.rk.up .no{background:var(--ok-bg);color:var(--ok)}.rk.dn .no{background:var(--warn-bg);color:var(--warn)}
+.rk b{text-align:right}
+.kom2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.kom2 .q2{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:8px;position:relative;padding-left:28px}
+.kom2 .q2:before{content:"“";position:absolute;left:10px;top:4px;font-size:24px;font-weight:800;color:var(--line-2)}
+.kom2 h4{margin:0 0 10px;font-size:13px;display:flex;align-items:center;gap:8px}
+.kom2 h4 i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.vz-sel{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vz-sel select{min-width:240px}
+.vz-strip svg{width:100%;height:auto;display:block}
+@media (max-width:900px){.vz-two{grid-template-columns:1fr}.vz-hero{grid-template-columns:1fr}}
+@media (max-width:620px){.lk{grid-template-columns:1fr 64px}.lk-b{grid-column:1 / -1;order:3}.kom2{grid-template-columns:1fr}.vz-stats{grid-template-columns:1fr 1fr}.kt{grid-template-columns:96px 1fr 28px}}
+@media print{#vtip{display:none}.vz-sel{display:none}table.hm td{-webkit-print-color-adjust:exact;print-color-adjust:exact}.lk-b span,.kt .tr span{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -659,6 +724,332 @@ function kirim() {
     .catch(e => { galat('err-form', e); toast(e, true); }).finally(() => sibuk(b, false));
 }
 
+/* ============================================================
+ *  GRAFIK HASIL (SVG/HTML murni, tanpa pustaka luar)
+ *  Warna: seri 1 biru (#257de0) = orang yang dinilai, seri 2 oranye (#f47230) = rata-rata TU.
+ *  Sekuensial biru untuk heatmap; divergen merah–abu–biru untuk sebaran skala 1–5.
+ * ============================================================ */
+const VZ = {
+  s1: '#257de0', s2: '#f47230',
+  lik: ['#d63a3b', '#f4a3a1', '#cfd5dd', '#84b9f3', '#2370cd'],
+  likInk: ['#fff', '#7f1d1d', '#334155', '#0c2340', '#fff'],
+  seq: ['#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#2370cd', '#1b64be', '#1757ac', '#0f4a96', '#0e3d7e'],
+};
+const SKALA_L = ['Sangat kurang', 'Kurang', 'Cukup', 'Baik', 'Sangat baik'];
+const pct0 = x => Math.round(x) + '%';
+const jml = a => (a || []).reduce((x, y) => x + y, 0);
+const rataJs = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+const persenPos = d => { const n = jml(d); return n ? (d[3] + d[4]) / n * 100 : null; };
+const tip = html => `data-tip="${esc(html)}"`;
+
+/* Tooltip global untuk semua elemen ber-atribut data-tip */
+(function () {
+  let t = null;
+  const pasang = () => { if (!t) { t = document.createElement('div'); t.id = 'vtip'; document.body.appendChild(t); } };
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest ? e.target.closest('[data-tip]') : null;
+    pasang();
+    if (!el) { t.classList.remove('on'); return; }
+    t.innerHTML = el.getAttribute('data-tip'); t.classList.add('on');
+  });
+  document.addEventListener('mousemove', e => {
+    if (!t || !t.classList.contains('on')) return;
+    const w = t.offsetWidth, h = t.offsetHeight;
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+    if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+    t.style.left = x + 'px'; t.style.top = y + 'px';
+  });
+  document.addEventListener('scroll', () => { if (t) t.classList.remove('on'); }, true);
+})();
+
+function wrapTeks(s, max) {
+  const out = []; let cur = '';
+  String(s).split(/\s+/).forEach(w => { if (cur && (cur + ' ' + w).length > max) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; });
+  if (cur) out.push(cur);
+  return out;
+}
+let HM_DOM = [3, 5];
+function warnaSeq(v) {
+  if (v == null) return { bg: '#f1f5f9', fg: '#94a3b8' };
+  const t = Math.max(0, Math.min(1, (v - HM_DOM[0]) / Math.max(0.1, HM_DOM[1] - HM_DOM[0])));
+  const i = Math.round(t * (VZ.seq.length - 1));
+  return { bg: VZ.seq[i], fg: i >= 7 ? '#fff' : '#0c2340' };
+}
+
+/* Gauge setengah lingkaran skala 1–5; ref = penanda pembanding (rata-rata TU) */
+function svgGauge(v, opt) {
+  opt = opt || {};
+  const r = 78, cx = 100, cy = 94, sw = 15;
+  const pt = a => [cx - r * Math.cos(a), cy - r * Math.sin(a)];
+  const f = x => Math.max(0, Math.min(1, (x - 1) / 4));
+  const [x1, y1] = pt(0), [x2, y2] = pt(Math.PI), [xv, yv] = pt(Math.PI * f(v || 1));
+  let s = `<svg viewBox="0 0 200 124" width="${opt.w || 230}" style="max-width:100%" role="img" aria-label="Nilai ${fmt(v)} dari 5">
+    <path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}" fill="none" stroke="#e2e8f0" stroke-width="${sw}" stroke-linecap="round"/>`;
+  if (v != null && f(v) > 0) s += `<path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${xv.toFixed(2)} ${yv.toFixed(2)}" fill="none" stroke="${opt.warna || VZ.s1}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  if (opt.ref != null) {
+    const a = Math.PI * f(opt.ref), c = Math.cos(a), sn = Math.sin(a);
+    s += `<line x1="${cx - (r - 13) * c}" y1="${cy - (r - 13) * sn}" x2="${cx - (r + 13) * c}" y2="${cy - (r + 13) * sn}" stroke="${VZ.s2}" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="${cx - (r - 13) * c}" y1="${cy - (r - 13) * sn}" x2="${cx - (r + 13) * c}" y2="${cy - (r + 13) * sn}" stroke="transparent" stroke-width="14" ${tip('Rata-rata TU: <b>' + fmt(opt.ref) + '</b>')}/>`;
+  }
+  s += `<text x="100" y="86" text-anchor="middle" font-size="30" font-weight="800" fill="#0f172a">${fmt(v)}</text>
+    <text x="100" y="105" text-anchor="middle" font-size="11" fill="#64748b">dari 5,00</text>
+    <text x="${x1}" y="${y1 + 24}" text-anchor="middle" font-size="10" fill="#94a3b8">1</text>
+    <text x="${x2}" y="${y2 + 24}" text-anchor="middle" font-size="10" fill="#94a3b8">5</text></svg>`;
+  return s;
+}
+
+/* Radar per aspek. series: [{nama, vals:{aspek:nilai}, warna, isi, garis}] — pusat = 1, tepi = 5 */
+function svgRadar(axes, series) {
+  const n = axes.length, R = 122, cx = 200, cy = 172;
+  const ang = i => -Math.PI / 2 + 2 * Math.PI * i / n;
+  const P = (i, v) => { const rr = v == null ? 0 : R * Math.max(0, Math.min(1, (v - 1) / 4)); return [cx + rr * Math.cos(ang(i)), cy + rr * Math.sin(ang(i))]; };
+  const ptsStr = pts => pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  let g = '';
+  [2, 3, 4, 5].forEach(l => { g += `<polygon points="${ptsStr(axes.map((_, i) => P(i, l)))}" fill="${l === 5 ? '#f8fbff' : 'none'}" stroke="#e2e8f0" stroke-width="1"/>`; });
+  axes.forEach((_, i) => { const [x, y] = P(i, 5); g += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e2e8f0"/>`; });
+  [2, 3, 4, 5].forEach(l => { const [x, y] = P(0, l); g += `<text x="${x + 5}" y="${y + 3.5}" font-size="11" fill="#94a3b8">${l}</text>`; });
+  axes.forEach((a, i) => {
+    const an = ang(i), c = Math.cos(an), sn = Math.sin(an);
+    const lx = cx + (R + 14) * c, ly = cy + (R + 14) * sn;
+    const anchor = Math.abs(c) < 0.25 ? 'middle' : c > 0 ? 'start' : 'end';
+    const lines = wrapTeks(a, 12);
+    const dy0 = sn < -0.25 ? -(lines.length - 1) * 17 : Math.abs(sn) <= 0.25 ? -(lines.length - 1) * 8.5 + 5 : 13;
+    g += `<text x="${lx.toFixed(1)}" y="${(ly + dy0).toFixed(1)}" text-anchor="${anchor}" font-size="15.5" font-weight="600" fill="#334155">` +
+      lines.map((t, k) => `<tspan x="${lx.toFixed(1)}" dy="${k ? 17 : 0}">${esc(t)}</tspan>`).join('') + '</text>';
+  });
+  series.forEach(s => {
+    g += `<polygon points="${ptsStr(axes.map((a, i) => P(i, s.vals[a])))}" fill="${s.warna}" fill-opacity="${s.isi == null ? 0.14 : s.isi}" stroke="${s.warna}" stroke-width="2" stroke-linejoin="round"${s.garis ? ' stroke-dasharray="5 4"' : ''}/>`;
+  });
+  series.forEach(s => axes.forEach((a, i) => {
+    const v = s.vals[a]; if (v == null) return;
+    const [x, y] = P(i, v);
+    g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${s.warna}" stroke="#fff" stroke-width="2"/>`;
+  }));
+  // area sentuh lebih besar dari titik, berisi semua seri pada sumbu itu
+  axes.forEach((a, i) => {
+    const isi = series.map(s => s.vals[a] == null ? '' : `<span style="color:${s.warna}">●</span> ${esc(s.nama)}: <b>${fmt(s.vals[a])}</b>`).filter(Boolean).join('<br>');
+    const [x, y] = P(i, rataJs(series.map(s => s.vals[a])) || 3);
+    g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent" ${tip('<b>' + esc(a) + '</b><br>' + isi)}/>`;
+  });
+  return `<svg viewBox="-45 -4 490 356" role="img" aria-label="Grafik radar per aspek">${g}</svg>`;
+}
+
+function legendHtml(items) {
+  return '<div class="vz-legend">' + items.map(it => `<span><i class="${it.garis ? 'ln' : ''}" style="background:${it.warna}"></i>${esc(it.nama)}</span>`).join('') + '</div>';
+}
+const legendSkala = () => legendHtml(SKALA_L.map((l, i) => ({ nama: (i + 1) + ' ' + l, warna: VZ.lik[i] })));
+
+/* Bilah bertumpuk 100% sebaran skala 1–5 */
+function likBar(dist) {
+  const n = jml(dist);
+  if (!n) return '<div class="lk-b"></div>';
+  return '<div class="lk-b">' + dist.map((c, i) => {
+    if (!c) return '';
+    const p = c / n * 100;
+    return `<span style="flex:${c} 1 0;background:${VZ.lik[i]};color:${VZ.likInk[i]}" ${tip(`<b>${i + 1} · ${SKALA_L[i]}</b><br>${c} jawaban (${pct0(p)})`)}>${p >= 14 ? pct0(p) : ''}</span>`;
+  }).join('') + '</div>';
+}
+/* Daftar butir dengan sebaran jawaban, dikelompokkan per aspek */
+function likList(butir, opt) {
+  opt = opt || {};
+  let s = '', grp = null;
+  butir.forEach(b => {
+    if (b.aspek !== grp) { grp = b.aspek; s += `<div class="lk-grp">${esc(grp)}</div>`; }
+    const pp = persenPos(b.dist || []);
+    const kanan = `<b>${fmt(b.rata)}</b><small>${opt.tu && b.tu != null ? 'TU ' + fmt(b.tu) : pp == null ? '' : pct0(pp) + ' nilai 4–5'}</small>`;
+    s += `<div class="lk"><div class="lk-l">${esc(b.teks)}${b.tdm ? `<small>${b.tdm} memilih "tidak dapat menilai"</small>` : ''}</div>${b.dist ? likBar(b.dist) : `<div class="bar"><span style="width:${b.rata == null ? 0 : b.rata / 5 * 100}%"></span></div>`}<div class="lk-v">${kanan}</div></div>`;
+  });
+  return s;
+}
+
+/* Strip plot: sebaran nilai antarstaf per aspek (satu titik = satu staf) */
+function svgStrip(aspek, orang, tuAsp) {
+  const all = [];
+  orang.forEach(o => aspek.forEach(a => { const v = o.aspek[a]; if (v != null) all.push(v); }));
+  if (!all.length) return '';
+  const lo = Math.min(3, Math.floor(Math.min.apply(null, all) * 2) / 2), hi = 5;
+  const L = 175, Wp = 560, rowH = 38, top = 8, H = top + aspek.length * rowH + 28;
+  const X = v => L + (v - lo) / (hi - lo) * Wp;
+  let g = '';
+  for (let t = lo; t <= hi + 1e-9; t += 0.5) {
+    g += `<line x1="${X(t)}" y1="${top}" x2="${X(t)}" y2="${top + aspek.length * rowH}" stroke="${t === Math.round(t) ? '#e2e8f0' : '#f1f5f9'}"/>` +
+      `<text x="${X(t)}" y="${top + aspek.length * rowH + 18}" text-anchor="middle" font-size="11" fill="#64748b">${fmt(t).replace(/,00$/, '').replace(/0$/, '')}</text>`;
+  }
+  aspek.forEach((a, r) => {
+    const y = top + r * rowH + rowH / 2;
+    const vals = orang.map(o => ({ nama: o.nama, v: o.aspek[a] })).filter(x => x.v != null);
+    g += `<text x="${L - 14}" y="${y + 4}" text-anchor="end" font-size="12" font-weight="600" fill="#334155">${esc(a.length > 26 ? a.slice(0, 25) + '…' : a)}</text>`;
+    if (!vals.length) return;
+    const mn = Math.min.apply(null, vals.map(x => x.v)), mx = Math.max.apply(null, vals.map(x => x.v));
+    g += `<line x1="${X(mn)}" y1="${y}" x2="${X(mx)}" y2="${y}" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>`;
+    vals.sort((p, q) => p.v - q.v).forEach((x, k) => {
+      const jy = y + ((k % 3) - 1) * 6;
+      g += `<circle cx="${X(x.v).toFixed(1)}" cy="${jy}" r="5" fill="${VZ.s1}" fill-opacity=".6" stroke="#fff" stroke-width="1.5"/>` +
+        `<circle cx="${X(x.v).toFixed(1)}" cy="${jy}" r="9" fill="transparent" ${tip(`<b>${esc(x.nama)}</b><br>${esc(a)}: <b>${fmt(x.v)}</b>`)}/>`;
+    });
+    const t = tuAsp[a];
+    if (t != null) g += `<line x1="${X(t)}" y1="${y - 13}" x2="${X(t)}" y2="${y + 13}" stroke="${VZ.s2}" stroke-width="3.5" stroke-linecap="round"/>` +
+      `<line x1="${X(t)}" y1="${y - 13}" x2="${X(t)}" y2="${y + 13}" stroke="transparent" stroke-width="12" ${tip(`<b>${esc(a)}</b><br>Rata-rata TU: <b>${fmt(t)}</b><br>Rentang: ${fmt(mn)} – ${fmt(mx)}`)}/>`;
+  });
+  return `<svg viewBox="0 0 ${L + Wp + 20} ${H}" role="img" aria-label="Sebaran nilai antarstaf per aspek">${g}</svg>`;
+}
+
+function katBars(list) {
+  const K = ['Sangat Baik', 'Baik', 'Cukup', 'Kurang', 'Sangat Kurang'];
+  const c = K.map(k => list.filter(o => o.kategori === k).length);
+  const mx = Math.max(1, Math.max.apply(null, c));
+  return K.map((k, i) => `<div class="kt" ${tip(`<b>${k}</b><br>${c[i]} staf`)}><span>${k}</span><div class="tr"><span style="width:${c[i] / mx * 100}%"></span></div><b>${c[i]}</b></div>`).join('') +
+    '<p class="hint" style="margin:10px 0 0">Kategori dari nilai rata-rata: ≥4,5 Sangat Baik · ≥3,5 Baik · ≥2,5 Cukup · ≥1,5 Kurang.</p>';
+}
+function rkList(items, cls) {
+  return `<ul class="rk ${cls}">` + items.map((b, i) => `<li><span class="no">${i + 1}</span><span>${esc(b.teks)}<div class="small muted">${esc(b.aspek)}</div></span><b>${fmt(b.rata)}</b></li>`).join('') + '</ul>';
+}
+function komBlok(o) {
+  if (!o.baik.length && !o.saran.length) return '<p class="muted" style="margin:0">Tidak ada komentar.</p>';
+  return `<div class="kom2"><div><h4><i style="background:var(--ok)"></i>Hal yang sudah baik <span class="chip">${o.baik.length}</span></h4>${o.baik.map(t => `<div class="q2">${esc(t)}</div>`).join('') || '<p class="muted small">—</p>'}</div>
+    <div><h4><i style="background:var(--gold)"></i>Saran perbaikan <span class="chip">${o.saran.length}</span></h4>${o.saran.map(t => `<div class="q2">${esc(t)}</div>`).join('') || '<p class="muted small">—</p>'}</div></div>`;
+}
+function abList(aspek, vals, ref) {
+  return aspek.map(a => {
+    const v = vals[a], t = ref ? ref[a] : null;
+    return `<div class="ab" ${tip(`<b>${esc(a)}</b><br>Nilai: <b>${fmt(v)}</b>${t != null ? '<br>Rata-rata TU: ' + fmt(t) : ''}`)}><span style="font-weight:600">${esc(a)}</span><div class="bar"><span style="width:${v == null ? 0 : v / 5 * 100}%"></span>${t != null ? `<i style="left:calc(${t / 5 * 100}% - 1.5px)"></i>` : ''}</div><span class="val"><b>${fmt(v)}</b>${t != null ? ` <span class="muted">/ ${fmt(t)}</span>` : ''}</span></div>`;
+  }).join('');
+}
+function aspekEkstrem(aspek, vals) {
+  const a = aspek.filter(x => vals[x] != null).map(x => ({ a: x, v: vals[x] })).sort((p, q) => q.v - p.v);
+  return { atas: a[0], bawah: a.length > 1 ? a[a.length - 1] : null };
+}
+
+/* Laporan lengkap satu orang (dipakai untuk Kasubbag dan detail staf) */
+function laporanOrang(o, aspek, opt) {
+  opt = opt || {};
+  const ref = opt.tu || null;
+  const pp = persenPos(o.dist || []);
+  const ek = aspekEkstrem(aspek, o.aspek);
+  const urut = o.butir.filter(b => b.rata != null).slice().sort((x, y) => y.rata - x.rata);
+  let s = `<div class="card${opt.kelas ? ' ' + opt.kelas : ''}"><div class="hd"><div style="flex:1;min-width:200px"><h3>${esc(o.nama)}</h3><div class="small muted">${esc(o.jabatan)}</div></div>${chipKat(o.kategori)}</div><div class="bd">
+    <div class="vz-hero"><div class="g">${svgGauge(o.rata, { ref: ref ? ref.rata : null })}${ref ? legendHtml([{ nama: 'Nilai', warna: VZ.s1 }, { nama: 'Rata-rata TU', warna: VZ.s2, garis: true }]).replace('vz-legend', 'vz-legend" style="justify-content:center') : ''}</div>
+    <div class="vz-stats">
+      <div class="vz-stat"><div class="l">Jumlah penilai</div><div class="v">${o.n}</div><div class="s">${opt.penilai || 'orang'}</div></div>
+      <div class="vz-stat"><div class="l">Jawaban bernilai 4–5</div><div class="v">${pp == null ? '—' : pct0(pp)}</div><div class="s">dari ${jml(o.dist || [])} jawaban</div></div>
+      <div class="vz-stat"><div class="l">Aspek terkuat</div><div class="v" style="font-size:15.5px">${ek.atas ? esc(ek.atas.a) : '—'}</div><div class="s">${ek.atas ? fmt(ek.atas.v) : ''}</div></div>
+      <div class="vz-stat"><div class="l">Perlu perhatian</div><div class="v" style="font-size:15.5px">${ek.bawah ? esc(ek.bawah.a) : '—'}</div><div class="s">${ek.bawah ? fmt(ek.bawah.v) : ''}</div></div>
+    </div></div></div></div>`;
+
+  const series = [{ nama: opt.namaSeri || o.nama, vals: o.aspek, warna: VZ.s1 }];
+  if (ref) series.push({ nama: 'Rata-rata TU', vals: ref.aspek, warna: VZ.s2, isi: 0.06, garis: true });
+  s += `<div class="card"><div class="hd"><h3>Profil per aspek</h3>${ref ? legendHtml([{ nama: opt.namaSeri || o.nama, warna: VZ.s1 }, { nama: 'Rata-rata TU', warna: VZ.s2, garis: true }]) : ''}</div><div class="bd">` +
+    (aspek.length >= 3 ? `<div class="vz-two"><div class="vz-radar">${svgRadar(aspek, series)}</div><div>${abList(aspek, o.aspek, ref ? ref.aspek : null)}</div></div>` : abList(aspek, o.aspek, ref ? ref.aspek : null)) + '</div></div>';
+
+  if (urut.length >= 4) {
+    const k = Math.min(3, Math.floor(urut.length / 2));
+    s += `<div class="grid g2" style="margin-bottom:0"><div class="card" style="border-top:3.5px solid var(--ok)"><div class="hd"><h3>Kekuatan utama</h3></div><div class="bd">${rkList(urut.slice(0, k), 'up')}</div></div>
+      <div class="card" style="border-top:3.5px solid var(--gold)"><div class="hd"><h3>Area pengembangan</h3></div><div class="bd">${rkList(urut.slice(-k).reverse(), 'dn')}</div></div></div>`;
+  }
+  s += `<div class="card"><div class="hd"><h3>Sebaran jawaban per pernyataan</h3>${o.butir.some(b => b.dist) ? legendSkala() : ''}</div><div class="bd">${likList(o.butir, { tu: !!opt.butirTu })}</div></div>`;
+  s += `<div class="card"><div class="hd"><h3>Komentar</h3><span class="small muted">urutan acak, tanpa nama penilai</span></div><div class="bd">${komBlok(o)}</div></div>`;
+  return s;
+}
+
+/* ---------- tab admin: penilaian atasan ---------- */
+function vizAtasan(blk, rekap) {
+  let s = `<div class="notice" style="margin-bottom:18px">Periode ${esc(rekap.periode)} · skala 1–5 · hasil tampil bila penilai ≥ ${rekap.min} orang · arahkan kursor ke grafik untuk melihat angka.</div>`;
+  if (!blk.orang.length) return s + '<div class="card"><div class="bd muted">Belum ada pegawai yang dinilai pada bagian ini.</div></div>';
+  blk.orang.forEach(o => {
+    if (o.tersembunyi) { s += `<div class="card"><div class="hd"><h3>${esc(o.nama)}</h3><span class="chip warn">disembunyikan</span></div><div class="bd"><p class="muted" style="margin:0">Baru ${o.n} penilai. Hasil ditampilkan setelah minimal ${rekap.min} penilai untuk menjaga anonimitas.</p></div></div>`; return; }
+    s += laporanOrang(o, blk.aspek, { penilai: 'staf TU' });
+  });
+  return s;
+}
+
+/* ---------- tab admin: penilaian antarrekan ---------- */
+let VZR = { sort: 'rata', sel: null, semua: false };
+function tuDari(blk) {
+  const tampil = blk.orang.filter(o => !o.tersembunyi);
+  const tu = { aspek: {}, butir: {}, rata: rataJs(tampil.map(o => o.rata)) };
+  blk.aspek.forEach(a => { tu.aspek[a] = rataJs(tampil.map(o => o.aspek[a])); });
+  const kode = {};
+  tampil.forEach(o => o.butir.forEach(b => { (kode[b.kode] = kode[b.kode] || []).push(b); }));
+  Object.keys(kode).forEach(k => {
+    const bs = kode[k], d = [0, 0, 0, 0, 0];
+    bs.forEach(b => (b.dist || []).forEach((c, i) => { d[i] += c; }));
+    tu.butir[k] = { kode: k, aspek: bs[0].aspek, teks: bs[0].teks, rata: rataJs(bs.map(b => b.rata)), dist: bs[0].dist ? d : null, tdm: jml(bs.map(b => b.tdm || 0)) };
+  });
+  tu.dist = [0, 0, 0, 0, 0];
+  tampil.forEach(o => (o.dist || []).forEach((c, i) => { tu.dist[i] += c; }));
+  return { tampil, tu };
+}
+function heatmapHtml(blk, tampil) {
+  const key = VZR.sort;
+  const val = (o, k) => k === 'rata' ? o.rata : o.aspek[blk.aspek[+k.slice(1)]];
+  const rows = tampil.slice().sort((p, q) => key === 'nama' ? p.nama.localeCompare(q.nama) : (val(q, key) == null ? -1 : val(q, key)) - (val(p, key) == null ? -1 : val(p, key)));
+  const th = (k, label) => `<th class="${VZR.sort === k ? 'on' : ''}" onclick="VZR.sort='${k}';$('vz-hm').innerHTML=heatmapHtml(VZB,VZT)" title="Urutkan">${esc(label)}</th>`;
+  const sel = (v, o, a) => { const w = warnaSeq(v); return `<td style="background:${w.bg};color:${w.fg}" ${tip(`<b>${esc(o.nama)}</b><br>${esc(a)}: <b>${fmt(v)}</b>`)}>${fmt(v)}</td>`; };
+  return `<div style="overflow:auto"><table class="hm"><thead><tr>${th('nama', 'Nama')}${th('rata', 'Rata-rata')}${blk.aspek.map((a, i) => th('a' + i, a)).join('')}<th style="cursor:default">Penilai</th></tr></thead><tbody>` +
+    rows.map(o => `<tr class="row${VZR.sel === o.id ? ' sel' : ''}" onclick="pilihStaf('${esc(o.id)}')"><td class="nm" title="Lihat detail ${esc(o.nama)}">${esc(o.nama)}</td>${sel(o.rata, o, 'Rata-rata')}${blk.aspek.map(a => sel(o.aspek[a], o, a)).join('')}<td style="color:var(--muted);font-weight:600">${o.n}</td></tr>`).join('') +
+    '</tbody></table></div>';
+}
+let VZB = null, VZT = null, VZTU = null;
+function vizRekan(blk, rekap) {
+  const { tampil, tu } = tuDari(blk);
+  VZB = blk; VZT = tampil; VZTU = tu;
+  const sembunyi = blk.orang.filter(o => o.tersembunyi);
+  let s = `<div class="notice" style="margin-bottom:18px">Periode ${esc(rekap.periode)} · skala 1–5 · hasil seseorang tampil bila penilainya ≥ ${rekap.min} orang · arahkan kursor ke grafik untuk melihat angka; klik nama di peta nilai untuk melihat detail.</div>`;
+  if (!tampil.length) {
+    return s + `<div class="card"><div class="bd muted">Belum ada staf yang mencapai minimal ${rekap.min} penilai.${sembunyi.length ? ' (' + sembunyi.length + ' staf masih di bawah batas.)' : ''}</div></div>`;
+  }
+  const ek = aspekEkstrem(blk.aspek, tu.aspek);
+  const pp = persenPos(tu.dist);
+  const semuaNilai = [];
+  tampil.forEach(o => { if (o.rata != null) semuaNilai.push(o.rata); blk.aspek.forEach(a => { if (o.aspek[a] != null) semuaNilai.push(o.aspek[a]); }); });
+  HM_DOM = [Math.floor(Math.min.apply(null, semuaNilai) * 10) / 10, Math.min(5, Math.ceil(Math.max.apply(null, semuaNilai) * 10) / 10)];
+  if (HM_DOM[1] - HM_DOM[0] < 0.5) HM_DOM[0] = Math.max(1, HM_DOM[1] - 0.5);
+  const nilai = tampil.map(o => o.rata).filter(v => v != null);
+  s += `<div class="card"><div class="hd"><h3>Ringkasan Subbagian TU</h3><span class="small muted">${tampil.length} dari ${blk.orang.length} staf memiliki hasil</span></div><div class="bd"><div class="vz-hero">
+      <div class="g">${svgGauge(tu.rata, { warna: VZ.s1 })}<div class="small muted">rata-rata seluruh staf</div></div>
+      <div class="vz-stats">
+        <div class="vz-stat"><div class="l">Rentang nilai staf</div><div class="v">${fmt(Math.min.apply(null, nilai))} – ${fmt(Math.max.apply(null, nilai))}</div><div class="s">terendah – tertinggi</div></div>
+        <div class="vz-stat"><div class="l">Jawaban bernilai 4–5</div><div class="v">${pp == null ? '—' : pct0(pp)}</div><div class="s">dari ${jml(tu.dist)} jawaban</div></div>
+        <div class="vz-stat"><div class="l">Aspek terkuat</div><div class="v" style="font-size:15.5px">${ek.atas ? esc(ek.atas.a) : '—'}</div><div class="s">${ek.atas ? fmt(ek.atas.v) : ''}</div></div>
+        <div class="vz-stat"><div class="l">Perlu perhatian</div><div class="v" style="font-size:15.5px">${ek.bawah ? esc(ek.bawah.a) : '—'}</div><div class="s">${ek.bawah ? fmt(ek.bawah.v) : ''}</div></div>
+      </div></div>${sembunyi.length ? `<div class="notice warn" style="margin-top:14px">${sembunyi.length} staf belum ditampilkan karena penilainya kurang dari ${rekap.min}: ${sembunyi.map(o => esc(o.nama) + ' (' + o.n + ')').join(', ')}.</div>` : ''}</div></div>`;
+
+  s += `<div class="vz-two" style="align-items:stretch;margin-bottom:18px">
+    <div class="card" style="margin:0"><div class="hd"><h3>Profil BerAKHLAK Subbag TU</h3></div><div class="bd vz-radar">${blk.aspek.length >= 3 ? svgRadar(blk.aspek, [{ nama: 'Rata-rata TU', vals: tu.aspek, warna: VZ.s1 }]) : abList(blk.aspek, tu.aspek)}</div></div>
+    <div class="card" style="margin:0"><div class="hd"><h3>Sebaran kategori staf</h3></div><div class="bd">${katBars(tampil)}</div></div></div>`;
+
+  s += `<div class="card"><div class="hd"><h3>Peta nilai staf × aspek</h3><div class="hm-scale"><span>${fmt(HM_DOM[0]).slice(0, -1)}</span><span class="rmp">${VZ.seq.map(c => `<i style="background:${c}"></i>`).join('')}</span><span>${fmt(HM_DOM[1]).slice(0, -1)}</span></div></div>
+    <div class="bd" style="padding:10px 12px"><div id="vz-hm">${heatmapHtml(blk, tampil)}</div><p class="hint" style="margin:8px 4px 0">Warna makin gelap = nilai makin tinggi (skala warna mengikuti rentang nilai periode ini). Klik judul kolom untuk mengurutkan; klik nama untuk membuka laporan staf tersebut.</p></div></div>`;
+
+  s += `<div class="card"><div class="hd"><h3>Sebaran nilai antarstaf per aspek</h3>${legendHtml([{ nama: 'Satu titik = satu staf', warna: VZ.s1 }, { nama: 'Rata-rata TU', warna: VZ.s2, garis: true }])}</div><div class="bd vz-strip">${svgStrip(blk.aspek, tampil, tu.aspek)}</div></div>`;
+
+  const butirTu = Object.keys(tu.butir).map(k => tu.butir[k]);
+  const urutKode = (blk.orang.find(o => o.butir) || { butir: [] }).butir.map(b => b.kode);
+  butirTu.sort((p, q) => urutKode.indexOf(p.kode) - urutKode.indexOf(q.kode));
+  s += `<div class="card"><div class="hd"><h3>Sebaran seluruh jawaban per pernyataan</h3>${butirTu.some(b => b.dist) ? legendSkala() : ''}</div><div class="bd">${likList(butirTu)}</div></div>`;
+
+  if (!VZR.sel || !tampil.some(o => o.id === VZR.sel)) VZR.sel = tampil.slice().sort((p, q) => p.nama.localeCompare(q.nama))[0].id;
+  s += `<div class="card" id="vz-detail-hd" style="margin-bottom:12px"><div class="hd"><h3>Laporan per staf</h3><div class="vz-sel" style="margin-left:auto">
+      <select class="in" onchange="pilihStaf(this.value,true)">${tampil.slice().sort((p, q) => p.nama.localeCompare(q.nama)).map(o => `<option value="${esc(o.id)}" ${o.id === VZR.sel ? 'selected' : ''}>${esc(o.nama)}</option>`).join('')}</select>
+      <label class="small" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" ${VZR.semua ? 'checked' : ''} onchange="VZR.semua=this.checked;$('vz-detail').innerHTML=detailStaf()"> Tampilkan semua staf (untuk cetak)</label></div></div></div>
+    <div id="vz-detail">${detailStaf()}</div>`;
+  return s;
+}
+function detailStaf() {
+  const list = VZR.semua ? VZT.slice().sort((p, q) => p.nama.localeCompare(q.nama)) : VZT.filter(o => o.id === VZR.sel);
+  return list.map(o => laporanOrang(o, VZB.aspek, { tu: VZTU, penilai: 'rekan sesama staf', kelas: 'vz-orang' })).join('<div style="height:10px"></div>');
+}
+function pilihStaf(id, dariSelect) {
+  VZR.sel = id; VZR.semua = false;
+  const blkEl = $('a-REKAN'); if (!blkEl) return;
+  $('vz-hm').innerHTML = heatmapHtml(VZB, VZT);
+  $('vz-detail').innerHTML = detailStaf();
+  const sl = blkEl.querySelector('.vz-sel select'); if (sl) sl.value = id;
+  const cb = blkEl.querySelector('.vz-sel input[type=checkbox]'); if (cb) cb.checked = false;
+  if (!dariSelect) $('vz-detail-hd').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 /* ---------- hasil saya (staf) ---------- */
 function renderHasil() {
   const H = DATA.hasil, me = H.saya, tu = H.tu;
@@ -666,29 +1057,9 @@ function renderHasil() {
   if (me.tersembunyi) {
     s = `<div class="card"><div class="bd"><div class="notice warn">Hasil belum dapat ditampilkan karena penilai Anda baru <b>${me.n}</b> orang (minimal ${H.min}). Batas ini menjaga agar tidak ada penilai yang dapat ditebak.</div></div></div>`;
   } else {
-    s += '<div class="grid g3" style="margin-bottom:18px">' +
-      kpi('green', 'star', 'Nilai rata-rata Anda', fmt(me.rata), chipKat(me.kategori), true) +
-      kpi('blue', 'chart', 'Rata-rata seluruh staf TU', tu ? fmt(tu.rata) : '—', tu ? 'sebagai pembanding' : 'pembanding belum tersedia') +
-      kpi('amber', 'users', 'Jumlah penilai', me.n, 'rekan sesama staf TU') + '</div>';
-    s += `<div class="card"><div class="hd"><h3>Per nilai BerAKHLAK</h3>${tu ? '<div class="legend"><span>Nilai Anda</span><span class="tu">Rata-rata TU</span></div>' : ''}</div><div class="bd">`;
-    H.aspek.forEach(a => {
-      const v = me.aspek[a], t = tu ? tu.aspek[a] : null;
-      s += `<div class="ab"><span style="font-weight:600">${esc(a)}</span><div class="bar"><span style="width:${v == null ? 0 : v / 5 * 100}%"></span>${t != null ? `<i style="left:calc(${t / 5 * 100}% - 1.5px)"></i>` : ''}</div><span class="val"><b>${fmt(v)}</b>${t != null ? ` <span class="muted">/ ${fmt(t)}</span>` : ''}</span></div>`;
-    });
-    s += '</div></div>';
-    const urut = me.butir.filter(b => b.rata != null).slice().sort((x, y) => y.rata - x.rata);
-    if (urut.length >= 4) {
-      const li = b => `<li>${esc(b.teks)} <span class="muted">(${fmt(b.rata)})</span></li>`;
-      s += `<div class="grid g2" style="margin-bottom:0"><div class="card" style="border-top:3.5px solid var(--ok)"><div class="hd"><h3>Kekuatan utama</h3></div><div class="bd"><ul class="kom">${urut.slice(0, 3).map(li).join('')}</ul></div></div>
-        <div class="card" style="border-top:3.5px solid var(--gold)"><div class="hd"><h3>Area pengembangan</h3></div><div class="bd"><ul class="kom">${urut.slice(-3).reverse().map(li).join('')}</ul></div></div></div>`;
-    }
-    s += `<div class="card"><div class="hd"><h3>Rincian per pernyataan</h3></div><div class="bd" style="padding:0;overflow:auto"><table class="t"><thead><tr><th>Pernyataan</th><th style="text-align:right">Anda</th>${tu ? '<th style="text-align:right">Rata-rata TU</th>' : ''}</tr></thead><tbody>` +
-      me.butir.map(b => `<tr><td>${esc(b.teks)}<div class="small muted">${esc(b.aspek)}</div></td><td style="text-align:right"><b>${fmt(b.rata)}</b></td>${tu ? `<td style="text-align:right">${fmt(b.tu)}</td>` : ''}</tr>`).join('') + '</tbody></table></div></div>';
-    s += '<div class="card"><div class="hd"><h3>Komentar rekan</h3><span class="small muted">urutan acak</span></div><div class="bd">';
-    if (me.baik.length) s += '<h4 class="sub" style="margin-top:0">Hal yang sudah baik</h4><ul class="kom">' + me.baik.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
-    if (me.saran.length) s += '<h4 class="sub">Saran perbaikan</h4><ul class="kom">' + me.saran.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
-    if (!me.baik.length && !me.saran.length) s += '<p class="muted" style="margin:0">Tidak ada komentar.</p>';
-    s += '</div></div>';
+    const o = Object.assign({ nama: DATA.nama, jabatan: 'Penilaian dari rekan sesama staf Subbag TU' }, me);
+    s = laporanOrang(o, H.aspek, { tu: tu, namaSeri: 'Nilai Anda', penilai: 'rekan sesama staf TU', butirTu: !!tu });
+    if (!tu) s = '<div class="notice" style="margin-bottom:18px">Pembanding rata-rata TU belum tersedia karena staf yang memiliki hasil kurang dari 3 orang.</div>' + s;
   }
   $('h-isi').innerHTML = s;
   tampil('v-hasil', { crumb: 'Hasil penilaian antarrekan · ' + H.periode, title: DATA.nama,
@@ -736,21 +1107,7 @@ function renderAdmin() {
   ['ATASAN', 'REKAN'].forEach(j => {
     if (!ADM.rekap) { $('a-' + j).innerHTML = '<div class="card"><div class="hd"><h3>Hasil masih dikunci</h3><span class="chip warn">Kuesioner dibuka</span></div><div class="bd"><p style="margin:0">Selama kuesioner dibuka, jawaban tersimpan terenkripsi dan hasil tidak dapat dilihat siapa pun. Tujuannya agar tidak ada yang bisa menebak penilai dengan membandingkan hasil sebelum dan sesudah seseorang mengisi. Tutup kuesioner di tab <b>Pengaturan</b> untuk membuka hasil.</p></div></div>'; return; }
     const blk = ADM.rekap.data[j];
-    let s = `<div class="notice" style="margin-bottom:18px">Periode ${esc(ADM.rekap.periode)} · skala 1–5 · hasil ditampilkan bila penilai ≥ ${ADM.rekap.min} orang · komentar dalam urutan acak.</div>`;
-    if (!blk.orang.length) s += '<div class="card"><div class="bd muted">Belum ada pegawai yang dinilai pada bagian ini.</div></div>';
-    blk.orang.forEach(o => {
-      s += `<div class="card person"><div class="hd"><div style="flex:1;min-width:200px"><h3>${esc(o.nama)}</h3><div class="small muted">${esc(o.jabatan)} · ${o.n} penilai</div></div>`;
-      if (o.tersembunyi) { s += `<span class="chip warn">disembunyikan</span></div><div class="bd"><p class="muted" style="margin:0">Baru ${o.n} penilai. Hasil ditampilkan setelah minimal ${ADM.rekap.min} penilai untuk menjaga anonimitas.</p></div></div>`; return; }
-      s += `<div class="score"><b>${fmt(o.rata)}</b>${chipKat(o.kategori)}</div></div><div class="bd">`;
-      blk.aspek.forEach(a => { const v = o.aspek[a]; s += `<div class="ab"><span style="font-weight:600">${esc(a)}</span><div class="bar"><span style="width:${v == null ? 0 : v / 5 * 100}%"></span></div><span class="val"><b>${fmt(v)}</b></span></div>`; });
-      s += '<details style="margin-top:12px"><summary>Rincian per butir</summary><div style="overflow:auto;margin-top:8px"><table class="t"><thead><tr><th>Kode</th><th>Pernyataan</th><th style="text-align:right">Rata-rata</th><th style="text-align:right">n</th></tr></thead><tbody>' +
-        o.butir.map(b => `<tr><td class="small">${esc(b.kode)}</td><td>${esc(b.teks)}</td><td style="text-align:right"><b>${fmt(b.rata)}</b></td><td style="text-align:right">${b.n}</td></tr>`).join('') + '</tbody></table></div></details>';
-      s += `<details style="margin-top:10px"${o.baik.length || o.saran.length ? ' open' : ''}><summary>Komentar (${o.baik.length + o.saran.length})</summary>`;
-      if (o.baik.length) s += '<h4 class="sub">Hal yang sudah baik</h4><ul class="kom">' + o.baik.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
-      if (o.saran.length) s += '<h4 class="sub">Saran perbaikan</h4><ul class="kom">' + o.saran.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
-      if (!o.baik.length && !o.saran.length) s += '<p class="muted">Tidak ada komentar.</p>';
-      s += '</details></div></div>';
-    });
+    const s = j === 'ATASAN' ? vizAtasan(blk, ADM.rekap) : vizRekan(blk, ADM.rekap);
     $('a-' + j).innerHTML = s;
   });
   renderPegawai();
