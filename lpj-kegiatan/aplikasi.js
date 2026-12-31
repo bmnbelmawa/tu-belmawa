@@ -14,8 +14,8 @@ var URUT = ['SUSUN', 'PERIKSA', 'AJUKAN', 'BP', 'BERKAS', 'SAH'], LAMA = ['BPP',
 var DOKUMEN = ['Surat Undangan', 'Surat Tugas', 'Proposal Kegiatan', 'Notula (Laporan) Kegiatan', 'Daftar Hadir', 'SK Pembayaran Honorarium', 'Paparan Narasumber', 'Form Biodata Narasumber', 'Rincian Biaya Perjalanan Dinas / SPTJM', 'SPPD', 'Invoice Tiket (Jika Ada)', 'Invoice Hotel (Jika Ada)'];
 var PERAN = { ADMIN: 'Administrator', PENGUSUL: 'Pengusul / PJ Kegiatan', KPA: 'KPA / Pimpinan', PPK: 'PPK', BPP: 'BPP', BP: 'Bendahara Pengeluaran', STAF: 'Staf Keuangan (PUMK)', PIC: 'PIC Kegiatan', HOTEL: 'PIC Hotel' };
 var SETUJU = { PERIKSA: 'LPJ lengkap, serahkan ke BPP', AJUKAN: 'Ajukan pembayaran ke BP', BP: 'Simpan pembayaran', BERKAS: 'Pemberkasan selesai', SAH: 'Sahkan LPJ' };
-var BISA_KEMBALI = { PERIKSA: 'PIC untuk diperbaiki', AJUKAN: 'PUMK', BP: 'BPP' };
-function pemegang(t) { return PERAN[ALUR[t][1]] || ''; }
+var BISA_KEMBALI = { PERIKSA: 'pengusul untuk diperbaiki', AJUKAN: 'PUMK', BP: 'BPP' };
+function pemegang(t) { var p = ALUR[t][1]; return PERAN[p === 'PIC' ? 'PENGUSUL' : p] || ''; } // penyusun LPJ adalah akun pengusul/PJ; PIC hanya narahubung
 
 /* ---------- keadaan ---------- */
 function gudang(k, v) { try { if (v === undefined) return sessionStorage.getItem('lpj_' + k) || ''; if (v) sessionStorage.setItem('lpj_' + k, v); else sessionStorage.removeItem('lpj_' + k); } catch (e) { ingat[k] = v; } return ingat[k] || ''; }
@@ -61,7 +61,7 @@ function telp(n) { return n ? String(n).replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-
 /** Nomor HP dapat langsung dihubungi lewat WhatsApp; nomor kantor lewat telepon. */
 function kontakHtml(n) { return n ? '<a href="' + (/^08/.test(n) ? 'https://wa.me/62' + h(n.slice(1)) + '" target="_blank" rel="noopener' : 'tel:' + h(n)) + '">' + h(telp(n)) + '</a>' : '–'; }
 function isianPic(F, label) {
-  return cariPilih(label, 'pic', F.pic, { wajib: 1, bantu: 'Orang yang dapat dihubungi untuk kegiatan ini.' }) + isian('Kontak PIC (HP/WhatsApp)', 'kontakPic', { tipe: 'tel', wajib: 1, attr: 'inputmode="tel" autocomplete="off" placeholder="0812-3456-7890"' });
+  return cariPilih(label, 'pic', F.pic, { wajib: 1, bantu: 'Narahubung kegiatan, biasanya staf di PJ ini.' }) + isian('Nomor telepon PIC (HP/WhatsApp)', 'kontakPic', { tipe: 'tel', wajib: 1, attr: 'inputmode="tel" autocomplete="off" placeholder="0812-3456-7890"' });
 }
 function pasangPic(f, F) { // nomor yang pernah dipakai PIC terisi otomatis dan tetap bisa diganti
   var k = $('[name=kontakPic]', f), auto = '';
@@ -225,9 +225,9 @@ function pasangTahun() { $('#th').onchange = function () { var t = this.value; i
 RUTE[''] = function () {
   isi.innerHTML = '<div class="kepala"><div><h1>Registrasi dan LPJ kegiatan dalam satu tempat</h1><p>LPJ disampaikan paling lambat <b id="hr">3</b> hari kerja setelah kegiatan selesai.</p></div></div>' +
     '<div class="depan"><div class="panel"><h2>Daftarkan kegiatan</h2><p class="redup" style="margin-top:4px">Setelah surat undangan atau surat tugas terbit dan pagu tersedia. Memerlukan akun pengusul.</p><div class="baris"><a class="btn pri" href="#/daftar">Register kegiatan</a><a class="btn" href="#/hotel">Pesan hotel</a><a class="btn" href="#/format">Format LPJ</a></div></div>' +
-    '<div class="panel"><h2>Lengkapi atau pantau LPJ</h2><p class="redup" style="margin-top:4px">Untuk PIC. Masukkan kode registrasi yang diterima dari pengusul, tanpa perlu masuk.</p><form class="kodeform" id="fk"><input name="kode" aria-label="Kode registrasi" placeholder="Contoh: KG27-XXXXXXXX" autocomplete="off" required><button class="btn pri">Buka</button></form><p class="kecil redup" id="kontak" style="margin-top:14px"></p></div></div>' +
+    '<div class="panel"><h2>Lengkapi atau pantau LPJ</h2><p class="redup" style="margin-top:4px">Pengusul/PJ cukup masuk dengan akunnya. Staf yang membantu dapat memakai kode registrasi kegiatan.</p><form class="kodeform" id="fk"><input name="kode" aria-label="Kode registrasi" placeholder="Contoh: KG27-XXXXXXXX" autocomplete="off" required><button class="btn pri">Buka</button></form><p class="kecil redup" id="kontak" style="margin-top:14px"></p></div></div>' +
     '<section class="panel" style="margin-top:16px"><h2 style="margin-bottom:16px">Alur pertanggungjawaban</h2><ol class="alur">' +
-    [['Pengusul', 'Mendaftarkan kegiatan', ''], ['Bendahara Pengeluaran', 'Menunjuk staf keuangan sebagai PUMK', ''], ['Pengusul/PIC', 'Menyusun dan mengunggah LPJ', 'H+3 hari kerja'], ['PUMK', 'Memeriksa kelengkapan LPJ', '2 hari kerja; perbaikan PIC 1 hari'],
+    [['Pengusul / PJ Kegiatan', 'Mendaftarkan kegiatan beserta PIC dan nomor teleponnya', ''], ['Bendahara Pengeluaran', 'Menunjuk staf keuangan sebagai PUMK', ''], ['Pengusul / PJ Kegiatan', 'Menyusun dan mengunggah LPJ', 'H+3 hari kerja'], ['PUMK', 'Memeriksa kelengkapan LPJ', '2 hari kerja; perbaikan 1 hari'],
      ['BPP', 'Mengajukan pembayaran ke BP', '2 hari kerja'], ['Bendahara Pengeluaran', 'Memeriksa, membayar, dan mengunggah bukti pembayaran', '1 hari kerja'], ['Staf Keuangan', 'Memberkaskan dokumen', ''], ['PPK', 'Mengesahkan LPJ', '']]
       .map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span>' + (x[2] ? '<span class="sla">' + x[2] + '</span>' : '') + '</li>'; }).join('') + '</ol></section>';
   $('#fk').onsubmit = function (e) { e.preventDefault(); S.kode = this.kode.value.trim().toUpperCase(); gudang('kode', S.kode); location.hash = '#/lpj'; };
@@ -243,31 +243,22 @@ RUTE.format = function () {
 /* ---------- petunjuk penggunaan: diagram alur per peran ----------
  * Langkah: m mulai, a aksi peran ini (menu = [rute, nama]), l langkah peran lain, t keputusan (tidak = cabang), s selesai.
  * Ubah isi di sini bila ALUR di server berubah. */
-var LAINNYA = { BPP: 'BPP', STAF: 'PUMK / Staf Keuangan', BP: 'Bendahara Pengeluaran', PPK: 'PPK', PIC: 'PIC Kegiatan', HOTEL: 'Petugas Hotel', PENGUSUL: 'Pengusul' };
+var LAINNYA = { BPP: 'BPP', STAF: 'PUMK / Staf Keuangan', BP: 'Bendahara Pengeluaran', PPK: 'PPK', HOTEL: 'Petugas Hotel', PENGUSUL: 'Pengusul / PJ Kegiatan' };
 var PETUNJUK = {
-  PENGUSUL: { nama: 'Pengusul', ket: 'Akun penanggung jawab (PJ) atau PIC substansi yang mengajukan kegiatan dan LPJ-nya.', langkah: [
+  PENGUSUL: { nama: 'Pengusul / PJ Kegiatan', ket: 'Satu akun untuk mengajukan kegiatan, memesan hotel, dan menyusun LPJ. PIC dicatat sebagai narahubung setiap kegiatan.', langkah: [
     ['m', 'Surat undangan atau surat tugas terbit dan pagu tersedia'],
-    ['a', 'Ajukan kegiatan', 'Pilih output sesuai kewenangan, isi PIC dan kontaknya, periksa terbilang jumlah RAB, lalu unggah RAB yang sudah ditandatangani.', ['daftar', 'Register kegiatan']],
-    ['a', 'Teruskan kode registrasi ke PIC', 'Kode muncul setelah kegiatan terdaftar dan dikirim ke email PIC bila emailnya diisi. Kode hanya untuk PIC.'],
+    ['a', 'Register kegiatan', 'Pilih output sesuai kewenangan, periksa terbilang jumlah RAB, dan unggah RAB yang sudah ditandatangani.', ['daftar', 'Register kegiatan']],
+    ['a', 'Isi nama PIC dan nomor teleponnya', 'Diisi di formulir yang sama. PIC biasanya staf di PJ tersebut, dan boleh berbeda untuk setiap kegiatan.'],
     ['l', 'BP', 'Menunjuk staf keuangan sebagai PUMK', 'BP dan BPP menerima pemberitahuan kegiatan baru. Nama PUMK tampil di halaman kegiatan.'],
     ['t', 'Perlu hotel?', 'Tidak', ['Ya', 'Pesan lewat menu Pesan hotel dan pilih kegiatannya. Jangan mendaftarkan hotel sebagai kegiatan sendiri.', '', '', 1]],
-    ['a', 'Susun dan unggah LPJ', 'Dikerjakan PIC dengan kode registrasi, atau oleh akun PJ dari halaman kegiatan.', ['kegiatan', 'Kegiatan'], 'H+{hari} hari kerja'],
+    ['a', 'Lengkapi 12 dokumen LPJ', 'Buka kegiatannya, lalu unggah setiap dokumen atau tandai “Tidak ada” beserta alasannya. Pekerjaan dapat disimpan sementara.', ['kegiatan', 'Kegiatan']],
+    ['a', 'Isi pelaksana dan biaya', 'Ketik satu per satu atau tempel dari Excel. Rincian biaya, SPTJM, dan daftar nominatif dapat dicetak otomatis.'],
+    ['t', 'Ada peringatan perjalanan beririsan?', 'Tidak', ['Ya', 'Uang harian dan transpor hanya boleh diklaim pada salah satu kegiatan. Perbaiki datanya.', '', 'Kembali ke pelaksana dan biaya']],
+    ['a', 'Kirim LPJ', 'Dapat dikirim setelah kegiatan dilaksanakan.', ['kegiatan', 'Kegiatan'], 'H+{hari} hari kerja'],
     ['l', 'STAF', 'Memeriksa kelengkapan LPJ', '', '2 hari kerja'],
     ['t', 'LPJ lengkap?', 'Ya', ['Tidak', 'Perbaiki sesuai catatan PUMK dan kirim ulang.', '1 hari kerja', 'Kembali diperiksa PUMK']],
     ['s', 'Pantau pembayaran sampai LPJ disahkan', ['kegiatan', 'Kegiatan']]],
-    ingat: ['Satu output dipakai satu PJ. Bila perlu memakai output PJ lain di akhir periode, minta izin khusus kepada admin.', 'Kegiatan dan hotel yang terlihat hanya milik PJ Anda.', 'LPJ dapat disusun walaupun PUMK belum ditunjuk.'] },
-  PIC: { nama: 'PIC Kegiatan', ket: 'Pelaksana kegiatan yang menyusun LPJ dengan kode registrasi, tanpa perlu akun.', langkah: [
-    ['m', 'Menerima kode registrasi dari pengusul'],
-    ['a', 'Buka halaman LPJ', 'Masukkan kode registrasi di halaman depan.', ['lpj', 'Lengkapi LPJ']],
-    ['a', 'Lengkapi 12 dokumen LPJ', 'Unggah setiap dokumen, atau tandai “Tidak ada” beserta alasannya. Pekerjaan dapat disimpan sementara.'],
-    ['a', 'Isi pelaksana dan biaya', 'Ketik satu per satu atau tempel dari Excel, lalu simpan.'],
-    ['t', 'Ada peringatan perjalanan beririsan?', 'Tidak', ['Ya', 'Uang harian dan transpor hanya boleh diklaim pada salah satu kegiatan. Perbaiki datanya.', '', 'Kembali ke pelaksana dan biaya']],
-    ['a', 'Cetak formulir yang diperlukan', 'Rincian biaya, SPTJM, dan daftar nominatif terisi otomatis. Unggah kembali setelah ditandatangani.'],
-    ['a', 'Kirim LPJ', 'Dapat dikirim setelah kegiatan dilaksanakan.', null, 'H+{hari} hari kerja'],
-    ['l', 'STAF', 'Memeriksa kelengkapan LPJ', '', '2 hari kerja'],
-    ['t', 'LPJ lengkap?', 'Ya', ['Tidak', 'Perbaiki sesuai catatan PUMK dan kirim ulang.', '1 hari kerja', 'Kembali diperiksa PUMK']],
-    ['s', 'Pembayaran diproses BP dan LPJ disahkan PPK']],
-    ingat: ['Pengingat, permintaan perbaikan, dan kabar pembayaran dikirim ke email PIC bila emailnya diisi.', 'Jangan membagikan kode registrasi, karena siapa pun yang memegangnya dapat mengubah LPJ.'] },
+    ingat: ['PIC adalah narahubung, bukan akun tersendiri.', 'Staf yang membantu tanpa akun dapat melengkapi LPJ dengan kode registrasi kegiatan. Berikan kode itu hanya kepadanya.', 'Pengingat, permintaan perbaikan, dan kabar pembayaran dikirim ke email akun PJ dan email PIC, bila diisi.', 'Satu output dipakai satu PJ. Untuk memakai output PJ lain di akhir periode, minta izin khusus kepada admin.', 'LPJ dapat disusun walaupun PUMK belum ditunjuk.'] },
   BP: { nama: 'Bendahara Pengeluaran', ket: 'Menunjuk PUMK, memeriksa pengajuan BPP, memproses pembayaran, dan membebankannya pada GUP, TUP, atau LS.', langkah: [
     ['m', 'Pemberitahuan kegiatan baru diterima'],
     ['a', 'Tunjuk staf keuangan sebagai PUMK', 'Dapat dilakukan untuk beberapa kegiatan sekaligus. PUMK dapat diganti dari halaman kegiatan.', ['antrean', 'Antrean saya']],
@@ -291,9 +282,9 @@ var PETUNJUK = {
     ingat: ['Nilai realisasi akhir dan beban GUP/TUP/LS ditetapkan BP.', 'Kegiatan yang terlihat mengikuti substansi akun Anda dan pemetaan output di Tarikan POK.', 'Tanggal terima, akomodasi, dan keterangan dapat diperbaiki dari halaman kegiatan.'] },
   STAF: { nama: 'PUMK / Staf Keuangan', ket: 'Staf keuangan yang ditunjuk BP sebagai PUMK untuk memeriksa kelengkapan LPJ dan memberkaskan dokumen.', langkah: [
     ['m', 'Ditunjuk BP sebagai PUMK'],
-    ['l', 'PIC', 'Menyusun dan mengirim LPJ', '', 'H+{hari} hari kerja'],
+    ['l', 'PENGUSUL', 'Menyusun dan mengirim LPJ', '', 'H+{hari} hari kerja'],
     ['a', 'Periksa 12 dokumen dan data pelaksana', 'Perhatikan alasan dokumen yang ditandai “Tidak ada” dan peringatan perjalanan beririsan. Data pelaksana dapat Anda perbaiki.', ['antrean', 'Antrean saya'], '2 hari kerja'],
-    ['t', 'LPJ lengkap?', 'Ya', ['Tidak', 'Kembalikan ke PIC dengan catatan yang jelas.', 'Perbaikan 1 hari kerja', 'PIC mengirim ulang']],
+    ['t', 'LPJ lengkap?', 'Ya', ['Tidak', 'Kembalikan ke pengusul dengan catatan yang jelas. Nomor telepon PIC ada di halaman kegiatan.', 'Perbaikan 1 hari kerja', 'Pengusul mengirim ulang']],
     ['a', 'Serahkan LPJ ke BPP'],
     ['l', 'BPP', 'Mengajukan pembayaran ke BP', '', '2 hari kerja'],
     ['l', 'BP', 'Memproses pembayaran dan mengunggah buktinya', '', '1 hari kerja'],
@@ -354,11 +345,11 @@ function gambarAlur(P) {
 function bolehRute(r) { return { daftar: ['PENGUSUL', 'ADMIN'], hotel: ['PENGUSUL', 'ADMIN'], realisasi: ['ADMIN', 'BP', 'KPA'], atur: ['ADMIN'], akomodasi: ['ADMIN', 'KPA', 'BP', 'BPP', 'HOTEL', 'STAF', 'PENGUSUL'] }[r] ? punya.apply(null, { daftar: ['PENGUSUL', 'ADMIN'], hotel: ['PENGUSUL', 'ADMIN'], realisasi: ['ADMIN', 'BP', 'KPA'], atur: ['ADMIN'], akomodasi: ['ADMIN', 'KPA', 'BP', 'BPP', 'HOTEL', 'STAF', 'PENGUSUL'] }[r]) : awal() !== '#/akomodasi'; }
 /** Diagram jalur (swimlane) seluruh alur. Kotak: [kolom, jalur, baris teks, batas waktu, putus-putus]. */
 function gambarJalur(tautan) {
-  var J = [['PENGUSUL', 'Pengusul / PIC'], ['BP', 'Bendahara Pengeluaran'], ['BPP', 'BPP'], ['STAF', 'PUMK / Staf Keuangan'], ['PPK', 'PPK'], ['HOTEL', 'Petugas Hotel']], K0 = 128, LK = 139, TJ = 92, B = 114, T = 54, o = '';
+  var J = [['PENGUSUL', 'Pengusul / PJ Kegiatan'], ['BP', 'Bendahara Pengeluaran'], ['BPP', 'BPP'], ['STAF', 'PUMK / Staf Keuangan'], ['PPK', 'PPK'], ['HOTEL', 'Petugas Hotel']], K0 = 128, LK = 139, TJ = 92, B = 114, T = 54, o = '';
   var N = [[0, 0, ['Mengajukan', 'kegiatan']], [1, 0, ['Pesan hotel', '(bila perlu)'], '', 1], [1, 1, ['Menunjuk', 'PUMK']], [2, 0, ['Menyusun dan', 'unggah LPJ'], 'H+{hari} hk'], [3, 3, ['Memeriksa', 'kelengkapan'], '2 hk'], [3, 0, ['Perbaikan', 'dokumen'], '1 hk', 2], [4, 2, ['Mengajukan', 'pembayaran'], '2 hk'], [5, 1, ['Membayar dan', 'unggah bukti'], '1 hk'], [6, 3, ['Memberkaskan', 'dokumen']], [7, 4, ['Mengesahkan', 'LPJ']], [2, 5, ['Pesan, catat', 'tagihan'], '', 1]];
   var x = function (k) { return K0 + k * LK + 6; }, y = function (j) { return j * TJ + 16; }, cx = function (k) { return x(k) + B / 2; }, cy = function (j) { return y(j) + T / 2; }, W = K0 + 8 * LK - 4, H = J.length * TJ, c0 = tautan ? '' : 'c'; // id penanda di cetakan harus berbeda dari yang di layar
   J.forEach(function (q, j) {
-    var t = '<rect x="0" y="' + j * TJ + '" width="' + W + '" height="' + TJ + '" fill="' + (j % 2 ? '#fff' : '#f5f9ff') + '"/><rect x="0" y="' + j * TJ + '" width="' + (K0 - 8) + '" height="' + TJ + '" fill="#e4edfb"/><text x="12" y="' + (cy(j) + (q[1].length > 15 ? -3 : 5)) + '" class="jl">' + (q[1].length > 15 ? q[1].replace(/^(PUMK \/|Bendahara) (.*)$/, '$1<tspan x="12" dy="17">$2</tspan>') : q[1]) + '</text>';
+    var t = '<rect x="0" y="' + j * TJ + '" width="' + W + '" height="' + TJ + '" fill="' + (j % 2 ? '#fff' : '#f5f9ff') + '"/><rect x="0" y="' + j * TJ + '" width="' + (K0 - 8) + '" height="' + TJ + '" fill="#e4edfb"/><text x="12" y="' + (cy(j) + (q[1].length > 15 ? -3 : 5)) + '" class="jl">' + (q[1].length > 15 ? q[1].replace(/^(PUMK \/|Pengusul \/|Bendahara) (.*)$/, '$1<tspan x="12" dy="17">$2</tspan>') : q[1]) + '</text>';
     o += tautan && (S.aku || !j) ? '<a href="#/petunjuk/' + q[0] + '" aria-label="Petunjuk ' + q[1] + '">' + t + '</a>' : t;
   });
   function g(d, c) { o += '<path d="' + d + '" class="' + (c || 'g') + '" marker-end="url(#' + (c === 'gk' ? 'pk' : 'pg') + (tautan ? '' : 'c') + ')"/>'; }
@@ -379,7 +370,7 @@ function gambarJalur(tautan) {
   return '<svg class="jalurs" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Alur LPJ dari register kegiatan oleh pengusul, penunjukan PUMK oleh BP, pemeriksaan PUMK, pengajuan BPP, pembayaran BP, pemberkasan, sampai pengesahan PPK"><defs><marker id="pg' + c0 + '" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5d6b85"/></marker><marker id="pk' + c0 + '" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c9352f"/></marker></defs>' + o + '</svg>';
 }
 RUTE.petunjuk = function (p) {
-  var urut = S.aku ? ['PENGUSUL', 'PIC', 'BP', 'BPP', 'STAF', 'PPK', 'HOTEL', 'KPA', 'ADMIN'] : ['PENGUSUL', 'PIC'], sendiri = S.aku ? urut.filter(function (r) { return S.aku.peran.indexOf(r) >= 0; }) : [];
+  var urut = S.aku ? ['PENGUSUL', 'BP', 'BPP', 'STAF', 'PPK', 'HOTEL', 'KPA', 'ADMIN'] : ['PENGUSUL'], sendiri = S.aku ? urut.filter(function (r) { return S.aku.peran.indexOf(r) >= 0; }) : [];
   if (p !== 'semua' && urut.indexOf(p) < 0) p = sendiri.length && sendiri[0] !== 'ADMIN' ? sendiri[0] : 'semua';
   var P = PETUNJUK[p], tab = [['semua', 'Alur lengkap']].concat(urut.map(function (r) { return [r, PETUNJUK[r].nama]; }));
   isi.innerHTML = '<div class="kepala"><div><h1>Petunjuk penggunaan</h1><p>' + (P ? h(P.ket) : 'Perjalanan LPJ dari pendaftaran sampai pengesahan. Pilih peran untuk melihat langkahnya.') + '</p></div><div class="baris"><button class="btn" id="cP">Cetak</button></div></div>' +
@@ -405,7 +396,7 @@ function authAkun() { return { token: S.token }; }
 RUTE.daftar = function () {
   denganForm(function (F) {
     isi.innerHTML = '<div class="kepala"><div><h1>Register kegiatan</h1><p>Pastikan surat undangan atau surat tugas sudah terbit, pagu tersedia, dan RAB sudah ditandatangani semua pihak.</p></div></div><div class="panel"><form class="isian" id="fd">' +
-      (F.pjTetap ? isian('Pengusul', 'pj', { v: F.pjTetap, attr: 'readonly', bantu: 'Mengikuti akun yang masuk.' }) : isian('Pengusul', 'pj', { opsi: F.pj, wajib: 1 })) + isian('Subbagian/Substansi', 'substansi', { opsi: [], wajib: 1, bantu: 'Terisi otomatis menurut pengusul.' }) + isianPic(F, 'Nama PIC kegiatan') + isian('Email PIC', 'emailPic', { tipe: 'email', bantu: 'Untuk menerima kode registrasi dan pemberitahuan perbaikan.' }) +
+      (F.pjTetap ? isian('Pengusul', 'pj', { v: F.pjTetap, attr: 'readonly', bantu: 'Mengikuti akun yang masuk.' }) : isian('Pengusul', 'pj', { opsi: F.pj, wajib: 1 })) + isian('Subbagian/Substansi', 'substansi', { opsi: [], wajib: 1, bantu: 'Terisi otomatis menurut pengusul.' }) + isianPic(F, 'Nama PIC kegiatan') + isian('Email PIC', 'emailPic', { tipe: 'email', bantu: 'Opsional. Pemberitahuan dikirim ke email akun PJ dan ke email ini.' }) +
       isian('Jumlah RAB (Rp)', 'rab', { uang: 1, wajib: 1 }) + isianOutput(F, 'Output kegiatan') + isian('Nama kegiatan', 'judul', { wajib: 1, penuh: 1, bantu: 'Sesuai surat undangan dan surat tugas.' }) +
       isian('Tanggal mulai', 'mulai', { tipe: 'date', wajib: 1 }) + isian('Tanggal selesai', 'selesai', { tipe: 'date', wajib: 1 }) + isian('Tempat kegiatan', 'tempat', { wajib: 1, penuh: 1 }) +
       '<div class="penuh"><label class="f"><span class="wajib">RAB yang telah ditandatangani</span></label><div id="fRab"></div><small class="bantu">PDF bertanda tangan KPA, PPK, BP, dan penanggung jawab. Maksimal 5 file, 10 MB per file.</small></div>' + isian('Keterangan tambahan', 'ketPic', { panjang: 1, penuh: 1 }) + '<div class="penuh"><button class="btn emas">Daftarkan kegiatan</button></div></form></div>';
@@ -420,7 +411,7 @@ RUTE.daftar = function () {
       $('#yaRab', w).onclick = function () { kerja(this, function () { return Promise.resolve().then(function () { a.fileRab = rab.nilai(); return petugas('daftar', a); }); }).then(function (r) {
         dlg.close();
         S.kode = r.kode; gudang('kode', r.kode); S.data = null;
-        isi.innerHTML = '<div class="panel" style="max-width:620px;margin:10px auto"><h1>Kegiatan terdaftar</h1><p class="redup">Berikan kode ini kepada PIC untuk melengkapi dan memantau LPJ. Kode juga tersimpan di menu Kegiatan. Bagikan hanya kepada tim kegiatan.</p><div class="kode-besar">' + h(r.kode) + '</div><p>LPJ disampaikan paling lambat <b>' + tgl(r.tenggat) + '</b>.</p><div class="baris" style="margin-top:18px"><a class="btn pri" href="#/lpj">Lengkapi LPJ</a><button class="btn" id="salin">Salin kode</button></div></div>';
+        isi.innerHTML = '<div class="panel" style="max-width:620px;margin:10px auto"><h1>Kegiatan terdaftar</h1><p class="redup">LPJ disusun dengan akun ini dari menu Kegiatan. Bila ada staf yang membantu tanpa akun, berikan kode registrasi berikut hanya kepadanya.</p><div class="kode-besar">' + h(r.kode) + '</div><p>LPJ disampaikan paling lambat <b>' + tgl(r.tenggat) + '</b>.</p><div class="baris" style="margin-top:18px"><a class="btn pri" href="#/detail/' + h(a.mulai.slice(0, 4) + '-' + r.no) + '">Buka kegiatan</a><button class="btn" id="salin">Salin kode</button></div></div>';
         $('#salin').onclick = function () { navigator.clipboard.writeText(r.kode).then(function () { pesan('Kode disalin.'); }, function () { pesan('Tidak dapat menyalin. Tandai kode lalu salin manual.', true); }); };
       }).catch(diam); };
     };
@@ -571,7 +562,7 @@ function dlgUbah(k, penuh, ulang) {
 /* ---------- petugas ---------- */
 RUTE.masuk = function () {
   if (S.token) { location.hash = S.aku ? awal() : '#/dashboard'; return; }
-  isi.innerHTML = '<div class="masuk"><span class="kem">KEMDIKTISAINTEK</span><h1>LPJ Kegiatan</h1><p class="redup">Pertanggungjawaban Keuangan Kegiatan<br>Direktorat Pembelajaran dan Kemahasiswaan</p><form id="fm">' + isian('Nama pengguna', 'user', { wajib: 1, attr: 'autocomplete="username" autocapitalize="none"' }) + isian('Sandi', 'sandi', { tipe: 'password', wajib: 1, attr: 'autocomplete="current-password"' }) + '<button class="btn pri">Masuk</button></form><p class="kecil redup" style="margin-top:16px">Akun pengusul dan petugas diberikan oleh Subbagian Tata Usaha. PIC yang hanya melengkapi LPJ cukup memakai kode registrasi di <a href="#/">beranda</a>.</p></div>';
+  isi.innerHTML = '<div class="masuk"><span class="kem">KEMDIKTISAINTEK</span><h1>LPJ Kegiatan</h1><p class="redup">Pertanggungjawaban Keuangan Kegiatan<br>Direktorat Pembelajaran dan Kemahasiswaan</p><form id="fm">' + isian('Nama pengguna', 'user', { wajib: 1, attr: 'autocomplete="username" autocapitalize="none"' }) + isian('Sandi', 'sandi', { tipe: 'password', wajib: 1, attr: 'autocomplete="current-password"' }) + '<button class="btn pri">Masuk</button></form><p class="kecil redup" style="margin-top:16px">Akun pengusul dan petugas diberikan oleh Subbagian Tata Usaha. Staf yang membantu melengkapi LPJ dapat memakai kode registrasi di <a href="#/">beranda</a>.</p></div>';
   $('#fm').onsubmit = function (e) { e.preventDefault(); var a = { user: this.user.value, sandi: this.sandi.value }; kerja($('.pri', this), function () { return panggil('masuk', a); }).then(function (r) { S.token = r.token; S.aku = r.aku; gudang('token', r.token); location.hash = S.tuju || awal(); S.tuju = ''; }).catch(diam); };
 };
 function awal() { return S.aku && !S.aku.peran.some(function (p) { return p !== 'HOTEL'; }) ? '#/akomodasi' : '#/dashboard'; }
